@@ -64,6 +64,7 @@ struct OpenCodeApp: App {
       // first transcript's images open at their own shape without a file read
       // in a view body.
       AgentImageSizeCache.live.warm()
+      MediaReferenceClient.warmLiveSizes()
       // Metal's first device is slow to make (it loads its driver), and would
       // otherwise be made on the main thread when the drawer's Catch Up row
       // first draws, usually mid-scroll. Made here, once, off the main thread.
@@ -179,6 +180,9 @@ struct OpenCodeApp: App {
       .preferredColorScheme(labColorScheme)
       .transformEnvironment(\._accessibilityReduceMotion) { if labReducesMotion { $0 = true } }
 #endif
+    }
+    .commands {
+      SessionNavigationCommands()
     }
     .onChange(of: scenePhase) { _, phase in
       guard phase == .background else { return }

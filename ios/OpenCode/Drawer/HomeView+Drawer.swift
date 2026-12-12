@@ -1,6 +1,13 @@
 import ComposableArchitecture
 import SwiftUI
 import UIKit
+
+private struct DrawerArchivedTrigger: Equatable {
+  var visible: Bool
+  var connected: Bool
+  var serverID: String
+}
+
 extension HomeView {
 
   /// The drawer, the root of a navigation stack, so the Archived page
@@ -166,6 +173,18 @@ extension HomeView {
       if DrawerPinDrag.isTraced { DrawerPinDragTraceView(pinDrag: pinDrag) }
       #endif
     }
+    .onChange(
+      of: DrawerArchivedTrigger(
+        visible: isDrawerVisible,
+        connected: store.hasConnected,
+        serverID: store.server.persistenceID
+      ),
+      initial: true
+    ) { _, trigger in
+      if trigger.visible, trigger.connected {
+        store.send(.inboxSidebar(.archived(.listRequested)))
+      }
+    }
   }
 
   /// Inbox Sidebar (experimental): the sessions as an inbox.
@@ -219,8 +238,10 @@ extension HomeView {
     .accessibilityHidden(true)
   }
 
-  private func startNewSessionFromDrawer() {
+  func startNewSessionFromDrawer() {
+    guard store.connectionStatus != .disconnected else { return }
     DrawerKeyboardHold.cardWillChange()
+    endSearch()
     closeSessionDrawer()
     store.send(.newSessionTapped)
   }
@@ -354,6 +375,39 @@ extension HomeView {
     if selectedSessionID != sessionID { store.send(.sessionTapped(sessionID)) }
     endSearch()
     closeSessionDrawer()
+  }
+
+  /// Opens a session from a hardware keyboard shortcut (⌘1–⌘9, ⌥⌘↑/⌥⌘↓).
+  /// Unlike `selectSession`, checks `topDetail?.session?.id` so pressing a
+  /// root session’s shortcut while viewing a pushed subagent sends
+  /// `.sessionTapped` and pops back to the root, while already viewing that
+  /// session on top is a quiet no-op.
+  func selectSessionFromShortcut(_ sessionID: String) {
+    guard store.topDetail?.session?.id != sessionID else { return }
+    DrawerKeyboardHold.cardWillChange()
+    if selectedSessionID != sessionID { chosenSessionID = sessionID }
+    store.send(.sessionTapped(sessionID))
+    endSearch()
+    closeSessionDrawer()
+  }
+
+  /// Opens the sidebar or slide-over drawer if hidden and focuses search (⌘F).
+  func focusDrawerSearchFromShortcut() {
+    let usesSidebar = !store.showsDrawerLabel
+    if usesSidebar {
+      if !store.isSidebarShown {
+        store.send(.settings(.sidebarToggled))
+      }
+    } else if !isSessionDrawerPresented {
+      setSessionDrawerPresented(true)
+    }
+    if !search.isSearching {
+      withAnimation(DrawerSearchPill.morph(opening: true, reduceMotion: reducedMotion)) {
+        search.isSearching = true
+      }
+    }
+    DrawerKeyboardHold.setDrawerSearching(true)
+    search.requestFocus()
   }
 
   /// The drawer's own spring (`Motion.release`, `SessionDrawerContainer`)
