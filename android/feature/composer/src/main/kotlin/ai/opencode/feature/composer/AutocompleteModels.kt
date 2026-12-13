@@ -213,6 +213,7 @@ const val sideQuestionCommand = "btw"
 
 /** `/connect`: the app opens Settings › Connections itself, so it is never sent. */
 const val connectCommand = "connect"
+const val terminalCommand = "terminal"
 
 /** The app's own `/btw` and `/connect`, then the server's commands. */
 fun List<OpenCodeAutocompleteCommand>.withAppCommands(): List<OpenCodeAutocompleteCommand> =
