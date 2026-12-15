@@ -276,6 +276,13 @@ class ComposerAutocompleteTests {
         store.finish()
     }
 
+    @Test fun fileMentionsPreferExactNamesThenTheLongestSuffix() {
+        assertEquals("nodejs", mentionFileIcon("package.json"))
+        assertEquals("test-ts", mentionFileIcon("review.test.ts"))
+        assertEquals("typescript", mentionFileIcon("review.TS"))
+        assertEquals("document", mentionFileIcon("unknown.xyz123"))
+    }
+
     @Test fun choosingAFolderKeepsTheSlashAndSendsItsPath() {
         val folder = AutocompleteItem.file(OpenCodeAutocompleteFile("src/ui/", "/repo/src/ui/", "/repo"))
         assertEquals("@src/ui/", folder.draftToken)
