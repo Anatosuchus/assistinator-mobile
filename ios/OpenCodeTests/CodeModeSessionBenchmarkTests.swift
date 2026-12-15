@@ -318,17 +318,6 @@ nonisolated final class CodeModeSessionBenchmarkTests: XCTestCase {
     try OpenCodeClient.decodeTranscriptPage(data).items
   }
 
-  /// Fresh copies whose script-call caches are empty, for a cold grouping read.
-  static func resettingScriptCalls(_ items: [OpenCodeTranscriptItem]) -> [OpenCodeTranscriptItem] {
-    items.map { item in
-      guard case let .tool(id, call) = item else { return item }
-      var fresh = call
-      fresh.metadata["__bench_reset"] = .bool(true)
-      fresh.metadata["__bench_reset"] = nil
-      return .tool(id: id, call: fresh)
-    }
-  }
-
   /// Structural sanity test: runs with the normal unit suite.
   func testSyntheticFixtureMatchesMeasuredShape() throws {
     let fixture = try Self.makeFixture()
@@ -366,10 +355,12 @@ nonisolated final class CodeModeSessionBenchmarkTests: XCTestCase {
     XCTAssertTrue((350_000...470_000).contains(initialBytes), "Synthetic initial window bytes \(initialBytes)")
   }
 
-  /// Show More must actually grow the hosted Used N band, not just mutate
-  /// state: this drives the real SwiftUI observation path.
+  /// Opening a large Used N group flattens EVERY rendered row into the real
+  /// transcript collection view: all 238 rows are items in the snapshot (no
+  /// paging, no hidden rows), while only the handful in the viewport are
+  /// hosted and configured as cells.
   @MainActor
-  func testShowMoreResizesHostedUsedNBand() throws {
+  func testExpandingBigToolGroupFlattensAllRowsIntoTheVirtualizedList() throws {
     let fixture = try Self.makeFixture()
     let initial = try Self.decodeItems(fixture.initial30)
     var pageItems: [[OpenCodeTranscriptItem]] = []
@@ -378,43 +369,132 @@ nonisolated final class CodeModeSessionBenchmarkTests: XCTestCase {
     }
     let items = pageItems.reversed().flatMap { $0 } + initial
     let entries = TranscriptEntry.build(from: items)
-    let biggest = try XCTUnwrap(entries.compactMap { entry -> [OpenCodeTranscriptItem]? in
-      if case let .toolGroup(_, tools) = entry { return tools }
+    let biggest = try XCTUnwrap(entries.compactMap { entry -> (String, [OpenCodeTranscriptItem])? in
+      if case let .toolGroup(id, tools) = entry { return (id, tools) }
       return nil
-    }.max(by: { $0.count < $1.count }))
-    let entry = TranscriptEntry.toolGroup(id: biggest[0].id, tools: biggest)
-    let totalRows = InlineToolRow.rows(biggest).count
+    }.max(by: { $0.1.count < $1.1.count }))
+    let entry = TranscriptEntry.toolGroup(id: biggest.0, tools: biggest.1)
+    let entryID = entry.id
+    let tools = biggest.1
+    let totalRows = InlineToolRow.rows(tools).count
     XCTAssertEqual(totalRows, 238)
-    XCTAssertEqual(TranscriptDisclosureState.toolGroupInitialRows, 32)
 
-    let disclosure = TranscriptDisclosureState()
-    disclosure.toolGroups.insert(entry.id)
-    let host = Self.makeEntryHost(entry: entry, disclosure: disclosure)
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-    let window = UIWindow(windowScene: scene)
-    window.frame = CGRect(x: 0, y: 0, width: 393, height: 800)
-    window.rootViewController = host
-    window.makeKeyAndVisible()
-    defer {
-      window.isHidden = true
-      window.rootViewController = nil
+    let handle = try Self.makeListHarness(items: items)
+    defer { handle.window.isHidden = true }
+    handle.controller.view.setNeedsLayout()
+    handle.controller.view.layoutIfNeeded()
+    handle.list.layoutIfNeeded()
+    let collapsedItems = handle.controller.dataSource.snapshot().itemIdentifiers.count
+    let stableID = handle.controller.visit.entryStableIDs[entryID] ?? entryID
+    let headerItem = TranscriptListViewController.ItemID.message(stableID)
+    let collapsedHeader = try XCTUnwrap(handle.controller.layoutFrame(for: headerItem))
+    let collapsedScreenY = collapsedHeader.minY - handle.list.contentOffset.y
+    handle.controller.disclosure.toggle(\.toolGroups, stableID, in: entryID, playHaptic: false)
+    handle.list.layoutIfNeeded()
+    let expandedItems = handle.controller.dataSource.snapshot().itemIdentifiers.count
+    XCTAssertEqual(expandedItems - collapsedItems, totalRows, "Every rendered row is a first-class list item")
+    XCTAssertLessThan(handle.list.visibleCells.count, 40, "Only the viewport is hosted")
+    XCTAssertFalse(handle.controller.disclosure.toolGroups.isEmpty)
+    let expandedHeader = try XCTUnwrap(handle.controller.layoutFrame(for: headerItem))
+    XCTAssertEqual(expandedHeader.height, collapsedHeader.height, accuracy: 0.5, "The group header stays its own fixed cell")
+    XCTAssertEqual(expandedHeader.minY - handle.list.contentOffset.y, collapsedScreenY, accuracy: 0.5,
+                   "Opening keeps the header anchored in place on screen")
+
+    let collapsedAgain = {
+      handle.controller.disclosure.toggle(\.toolGroups, stableID, in: entryID, playHaptic: false)
+      handle.list.layoutIfNeeded()
     }
-    let proposal = CGSize(width: 393, height: CGFloat.greatestFiniteMagnitude)
-    host.view.frame = CGRect(x: 0, y: 0, width: 393, height: 800)
-    func measuredHeight() -> CGFloat {
-      RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-      host.view.setNeedsLayout()
-      host.view.layoutIfNeeded()
-      let height = host.sizeThatFits(in: proposal).height
-      host.view.frame = CGRect(x: 0, y: 0, width: 393, height: min(height, 800))
-      host.view.layoutIfNeeded()
-      return height
+    collapsedAgain()
+    let collapsedHeaderAgain = try XCTUnwrap(handle.controller.layoutFrame(for: headerItem))
+    XCTAssertEqual(collapsedHeaderAgain.minY - handle.list.contentOffset.y, collapsedScreenY, accuracy: 0.5,
+                   "Closing keeps the header anchored in place on screen")
+    XCTAssertEqual(handle.controller.dataSource.snapshot().itemIdentifiers.count, collapsedItems)
+    let collapsedAgainItems = handle.controller.dataSource.snapshot().itemIdentifiers
+    XCTAssertEqual(collapsedAgainItems.filter { item in
+      if case let .message(id) = item { return id.hasPrefix("\(stableID)#tool-row-") }
+      return false
+    }.count, 0, "Collapsing removes every flattened row from the snapshot")
+  }
+
+  /// Toggling one flattened Used N row updates only that row's virtualized
+  /// cell: the snapshot keeps the same items, no sibling is reconfigured,
+  /// the header does not move, and the sibling cell keeps its height.
+  @MainActor
+  func testTogglingAFlattenedRowUpdatesOnlyItsOwnCell() throws {
+    let fixture = try Self.makeFixture()
+    let initial = try Self.decodeItems(fixture.initial30)
+    var pageItems: [[OpenCodeTranscriptItem]] = []
+    for page in fixture.historyPages {
+      pageItems.append(try Self.decodeItems(page))
     }
-    let before = measuredHeight()
-    disclosure.showMoreToolGroupRows(entry.id, total: totalRows)
-    let after = measuredHeight()
-    XCTAssertGreaterThan(after, before, "Show More must grow the hosted band (before \(before) after \(after))")
-    XCTAssertEqual(disclosure.toolGroupRowLimit(entry.id, total: totalRows), 96)
+    let items = pageItems.reversed().flatMap { $0 } + initial
+    let entries = TranscriptEntry.build(from: items)
+    let biggest = try XCTUnwrap(entries.compactMap { entry -> (String, [OpenCodeTranscriptItem])? in
+      if case let .toolGroup(id, tools) = entry { return (id, tools) }
+      return nil
+    }.max(by: { $0.1.count < $1.1.count }))
+    let entry = TranscriptEntry.toolGroup(id: biggest.0, tools: biggest.1)
+    let entryID = entry.id
+
+    let handle = try Self.makeListHarness(items: items)
+    defer { handle.window.isHidden = true }
+    handle.controller.view.setNeedsLayout()
+    handle.controller.view.layoutIfNeeded()
+    handle.list.layoutIfNeeded()
+    let stableID = handle.controller.visit.entryStableIDs[entryID] ?? entryID
+    handle.controller.disclosure.toggle(\.toolGroups, stableID, in: entryID, playHaptic: false)
+    handle.list.layoutIfNeeded()
+    let headerItem = TranscriptListViewController.ItemID.message(stableID)
+    let headerIndex = try XCTUnwrap(handle.controller.dataSource.snapshot().indexOfItem(headerItem))
+    handle.list.scrollToItem(at: IndexPath(item: headerIndex, section: 0), at: .top, animated: false)
+    handle.list.layoutIfNeeded()
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+    handle.list.layoutIfNeeded()
+
+    let snapshotItems = handle.controller.dataSource.snapshot().itemIdentifiers
+    let child = try XCTUnwrap(handle.list.indexPathsForVisibleItems.sorted().compactMap { indexPath -> (index: Int, stableID: String, row: InlineToolRow)? in
+      guard indexPath.item > headerIndex,
+            handle.list.cellForItem(at: indexPath) != nil,
+            case let .message(stable)? = handle.controller.dataSource.itemIdentifier(for: indexPath),
+            case let .toolRow(toolRow)? = handle.controller.visit.messageRowsByStableID[stable] else { return nil }
+      switch toolRow.row.kind {
+      case .tool, .reads, .script: return (indexPath.item, stable, toolRow.row)
+      case .notice: return nil
+      }
+    }.first)
+    let childItem = TranscriptListViewController.ItemID.message(child.stableID)
+    let childIndexPath = IndexPath(item: child.index, section: 0)
+    let siblingItem = try XCTUnwrap(snapshotItems.dropFirst(child.index + 1).first { item in
+      if case let .message(id) = item { return id.hasPrefix("\(stableID)#tool-row-") }
+      return false
+    })
+    let beforeSnapshot = handle.controller.dataSource.snapshot().itemIdentifiers
+    let beforeChild = try XCTUnwrap(handle.controller.layoutFrame(for: childItem))
+    let beforeSibling = try XCTUnwrap(handle.controller.layoutFrame(for: siblingItem))
+    let beforeHeader = try XCTUnwrap(handle.controller.layoutFrame(for: headerItem))
+    let beforeHeaderScreenY = beforeHeader.minY - handle.list.contentOffset.y
+    let siblingID: String = if case let .message(id) = siblingItem { id } else { "" }
+    let childConfigurationsBefore = handle.controller.configurationsForTesting[child.stableID, default: 0]
+    let siblingConfigurationsBefore = handle.controller.configurationsForTesting[siblingID, default: 0]
+
+    let childDisclosureKey = InlineToolDisclosureKey.make(entryID: child.stableID, rowID: child.row.id)
+    handle.controller.disclosure.toggle(\.tools, childDisclosureKey, in: child.stableID, playHaptic: false)
+    handle.list.layoutIfNeeded()
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+    handle.list.layoutIfNeeded()
+    let afterChild = try XCTUnwrap(handle.controller.layoutFrame(for: childItem))
+    let afterSibling = try XCTUnwrap(handle.controller.layoutFrame(for: siblingItem))
+    let afterHeader = try XCTUnwrap(handle.controller.layoutFrame(for: headerItem))
+    let afterSnapshot = handle.controller.dataSource.snapshot().itemIdentifiers
+    XCTAssertEqual(afterSnapshot, beforeSnapshot, "Toggling a row must not change the list's items")
+    XCTAssertGreaterThan(afterChild.height, beforeChild.height + 40, "Only the toggled row grows")
+    XCTAssertEqual(afterSibling.height, beforeSibling.height, accuracy: 0.5, "The sibling row keeps its height")
+    XCTAssertGreaterThan(afterSibling.minY, beforeSibling.minY, "Rows below move down by the row's growth")
+    XCTAssertEqual(afterHeader.minY - handle.list.contentOffset.y, beforeHeaderScreenY, accuracy: 0.5,
+                   "The group header stays put on screen")
+    XCTAssertEqual(handle.controller.configurationsForTesting[child.stableID, default: 0], childConfigurationsBefore)
+    XCTAssertEqual(handle.controller.configurationsForTesting[siblingID, default: 0], siblingConfigurationsBefore)
+    XCTAssertNotNil(handle.list.cellForItem(at: childIndexPath))
   }
 
   // MARK: - Benchmarks
@@ -536,9 +616,6 @@ nonisolated final class CodeModeSessionBenchmarkTests: XCTestCase {
     Self.measure("inline_rows_big_group_ms") {
       InlineToolRow.rows(bigGroup).count
     }
-    Self.measure("inline_rows_big_group_cold_ms") {
-      InlineToolRow.rows(Self.resettingScriptCalls(bigGroup)).count
-    }
     Self.measure("inline_rows_big_group_x10_ms") {
       var count = 0
       for _ in 0..<10 { count += InlineToolRow.rows(bigGroup).count }
@@ -552,17 +629,10 @@ nonisolated final class CodeModeSessionBenchmarkTests: XCTestCase {
     }
     print("METRIC fixture_big_group_rows=\(InlineToolRow.rows(bigGroup).count) small_group_rows=\(InlineToolRow.rows(smallGroup).count)")
 
-    // 4. SwiftUI hosted layout costs (collapsed vs expanded; single row toggle).
-    try await Self.runLayoutBenchmarks(
-      smallGroup: smallGroup,
-      bigGroup: bigGroup,
-      initialEntries: initialEntries,
-      fullEntries: fullEntries
-    )
-
-    // 5. Real transcript list controller: collapsed open, expand giant group,
-    // single-row disclosure, and collapse.
-    try await Self.runListBenchmarks(
+    // 4. Real transcript list controller with the true virtualized rows:
+    // expand the 211-tool group (all 238 rows live), toggle one row, scroll
+    // through the group, and collapse it.
+    try Self.runListBenchmarks(
       initialItems: initialChronological,
       allItems: allItems
     )
@@ -572,125 +642,6 @@ nonisolated final class CodeModeSessionBenchmarkTests: XCTestCase {
   @MainActor
   private static func server() -> OpenCodeServer {
     OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "")
-  }
-
-  @MainActor
-  private static func makeEntryHost(
-    entry: TranscriptEntry,
-    disclosure: TranscriptDisclosureState,
-    rowID: String? = nil
-  ) -> UIHostingController<TranscriptEntryView> {
-    let server = server()
-    let view = TranscriptEntryView(
-      entry: entry,
-      rowID: rowID,
-      server: server,
-      sessionID: "ses_bench",
-      directory: "/work/app",
-      onPreviewImage: { _ in },
-      disclosure: disclosure,
-      send: { _ in }
-    )
-    return UIHostingController(rootView: view)
-  }
-
-  @MainActor
-  private static func measureViewHeight(
-    entry: TranscriptEntry,
-    disclosure: TranscriptDisclosureState,
-    rowID: String? = nil
-  ) -> CGFloat {
-    let host = makeEntryHost(entry: entry, disclosure: disclosure, rowID: rowID)
-    let size = host.sizeThatFits(in: CGSize(width: 393, height: CGFloat.greatestFiniteMagnitude))
-    return size.height
-  }
-
-  @MainActor
-  private static func runLayoutBenchmarks(
-    smallGroup: [OpenCodeTranscriptItem],
-    bigGroup: [OpenCodeTranscriptItem],
-    initialEntries: [TranscriptEntry],
-    fullEntries: [TranscriptEntry]
-  ) async throws {
-    let smallEntry = TranscriptEntry.toolGroup(id: smallGroup[0].id, tools: smallGroup)
-    let bigEntry = TranscriptEntry.toolGroup(id: bigGroup[0].id, tools: bigGroup)
-    print("METRIC layout_small_tools=\(smallGroup.count) layout_big_tools=\(bigGroup.count)")
-
-    // Collapsed group header: 20 tools and 211 tools.
-    measure("layout_collapsed_group20_ms") {
-      let disclosure = TranscriptDisclosureState()
-      return measureViewHeight(entry: smallEntry, disclosure: disclosure)
-    }
-    measure("layout_collapsed_group211_ms") {
-      let disclosure = TranscriptDisclosureState()
-      return measureViewHeight(entry: bigEntry, disclosure: disclosure)
-    }
-
-    // Expanded bands (all script rows at once inside one hosted cell).
-    measure("layout_expanded_group20_ms", runs: 3) {
-      let disclosure = TranscriptDisclosureState()
-      disclosure.toolGroups.insert(smallEntry.id)
-      return measureViewHeight(entry: smallEntry, disclosure: disclosure)
-    }
-    measure("layout_expanded_group211_ms", runs: 3) {
-      let disclosure = TranscriptDisclosureState()
-      disclosure.toolGroups.insert(bigEntry.id)
-      return measureViewHeight(entry: bigEntry, disclosure: disclosure)
-    }
-
-    measure("layout_expanded_group211_page2_ms", runs: 3) {
-      let disclosure = TranscriptDisclosureState()
-      disclosure.toolGroups.insert(bigEntry.id)
-      disclosure.showMoreToolGroupRows(bigEntry.id, total: InlineToolRow.rows(bigGroup).count)
-      return measureViewHeight(entry: bigEntry, disclosure: disclosure)
-    }
-
-    // Single Code Mode row toggle in the expanded giant group.
-    try await MainActor.run {
-      let disclosure = TranscriptDisclosureState()
-      disclosure.toolGroups.insert(bigEntry.id)
-      let host = makeEntryHost(entry: bigEntry, disclosure: disclosure)
-      let size = CGSize(width: 393, height: CGFloat.greatestFiniteMagnitude)
-      let collapsedHeight = host.sizeThatFits(in: size).height
-      let rows = InlineToolRow.rows(bigGroup)
-      guard let row = rows.first(where: { $0.kind.isScript }) ?? rows.first else { return }
-      let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-      let window = scene.map { UIWindow(windowScene: $0) }
-      window?.frame = CGRect(x: 0, y: 0, width: 393, height: 800)
-      window?.rootViewController = host
-      window?.makeKeyAndVisible()
-      host.view.frame = CGRect(x: 0, y: 0, width: 393, height: collapsedHeight)
-      host.view.layoutIfNeeded()
-      func settle() {
-        host.view.setNeedsLayout()
-        host.view.layoutIfNeeded()
-        let updated = host.sizeThatFits(in: size)
-        host.view.frame.size.height = updated.height
-        host.view.layoutIfNeeded()
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
-        host.view.layoutIfNeeded()
-      }
-      settle()
-      var openSamples: [Double] = []
-      var closeSamples: [Double] = []
-      for _ in 0..<5 {
-        disclosure.toggle(\.tools, row.id, in: bigEntry.id, playHaptic: false, trackMotion: false)
-        let start = DispatchTime.now().uptimeNanoseconds
-        settle()
-        openSamples.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000)
-        disclosure.toggle(\.tools, row.id, in: bigEntry.id, playHaptic: false, trackMotion: false)
-        let start2 = DispatchTime.now().uptimeNanoseconds
-        settle()
-        closeSamples.append(Double(DispatchTime.now().uptimeNanoseconds - start2) / 1_000_000)
-      }
-      window?.isHidden = true
-      func report(_ name: String, _ samples: [Double]) {
-        let sorted = samples.sorted()
-        print(String(format: "METRIC %@=%.3f min=%.3f max=%.3f", name, sorted[sorted.count / 2], sorted.first ?? 0, sorted.last ?? 0))
-      }
-      report("layout_toggle_row_open_ms", openSamples)
-      report("layout_toggle_row_close_ms", closeSamples)
-    }
   }
 
   @MainActor
@@ -729,7 +680,7 @@ nonisolated final class CodeModeSessionBenchmarkTests: XCTestCase {
   private static func runListBenchmarks(
     initialItems: [OpenCodeTranscriptItem],
     allItems: [OpenCodeTranscriptItem]
-  ) async throws {
+  ) throws {
     let handle = try makeListHarness(items: allItems)
     defer { handle.window.isHidden = true }
     let start = DispatchTime.now().uptimeNanoseconds
@@ -746,62 +697,141 @@ nonisolated final class CodeModeSessionBenchmarkTests: XCTestCase {
     }).max(by: { $0.1.count < $1.1.count }) else { return }
     let entry = TranscriptEntry.toolGroup(id: big.0, tools: big.1)
     let stableID = handle.controller.visit.entryStableIDs[entry.id] ?? entry.id
+    let collapsedItemCount = handle.controller.dataSource.snapshot().itemIdentifiers.count
+    func itemIndex(_ id: String) -> Int? {
+      handle.controller.dataSource.snapshot().itemIdentifiers.firstIndex { item in
+        if case let .message(stable) = item { return stable == id }
+        return false
+      }
+    }
+    let headerIndex = try XCTUnwrap(itemIndex(stableID))
+    let headerItem = TranscriptListViewController.ItemID.message(stableID)
+    func frame(_ item: TranscriptListViewController.ItemID) -> CGRect? {
+      handle.controller.layoutFrame(for: item)
+    }
 
+    // Expand: all 238 rendered rows become live list items when the list
+    // virtualizes them; otherwise one giant cell grows in place.
     let openStart = DispatchTime.now().uptimeNanoseconds
     handle.controller.disclosure.toggle(\.toolGroups, stableID, in: entry.id, playHaptic: false)
     handle.list.layoutIfNeeded()
     let openMs = Double(DispatchTime.now().uptimeNanoseconds - openStart) / 1_000_000
-    let expandedHeight = handle.list.contentSize.height
-    print(String(format: "METRIC list_expand_group_ms=%.3f content_height=%.0f", openMs, expandedHeight))
+    let expandedItemCount = handle.controller.dataSource.snapshot().itemIdentifiers.count
+    let flattenedRows = max(0, expandedItemCount - collapsedItemCount)
+    let probeOffsets = [0, 1, 2, 3, min(100, max(0, flattenedRows - 1)), max(0, flattenedRows - 1)]
+    let childHeights = probeOffsets.compactMap { offset -> String? in
+      guard let item = handle.controller.dataSource.itemIdentifier(for: IndexPath(item: headerIndex + 1 + offset, section: 0)),
+            let frame = handle.controller.layoutFrame(for: item) else { return nil }
+      return String(format: "%d:%.1f", offset, frame.height)
+    }.joined(separator: ",")
+    print(String(format: "METRIC list_expand_group_ms=%.3f content_height=%.0f items=%d rows=%d visible_cells=%d child_heights=%@",
+                  openMs, handle.list.contentSize.height, expandedItemCount, flattenedRows, handle.list.visibleCells.count, childHeights))
 
-    // Scroll away and back so the giant expanded cell is dequeued and hosted
-    // again: the hitch a reader feels when scrolling through Code Mode turns.
-    let itemIDs = handle.controller.dataSource.snapshot().itemIdentifiers
-    if let bigIndex = itemIDs.firstIndex(where: { itemID in
-      if case let .message(id) = itemID { return id == stableID }
-      return false
-    }), itemIDs.count > 1 {
-      func scroll(_ index: Int, top: Bool, settle: Bool = true) {
+    // Scroll through the expanded group, one screenful at a time.
+    let rows = InlineToolRow.rows(big.1)
+    let totalRows = rows.count
+    var scrollSamples: [Double] = []
+    if flattenedRows >= totalRows {
+      let stepCount = 8
+      let strideRows = max(1, totalRows / stepCount)
+      for step in 0..<stepCount {
+        let rowIndex = min(totalRows - 1, step * strideRows)
+        let item = headerIndex + 1 + rowIndex
+        let t = DispatchTime.now().uptimeNanoseconds
+        handle.list.scrollToItem(at: IndexPath(item: item, section: 0), at: .top, animated: false)
+        handle.list.layoutIfNeeded()
+        scrollSamples.append(Double(DispatchTime.now().uptimeNanoseconds - t) / 1_000_000)
+      }
+    } else if let headerFrame = frame(headerItem), headerFrame.height > 0 {
+      let stepCount = 8
+      for step in 0..<stepCount {
+        let target = headerFrame.minY + headerFrame.height * CGFloat(step) / CGFloat(stepCount)
+        let t = DispatchTime.now().uptimeNanoseconds
+        handle.list.contentOffset.y = max(-handle.list.adjustedContentInset.top, target)
+        handle.list.layoutIfNeeded()
+        scrollSamples.append(Double(DispatchTime.now().uptimeNanoseconds - t) / 1_000_000)
+      }
+    }
+    let scrollSorted = scrollSamples.sorted()
+    let scrollMedian = scrollSorted[scrollSorted.count / 2]
+    print(String(format: "METRIC list_scroll_group_step_ms=%.3f max=%.3f total=%.3f steps=%d visible_cells=%d",
+                  scrollMedian, scrollSorted.last ?? 0, scrollSamples.reduce(0, +), scrollSamples.count, handle.list.visibleCells.count))
+
+    // Scroll away and back to the group's header; virtualized rows re-host
+    // only the viewport, while a mega-cell would be laid out again.
+    if let last = handle.controller.dataSource.snapshot().itemIdentifiers.last, expandedItemCount > 1 {
+      func scroll(_ index: Int, top: Bool) {
         handle.list.scrollToItem(at: IndexPath(item: index, section: 0), at: top ? .top : .bottom, animated: false)
         handle.list.layoutIfNeeded()
-        if settle {
-          RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-          handle.list.layoutIfNeeded()
-        }
       }
-      func pump() {
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-        handle.list.layoutIfNeeded()
-      }
-      scroll(itemIDs.count - 1, top: false)
+      scroll(expandedItemCount - 1, top: false)
       var samples: [Double] = []
       for _ in 0..<3 {
-        scroll(itemIDs.count - 1, top: false)
-        let start = DispatchTime.now().uptimeNanoseconds
-        scroll(bigIndex, top: true, settle: false)
-        samples.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000)
-        pump()
+        scroll(expandedItemCount - 1, top: false)
+        let t = DispatchTime.now().uptimeNanoseconds
+        scroll(headerIndex, top: true)
+        samples.append(Double(DispatchTime.now().uptimeNanoseconds - t) / 1_000_000)
       }
       samples.sort()
       print(String(format: "METRIC list_scroll_return_expanded_ms=%.3f min=%.3f", samples[samples.count / 2], samples.first ?? 0))
+      scroll(headerIndex, top: true)
     }
 
-    let rows = InlineToolRow.rows(big.1)
-    if let row = rows.first(where: { $0.kind.isScript }) ?? rows.first {
-      let rowStart = DispatchTime.now().uptimeNanoseconds
-      handle.controller.disclosure.toggle(\.tools, row.id, in: entry.id, playHaptic: false)
+    // Toggle one visible row inside the expanded group open and closed.
+    // Rows are virtualized cells now, so the toggle resizes only the cell
+    // for that row and leaves the snapshot and every sibling untouched.
+    if flattenedRows >= totalRows {
+      handle.list.scrollToItem(at: IndexPath(item: headerIndex, section: 0), at: .top, animated: false)
       handle.list.layoutIfNeeded()
-      let rowMs = Double(DispatchTime.now().uptimeNanoseconds - rowStart) / 1_000_000
-      print(String(format: "METRIC list_expand_row_in_group_ms=%.3f content_height=%.0f", rowMs, handle.list.contentSize.height))
-      handle.controller.disclosure.toggle(\.tools, row.id, in: entry.id, playHaptic: false)
+      RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
       handle.list.layoutIfNeeded()
+      let itemCountBeforeToggle = handle.controller.dataSource.snapshot().itemIdentifiers.count
+      let visibleChild = handle.list.indexPathsForVisibleItems.sorted().compactMap { indexPath -> (index: Int, stableID: String, row: InlineToolRow)? in
+        guard indexPath.item > headerIndex,
+              case let .message(stable)? = handle.controller.dataSource.itemIdentifier(for: indexPath),
+              case let .toolRow(toolRow)? = handle.controller.visit.messageRowsByStableID[stable] else { return nil }
+        return (indexPath.item, stable, toolRow.row)
+      }.first(where: { $0.row.kind.isScript }) ?? handle.list.indexPathsForVisibleItems.sorted().compactMap { indexPath -> (index: Int, stableID: String, row: InlineToolRow)? in
+        guard indexPath.item > headerIndex,
+              case let .message(stable)? = handle.controller.dataSource.itemIdentifier(for: indexPath),
+              case let .toolRow(toolRow)? = handle.controller.visit.messageRowsByStableID[stable] else { return nil }
+        return (indexPath.item, stable, toolRow.row)
+      }.first
+      if let child = visibleChild {
+        let childItem = TranscriptListViewController.ItemID.message(child.stableID)
+        let indexPath = IndexPath(item: child.index, section: 0)
+        let childDisclosureKey = InlineToolDisclosureKey.make(entryID: child.stableID, rowID: child.row.id)
+        let openStart = DispatchTime.now().uptimeNanoseconds
+        handle.controller.disclosure.toggle(\.tools, childDisclosureKey, in: child.stableID, playHaptic: false)
+        handle.list.layoutIfNeeded()
+        let rowOpenMs = Double(DispatchTime.now().uptimeNanoseconds - openStart) / 1_000_000
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+        handle.list.layoutIfNeeded()
+        let openedHeight = frame(childItem)?.height ?? 0
+        let openedCell = handle.list.cellForItem(at: indexPath)
+        let closeStart = DispatchTime.now().uptimeNanoseconds
+        handle.controller.disclosure.toggle(\.tools, childDisclosureKey, in: child.stableID, playHaptic: false)
+        handle.list.layoutIfNeeded()
+        let rowCloseMs = Double(DispatchTime.now().uptimeNanoseconds - closeStart) / 1_000_000
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+        handle.list.layoutIfNeeded()
+        let closedHeight = frame(childItem)?.height ?? 0
+        print(String(format: "METRIC list_toggle_row_open_ms=%.3f close_ms=%.3f open_height=%.1f closed_height=%.1f items_unchanged=%d content_height=%.0f",
+                      rowOpenMs, rowCloseMs, openedHeight, closedHeight,
+                      itemCountBeforeToggle == handle.controller.dataSource.snapshot().itemIdentifiers.count ? 1 : 0,
+                      handle.list.contentSize.height))
+        XCTAssertGreaterThan(openedHeight, 80, "Opening a script row grows its virtualized cell")
+        XCTAssertLessThan(closedHeight, openedHeight, "Closing restores the row's single-line height")
+        XCTAssertNotNil(openedCell)
+      }
     }
 
     let closeStart = DispatchTime.now().uptimeNanoseconds
     handle.controller.disclosure.toggle(\.toolGroups, stableID, in: entry.id, playHaptic: false)
     handle.list.layoutIfNeeded()
     let closeMs = Double(DispatchTime.now().uptimeNanoseconds - closeStart) / 1_000_000
-    print(String(format: "METRIC list_collapse_group_ms=%.3f content_height=%.0f", closeMs, handle.list.contentSize.height))
+    print(String(format: "METRIC list_collapse_group_ms=%.3f content_height=%.0f items=%d",
+                  closeMs, handle.list.contentSize.height, handle.controller.dataSource.snapshot().itemIdentifiers.count))
   }
 }
 

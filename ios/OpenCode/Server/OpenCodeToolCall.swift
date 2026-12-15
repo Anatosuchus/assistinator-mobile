@@ -109,8 +109,11 @@ nonisolated enum OpenCodeToolBounds {
   private static let truncationMarker = "\n… output truncated"
   /// Small UI-read keys preserved whole (up to `textLimit`) outside the shared
   /// byte budget so large values such as `answers` or diffs can never starve them.
+  /// Compact script calls stay whole too: the rows/header read them along
+  /// with the typed value stored on the model.
   private static let essentialIdentityKeys: Set<String> = [
     "shellID", "sessionID", "jobID", "title", "name", "exit", "status",
+    OpenCodeScriptCalls.metadataKey,
   ]
 
   static func output(_ texts: [String]) -> [String] {
@@ -141,14 +144,27 @@ nonisolated enum OpenCodeToolBounds {
     return changed ? result : texts
   }
 
+  /// Bounded metadata and the script calls parsed out of it, so the
+  /// domain model can keep the typed calls without reading JSON again.
+  nonisolated struct BoundedMetadata: Equatable, Sendable {
+    var metadata: [String: OpenCodeJSONValue]
+    var scriptCalls: OpenCodeScriptCalls?
+  }
+
   static func metadata(_ metadata: [String: OpenCodeJSONValue]) -> [String: OpenCodeJSONValue] {
-    guard !metadata.isEmpty else { return metadata }
+    boundedMetadata(metadata).metadata
+  }
+
+  static func boundedMetadata(_ metadata: [String: OpenCodeJSONValue]) -> BoundedMetadata {
+    guard !metadata.isEmpty else { return BoundedMetadata(metadata: metadata, scriptCalls: nil) }
     var metadata = metadata
     // A Code Mode script's calls arrive with their whole inputs (file bodies,
     // prompts). The timeline shows one line per call, so keep only that. Live
     // events don't name their tool, so this goes by the key: only `execute`
     // reports `toolCalls`, and nothing else reads it.
+    var scriptCalls: OpenCodeScriptCalls?
     if let calls = OpenCodeScriptCalls(metadata[OpenCodeScriptCalls.metadataKey]) {
+      scriptCalls = calls
       metadata[OpenCodeScriptCalls.metadataKey] = calls.compact
     }
     var checkBudget = metadataByteLimit
@@ -162,7 +178,7 @@ nonisolated enum OpenCodeToolBounds {
         }
       }
     }
-    guard needsBound else { return metadata }
+    guard needsBound else { return BoundedMetadata(metadata: metadata, scriptCalls: scriptCalls) }
     // Deterministic ordering shared by REST and SSE: copy essential identity/scalar
     // keys whole first (outside the shared budget), then prioritize `answers` and a
     // script's `error` flag and compact `toolCalls` (so a large `diff` can't hide
@@ -190,7 +206,7 @@ nonisolated enum OpenCodeToolBounds {
         case let .string(text):
           bounded[key] = .string(text.bounded(to: textLimit))
         case .array, .object:
-          var dedicatedBudget = textLimit
+          var dedicatedBudget = key == OpenCodeScriptCalls.metadataKey ? metadataByteLimit : textLimit
           bounded[key] = boundJSON(value, depthRemaining: metadataDepthLimit, bytesRemaining: &dedicatedBudget)
         }
         continue
@@ -199,7 +215,19 @@ nonisolated enum OpenCodeToolBounds {
       remaining = max(0, remaining - key.utf8.count)
       bounded[key] = boundJSON(value, depthRemaining: metadataDepthLimit, bytesRemaining: &remaining)
     }
-    return bounded
+    // Keep the typed calls exactly what the bounded metadata encodes:
+    // if the compact JSON was truncated, derive the typed value from it
+    // rather than keeping a richer value that Codable/SSE could not rebuild.
+    let keptScriptCalls = bounded[OpenCodeScriptCalls.metadataKey]
+    let finalScriptCalls: OpenCodeScriptCalls?
+    if let scriptCalls, let keptScriptCalls {
+      finalScriptCalls = keptScriptCalls == metadata[OpenCodeScriptCalls.metadataKey]
+        ? scriptCalls
+        : OpenCodeScriptCalls(keptScriptCalls)
+    } else {
+      finalScriptCalls = nil
+    }
+    return BoundedMetadata(metadata: bounded, scriptCalls: finalScriptCalls)
   }
 
   private static func jsonNeedsBounding(
@@ -273,24 +301,6 @@ nonisolated enum OpenCodeToolBounds {
         dict[key] = boundJSON(item, depthRemaining: depthRemaining - 1, bytesRemaining: &bytesRemaining)
       }
       return .object(dict)
-    }
-  }
-}
-
-private nonisolated final class ScriptCallsCache: Sendable {
-  struct Entry: Sendable {
-    var value: OpenCodeScriptCalls?
-  }
-
-  private let entry = Mutex<Entry?>(nil)
-
-  var cached: Entry? {
-    entry.withLock { $0 }
-  }
-
-  func store(_ value: OpenCodeScriptCalls?) {
-    entry.withLock { box in
-      if box == nil { box = Entry(value: value) }
     }
   }
 }
@@ -396,7 +406,9 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
 
   var callID: String
   var messageID: String? = nil
-  var name: String
+  var name: String {
+    didSet { scriptCalls = Self.parseScriptCalls(name: name, metadata: metadata) }
+  }
   var status: Status
   var input: OpenCodeJSONValue {
     didSet { payloadDigest = ToolPayloadDigestBox() }
@@ -407,10 +419,13 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
   var error: String?
   /// The error's `type`, such as `permission.rejected`.
   var errorType: String? = nil
+  private var storedMetadata: [String: OpenCodeJSONValue]
   var metadata: [String: OpenCodeJSONValue] {
-    didSet {
+    get { storedMetadata }
+    set {
+      storedMetadata = newValue
       payloadDigest = ToolPayloadDigestBox()
-      scriptCallsCache = ScriptCallsCache()
+      scriptCalls = Self.parseScriptCalls(name: name, metadata: newValue)
     }
   }
   /// Optional for snapshots saved before tool images were supported.
@@ -421,8 +436,11 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
   var startedAt: Date? = nil
   /// When it settled (`time.completed`), from REST windows only.
   var completedAt: Date? = nil
+  /// The calls an `execute` script made, parsed once as the model is built
+  /// (decoded or updated) from its compact `metadata.toolCalls`. Row views
+  /// read this typed value; they never parse metadata or share a mutable cache.
+  private(set) var scriptCalls: OpenCodeScriptCalls?
   private var payloadDigest = ToolPayloadDigestBox()
-  private var scriptCallsCache = ScriptCallsCache()
 
   init(
     callID: String,
@@ -439,6 +457,42 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
     startedAt: Date? = nil,
     completedAt: Date? = nil
   ) {
+    self.init(
+      callID: callID,
+      messageID: messageID,
+      name: name,
+      status: status,
+      input: input,
+      output: output,
+      error: error,
+      errorType: errorType,
+      metadata: metadata,
+      resolvedScriptCalls: Self.parseScriptCalls(name: name, metadata: metadata),
+      images: images,
+      movies: movies,
+      startedAt: startedAt,
+      completedAt: completedAt
+    )
+  }
+
+  /// Decode-time initializer that keeps the calls `OpenCodeToolBounds`
+  /// parsed while compacting the wire metadata (one parse, not two).
+  init(
+    callID: String,
+    messageID: String? = nil,
+    name: String,
+    status: Status,
+    input: OpenCodeJSONValue,
+    output: [String],
+    error: String?,
+    errorType: String? = nil,
+    metadata: [String: OpenCodeJSONValue],
+    resolvedScriptCalls: OpenCodeScriptCalls?,
+    images: [OpenCodeImageAttachment]? = nil,
+    movies: [OpenCodeTranscriptFile]? = nil,
+    startedAt: Date? = nil,
+    completedAt: Date? = nil
+  ) {
     self.callID = callID
     self.messageID = messageID
     self.name = name
@@ -447,15 +501,71 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
     self.output = output
     self.error = error
     self.errorType = errorType
-    self.metadata = metadata
+    self.storedMetadata = metadata
+    self.scriptCalls = name == "execute" ? resolvedScriptCalls : nil
     self.images = images
     self.movies = movies
     self.startedAt = startedAt
     self.completedAt = completedAt
   }
 
+  /// Installs a live event's already-bounded metadata and the typed calls
+  /// parsed from the same wire payload atomically, without a second parse.
+  mutating func installMetadata(
+    _ metadata: [String: OpenCodeJSONValue],
+    resolvedScriptCalls: OpenCodeScriptCalls?
+  ) {
+    storedMetadata = metadata
+    payloadDigest = ToolPayloadDigestBox()
+    scriptCalls = name == "execute" ? resolvedScriptCalls : nil
+  }
+
+  private static func parseScriptCalls(
+    name: String,
+    metadata: [String: OpenCodeJSONValue]
+  ) -> OpenCodeScriptCalls? {
+    guard name == "execute" else { return nil }
+    return OpenCodeScriptCalls(metadata[OpenCodeScriptCalls.metadataKey])
+  }
+
   private enum CodingKeys: String, CodingKey {
     case callID, messageID, name, status, input, output, error, errorType, metadata, images, movies, startedAt, completedAt
+  }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    callID = try container.decode(String.self, forKey: .callID)
+    messageID = try container.decodeIfPresent(String.self, forKey: .messageID)
+    name = try container.decode(String.self, forKey: .name)
+    status = try container.decodeIfPresent(Status.self, forKey: .status) ?? .completed
+    input = try container.decodeIfPresent(OpenCodeJSONValue.self, forKey: .input) ?? .null
+    output = try container.decodeIfPresent([String].self, forKey: .output) ?? []
+    error = try container.decodeIfPresent(String.self, forKey: .error)
+    errorType = try container.decodeIfPresent(String.self, forKey: .errorType)
+    let decodedMetadata = try container.decodeIfPresent([String: OpenCodeJSONValue].self, forKey: .metadata) ?? [:]
+    storedMetadata = decodedMetadata
+    scriptCalls = Self.parseScriptCalls(name: name, metadata: decodedMetadata)
+    images = try container.decodeIfPresent([OpenCodeImageAttachment].self, forKey: .images)
+    movies = try container.decodeIfPresent([OpenCodeTranscriptFile].self, forKey: .movies)
+    startedAt = try container.decodeIfPresent(Date.self, forKey: .startedAt)
+    completedAt = try container.decodeIfPresent(Date.self, forKey: .completedAt)
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(callID, forKey: .callID)
+    try container.encodeIfPresent(messageID, forKey: .messageID)
+    try container.encode(name, forKey: .name)
+    try container.encode(status, forKey: .status)
+    try container.encode(input, forKey: .input)
+    try container.encode(output, forKey: .output)
+    try container.encodeIfPresent(error, forKey: .error)
+    try container.encodeIfPresent(errorType, forKey: .errorType)
+    try container.encode(storedMetadata, forKey: .metadata)
+    try container.encodeIfPresent(images, forKey: .images)
+    try container.encodeIfPresent(movies, forKey: .movies)
+    try container.encodeIfPresent(startedAt, forKey: .startedAt)
+    try container.encodeIfPresent(completedAt, forKey: .completedAt)
   }
 
   static func == (lhs: Self, rhs: Self) -> Bool {
@@ -482,15 +592,6 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
     if a.digest == b.digest { return true }
     if a.isASCII && b.isASCII { return false }
     return lhs.input == rhs.input && lhs.output == rhs.output && lhs.metadata == rhs.metadata
-  }
-
-  /// Parses a script's compact `toolCalls` once per call; a row band asks
-  /// again on every body evaluation, re-open and history prepend.
-  func cachedScriptCalls(_ parse: () -> OpenCodeScriptCalls?) -> OpenCodeScriptCalls? {
-    if let cached = scriptCallsCache.cached { return cached.value }
-    let parsed = parse()
-    scriptCallsCache.store(parsed)
-    return parsed
   }
 
   var imageAttachments: [OpenCodeImageAttachment] { images ?? [] }

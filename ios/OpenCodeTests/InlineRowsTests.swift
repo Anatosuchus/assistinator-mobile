@@ -175,7 +175,7 @@ struct InlineRowsTests {
       let edge = CALayer()
       state.attachEdge(edge, from: 36, to: 205)
     }
-    state.toggle(\.toolGroups, "group", in: "entry")
+    state.toggle(\.tools, "group", in: "entry")
     let motion = try #require(state.motion("group"))
     #expect(motion.start == motion.requested, "No restart from now")
     #expect(motion.isSettled(at: motion.requested + 1))
@@ -220,29 +220,45 @@ struct InlineRowsTests {
     }
   }
 
-  /// A long Used N band pages its rows in screenfuls instead of laying out
-  /// hundreds of rows in one self-sizing cell.
-  @MainActor @Test func longToolGroupsPageTheirRows() {
+  /// Flattened rows are shared by the toggle path and snapshot rebuilds:
+  /// duplicate row ids still get unique diffable identities, and a subagent
+  /// row carries the subagent value its card renders.
+  @MainActor @Test func flattenedToolRowsHaveUniqueIDsAndSubagentProps() {
+    let child = TranscriptSubagent(title: "Review", agent: "general", isKnown: true, isRunning: true, needsInput: false)
+    var subagentCall = call("subagent")
+    subagentCall.metadata = ["sessionID": .string("ses_child")]
+    var occupiedIDs: Set<String> = ["group#tool-row-sub"]
+    let flattened = TranscriptListViewController.flattenedToolRows(
+      [
+        tool("dup", call("shell", ["command": .string("ls")])),
+        tool("dup", call("shell", ["command": .string("pwd")])),
+        tool("sub", subagentCall),
+      ],
+      groupStableID: "group",
+      subagents: ["ses_child": child],
+      occupiedIDs: &occupiedIDs
+    )
+    #expect(flattened.count == 3)
+    #expect(Set(flattened.map(\.stableID)).count == 3, "Duplicate rows never collide in the diffable snapshot")
+    #expect(!flattened.contains { $0.stableID == "group#tool-row-sub" }, "Never takes an existing snapshot item's id")
+    #expect(flattened[0].row.isFirst && flattened[2].row.isLast)
+    #expect(flattened[0].props == nil)
+    #expect(flattened[2].props?.subagents["ses_child"] == child)
+    #expect(InlineToolDisclosureKey.make(entryID: flattened[0].stableID, rowID: "dup")
+            != InlineToolDisclosureKey.make(entryID: flattened[1].stableID, rowID: "dup"),
+            "Duplicate rows never share one disclosure box")
+  }
+
+  /// A Used N group has no paging state: opening it exposes every row and
+  /// the list flattens them into virtualized items; the disclosure state
+  /// only tracks whether the group is open.
+  @MainActor @Test func toolGroupsHaveNoPagingAndExposeEveryRow() {
     let state = TranscriptDisclosureState()
-    #expect(state.toolGroupRowLimit("group", total: 238) == TranscriptDisclosureState.toolGroupInitialRows)
-    #expect(state.toolGroupRowLimit("short", total: 20) == 20)
-    state.showMoreToolGroupRows("group", total: 238)
-    #expect(state.toolGroupRowLimit("group", total: 238) == 96)
-    state.showMoreToolGroupRows("group", total: 238)
-    #expect(state.toolGroupRowLimit("group", total: 238) == 160)
-    state.showMoreToolGroupRows("group", total: 238)
-    #expect(state.toolGroupRowLimit("group", total: 238) == 224)
-    state.showMoreToolGroupRows("group", total: 238)
-    #expect(state.toolGroupRowLimit("group", total: 238) == 238, "Never past the last row")
-    state.showMoreToolGroupRows("group", total: 238)
-    #expect(state.toolGroupRowLimit("group", total: 238) == 238)
+    #expect(!state.isToolGroupExpanded("group"))
     state.toggle(\.toolGroups, "group", in: "entry", playHaptic: false)
-    #expect(state.toolGroupRowLimit("group", total: 238) == 32, "Reopening starts from the first screenful")
-    state.showMoreToolGroupRows("group", total: 238)
+    #expect(state.isToolGroupExpanded("group"))
     state.toggle(\.toolGroups, "group", in: "entry", playHaptic: false)
-    #expect(state.toolGroupRowLimit("group", total: 238) == 96, "Closing keeps the band it drew")
-    state.reset()
-    #expect(state.toolGroupRowLimit("group", total: 238) == 32, "Reset clears the paging state")
+    #expect(!state.isToolGroupExpanded("group"))
   }
 
   /// A Code Mode row's toggle is its own SwiftUI update: it observes only
@@ -263,7 +279,8 @@ struct InlineRowsTests {
     #expect(state.motions.isEmpty)
 
     state.toggle(\.toolGroups, "group", in: "entry", playHaptic: false)
-    #expect(state.motion("group") != nil, "A group band still follows the list's edge")
+    #expect(state.motion("group") == nil, "A flattened group has no single-cell BandMotion")
+    #expect(state.isToolGroupExpanded("group"))
   }
 
   /// Reset clears a row's observable box without stranding it: the next
@@ -293,10 +310,10 @@ struct InlineRowsTests {
     }
     draw(isOpen: false)
     #expect(built == 0, "Never opened")
-    state.toggle(\.toolGroups, "group", in: "entry")
+    state.toggle(\.tools, "group", in: "entry")
     draw(isOpen: true)
     #expect(built == 0, "Open: the row draws its own band")
-    state.toggle(\.toolGroups, "group", in: "entry")
+    state.toggle(\.tools, "group", in: "entry")
     draw(isOpen: false)
     #expect(built == 1, "Closing: drawn while the edge closes over it")
     state.motions["group"]?.start = AnimationTimeScale.shared.now() - 5
