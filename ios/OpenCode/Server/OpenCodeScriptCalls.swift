@@ -144,7 +144,7 @@ nonisolated extension OpenCodeToolCall {
   /// Older servers and scripts that called nothing report none.
   var scriptCalls: OpenCodeScriptCalls? {
     guard name == "execute" else { return nil }
-    return OpenCodeScriptCalls(metadata[OpenCodeScriptCalls.metadataKey])
+    return cachedScriptCalls { OpenCodeScriptCalls(metadata[OpenCodeScriptCalls.metadataKey]) }
   }
 }
 

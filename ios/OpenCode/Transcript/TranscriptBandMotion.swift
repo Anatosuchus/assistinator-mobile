@@ -10,13 +10,19 @@ import SwiftUI
 final class TranscriptDisclosureState {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var toolGroups: Set<String> = []
-  var tools: Set<String> = []
+  /// Membership for tests and non-view reads. Views observe one row's
+  /// `isToolExpanded(_:)` box instead, so a toggle invalidates only that row.
+  @ObservationIgnored var tools: Set<String> = []
   var compactions: Set<String> = []
   /// Long user messages opened past their fold (`UserBubbleFold`), by message ID.
   var userMessages: Set<String> = []
   /// Reply-end link lists opened past their first few (`LinkPreviewEntries`),
   /// by the reply-end row's identity.
   var linkLists: Set<String> = []
+  /// How many rows an open Used N band shows, by its stable key. A band
+  /// longer than its first screenful pages in more rows, so opening a
+  /// 200-tool group doesn't lay out hundreds of SwiftUI rows in one cell.
+  var toolGroupRowLimits: [String: Int] = [:]
 #if DEBUG
   /// `-lab-expand-tools` opens Used N groups by default, for captures.
   static let labExpandsTools = ProcessInfo.processInfo.arguments.contains("-lab-expand-tools")
@@ -29,6 +35,12 @@ final class TranscriptDisclosureState {
   /// The last toggle of each id, so a band can draw itself on the same
   /// spring the list moves the row's edge on (see `BandMotion`).
   @ObservationIgnored var motions: [String: BandMotion] = [:]
+  @ObservationIgnored private var toolBoxes: [String: ToolDisclosureBox] = [:]
+
+  /// Rows an open Used N band shows before its first Show More.
+  static let toolGroupInitialRows = 32
+  /// Rows each Show More adds.
+  static let toolGroupRowPage = 64
 
   init(haptics: HapticsClient? = nil) {
     if let haptics {
@@ -37,6 +49,19 @@ final class TranscriptDisclosureState {
       @Dependency(\.haptics) var resolved
       self.haptics = resolved
     }
+  }
+
+  /// Whether one Code Mode row (or question) is open, isolated per row so
+  /// toggling it doesn't invalidate every row in a long Used N band.
+  func isToolExpanded(_ id: String) -> Bool {
+    toolBox(id).isExpanded
+  }
+
+  private func toolBox(_ id: String) -> ToolDisclosureBox {
+    if let box = toolBoxes[id] { return box }
+    let box = ToolDisclosureBox(isExpanded: tools.contains(id))
+    toolBoxes[id] = box
+    return box
   }
 
   /// Opens or closes `id` in the row for `entryID`. Plays `.selection` at press
@@ -48,17 +73,40 @@ final class TranscriptDisclosureState {
     _ id: String,
     in entryID: String,
     crossFades: Bool = false,
-    playHaptic: Bool = true
+    playHaptic: Bool = true,
+    trackMotion: Bool = true
   ) {
     let opening = !self[keyPath: set].contains(id)
     if opening, playHaptic { haptics.play(.selection) }
-    let now = AnimationTimeScale.shared.now()
-    // A tap mid-motion carries on from where the band is.
-    let from = motion(id).map { $0.reveal(at: now) } ?? (opening ? 0 : 1)
-    motions[id] = BandMotion(requested: now, opening: opening, from: from)
-    let toggle = { if self[keyPath: set].remove(id) == nil { self[keyPath: set].insert(id) } }
+    if trackMotion {
+      let now = AnimationTimeScale.shared.now()
+      // A tap mid-motion carries on from where the band is.
+      let from = motion(id).map { $0.reveal(at: now) } ?? (opening ? 0 : 1)
+      motions[id] = BandMotion(requested: now, opening: opening, from: from)
+    }
+    let togglingTools = set == \.tools
+    let togglingToolGroups = set == \.toolGroups
+    let toggle = {
+      // Reopening a Used N group starts at its first screenful; closing keeps
+      // the shown limit so the closing band draws the same rows.
+      if togglingToolGroups, opening { self.toolGroupRowLimits[id] = nil }
+      if self[keyPath: set].remove(id) == nil { self[keyPath: set].insert(id) }
+      if togglingTools { self.toolBox(id).isExpanded = self.tools.contains(id) }
+    }
     if let animateToggle { animateToggle(entryID, opening, crossFades, toggle) } else { toggle() }
-    startMotions(at: AnimationTimeScale.shared.now())
+    if trackMotion { startMotions(at: AnimationTimeScale.shared.now()) }
+  }
+
+  /// The rows this open group draws now: its first screenful, then Show More.
+  func toolGroupRowLimit(_ id: String, total: Int) -> Int {
+    min(total, toolGroupRowLimits[id] ?? Self.toolGroupInitialRows)
+  }
+
+  /// Shows the next page of rows in an open group, up to its whole list.
+  func showMoreToolGroupRows(_ id: String, total: Int) {
+    let current = toolGroupRowLimit(id, total: total)
+    let next = min(total, current + Self.toolGroupRowPage)
+    if next != current { toolGroupRowLimits[id] = next }
   }
 
   /// The list moves the row's edge with a layer animation from `from` to
@@ -77,10 +125,14 @@ final class TranscriptDisclosureState {
 
   func reset() {
     if !toolGroups.isEmpty { toolGroups.removeAll() }
+    // Keep each row's box so a still-mounted row observer receives the reset
+    // and its next toggle; boxes are tiny and only created for shown rows.
+    for box in toolBoxes.values { box.isExpanded = false }
     if !tools.isEmpty { tools.removeAll() }
     if !compactions.isEmpty { compactions.removeAll() }
     if !userMessages.isEmpty { userMessages.removeAll() }
     if !linkLists.isEmpty { linkLists.removeAll() }
+    if !toolGroupRowLimits.isEmpty { toolGroupRowLimits.removeAll() }
     motions.removeAll()
   }
 
@@ -108,6 +160,16 @@ final class TranscriptDisclosureState {
       if motion.start != nil { motions[id] = motion }
     }
     return motion
+  }
+}
+
+@MainActor @Observable
+private final class ToolDisclosureBox {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+  var isExpanded: Bool
+
+  init(isExpanded: Bool) {
+    self.isExpanded = isExpanded
   }
 }
 

@@ -441,6 +441,19 @@ change must keep, and the tests that pin them.
   inputs never reach the transcript. An `execute` that reports no calls (an older
   server, or plain JavaScript) stays an Execute row naming the tools its code
   mentions, and identical neighbours share a row (“Execute shell ×25”).
+  The compact calls are parsed once per tool call (`OpenCodeToolCall.scriptCalls`,
+  cached beside its payload digest and invalidated by a metadata write), so a
+  band rebuilding its rows isn't re-reading every script. An open Used N band
+  shows its first 32 rows and pages in 64 more with Show More
+  (`TranscriptDisclosureState.toolGroupRowLimit` / `showMoreToolGroupRows`);
+  reopening starts at the first screenful, while closing keeps the shown limit
+  so the closing band draws the same rows. A 200-tool Code Mode group lays out
+  one screenful in its self-sizing cell instead of hundreds of rows at once.
+  Each row body is its own `InlineToolDisclosureRow` observing only that row's
+  `isToolExpanded` box, and its toggle doesn't write a `BandMotion`: expanding
+  one script doesn't rebuild or re-layout the whole group. On the simulator a
+  238-row band opens in ~18 ms instead of ~88 ms, and one row toggles in ~7 ms
+  instead of ~24 ms.
 - The band grows with the row's edge on the same spring (`BandClock`, `BandMotion`),
   and a closing band is drawn outside the layout while the edge closes over it.
   `testBandGrowsAndShrinksWithItsRow`; `inline-rows*` checkpoints, `InlineRowsLabTests`.

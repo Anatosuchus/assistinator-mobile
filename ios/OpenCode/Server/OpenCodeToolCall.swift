@@ -277,6 +277,24 @@ nonisolated enum OpenCodeToolBounds {
   }
 }
 
+private nonisolated final class ScriptCallsCache: Sendable {
+  struct Entry: Sendable {
+    var value: OpenCodeScriptCalls?
+  }
+
+  private let entry = Mutex<Entry?>(nil)
+
+  var cached: Entry? {
+    entry.withLock { $0 }
+  }
+
+  func store(_ value: OpenCodeScriptCalls?) {
+    entry.withLock { box in
+      if box == nil { box = Entry(value: value) }
+    }
+  }
+}
+
 private nonisolated final class ToolPayloadDigestBox: Sendable {
   struct Summary: Sendable {
     var digest: SHA256.Digest
@@ -390,7 +408,10 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
   /// The error's `type`, such as `permission.rejected`.
   var errorType: String? = nil
   var metadata: [String: OpenCodeJSONValue] {
-    didSet { payloadDigest = ToolPayloadDigestBox() }
+    didSet {
+      payloadDigest = ToolPayloadDigestBox()
+      scriptCallsCache = ScriptCallsCache()
+    }
   }
   /// Optional for snapshots saved before tool images were supported.
   var images: [OpenCodeImageAttachment]? = nil
@@ -401,6 +422,7 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
   /// When it settled (`time.completed`), from REST windows only.
   var completedAt: Date? = nil
   private var payloadDigest = ToolPayloadDigestBox()
+  private var scriptCallsCache = ScriptCallsCache()
 
   init(
     callID: String,
@@ -460,6 +482,15 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
     if a.digest == b.digest { return true }
     if a.isASCII && b.isASCII { return false }
     return lhs.input == rhs.input && lhs.output == rhs.output && lhs.metadata == rhs.metadata
+  }
+
+  /// Parses a script's compact `toolCalls` once per call; a row band asks
+  /// again on every body evaluation, re-open and history prepend.
+  func cachedScriptCalls(_ parse: () -> OpenCodeScriptCalls?) -> OpenCodeScriptCalls? {
+    if let cached = scriptCallsCache.cached { return cached.value }
+    let parsed = parse()
+    scriptCallsCache.store(parsed)
+    return parsed
   }
 
   var imageAttachments: [OpenCodeImageAttachment] { images ?? [] }

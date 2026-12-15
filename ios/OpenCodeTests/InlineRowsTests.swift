@@ -220,6 +220,66 @@ struct InlineRowsTests {
     }
   }
 
+  /// A long Used N band pages its rows in screenfuls instead of laying out
+  /// hundreds of rows in one self-sizing cell.
+  @MainActor @Test func longToolGroupsPageTheirRows() {
+    let state = TranscriptDisclosureState()
+    #expect(state.toolGroupRowLimit("group", total: 238) == TranscriptDisclosureState.toolGroupInitialRows)
+    #expect(state.toolGroupRowLimit("short", total: 20) == 20)
+    state.showMoreToolGroupRows("group", total: 238)
+    #expect(state.toolGroupRowLimit("group", total: 238) == 96)
+    state.showMoreToolGroupRows("group", total: 238)
+    #expect(state.toolGroupRowLimit("group", total: 238) == 160)
+    state.showMoreToolGroupRows("group", total: 238)
+    #expect(state.toolGroupRowLimit("group", total: 238) == 224)
+    state.showMoreToolGroupRows("group", total: 238)
+    #expect(state.toolGroupRowLimit("group", total: 238) == 238, "Never past the last row")
+    state.showMoreToolGroupRows("group", total: 238)
+    #expect(state.toolGroupRowLimit("group", total: 238) == 238)
+    state.toggle(\.toolGroups, "group", in: "entry", playHaptic: false)
+    #expect(state.toolGroupRowLimit("group", total: 238) == 32, "Reopening starts from the first screenful")
+    state.showMoreToolGroupRows("group", total: 238)
+    state.toggle(\.toolGroups, "group", in: "entry", playHaptic: false)
+    #expect(state.toolGroupRowLimit("group", total: 238) == 96, "Closing keeps the band it drew")
+    state.reset()
+    #expect(state.toolGroupRowLimit("group", total: 238) == 32, "Reset clears the paging state")
+  }
+
+  /// A Code Mode row's toggle is its own SwiftUI update: it observes only
+  /// `tools`, and doesn't write a BandMotion or touch the group's state.
+  @MainActor @Test func rowToggleDoesNotTouchBandMotionOrGroupState() {
+    let state = TranscriptDisclosureState()
+    var animatedEntry: String?
+    state.animateToggle = { entryID, _, _, toggle in
+      animatedEntry = entryID
+      toggle()
+    }
+    state.toggle(\.tools, "row", in: "entry", playHaptic: false, trackMotion: false)
+    #expect(animatedEntry == "entry")
+    #expect(state.tools.contains("row"))
+    #expect(state.isToolExpanded("row"))
+    #expect(!state.isToolExpanded("other"), "Each row has its own observed state")
+    #expect(state.motion("row") == nil)
+    #expect(state.motions.isEmpty)
+
+    state.toggle(\.toolGroups, "group", in: "entry", playHaptic: false)
+    #expect(state.motion("group") != nil, "A group band still follows the list's edge")
+  }
+
+  /// Reset clears a row's observable box without stranding it: the next
+  /// toggle updates the same box a mounted row is observing.
+  @MainActor @Test func resetKeepsRowBoxesUsable() {
+    let state = TranscriptDisclosureState()
+    state.toggle(\.tools, "row", in: "entry", playHaptic: false, trackMotion: false)
+    #expect(state.isToolExpanded("row"))
+    state.reset()
+    #expect(!state.isToolExpanded("row"))
+    #expect(state.tools.isEmpty)
+    state.toggle(\.tools, "row", in: "entry", playHaptic: false, trackMotion: false)
+    #expect(state.isToolExpanded("row"))
+    #expect(state.tools.contains("row"))
+  }
+
   /// A closed row builds no band: only a close in flight draws one, so a
   /// collapsed group never pays for rows nobody sees.
   @MainActor @Test func onlyACloseInFlightBuildsItsBand() {

@@ -217,6 +217,70 @@ extension TranscriptEntry {
   }
 }
 
+/// One Code Mode row's label and expanded body, observing only its own
+/// disclosure. Toggling one row doesn't rebuild the whole Used N band.
+private struct InlineToolDisclosureRow<Label: View, ExpandedBody: View>: View {
+  let row: InlineToolRow
+  let entryID: String
+  let disclosure: TranscriptDisclosureState
+  let label: (Bool) -> Label
+  let expandedBody: () -> ExpandedBody
+
+  init(
+    row: InlineToolRow,
+    entryID: String,
+    disclosure: TranscriptDisclosureState,
+    @ViewBuilder label: @escaping (Bool) -> Label,
+    @ViewBuilder expandedBody: @escaping () -> ExpandedBody
+  ) {
+    self.row = row
+    self.entryID = entryID
+    self.disclosure = disclosure
+    self.label = label
+    self.expandedBody = expandedBody
+  }
+
+  var body: some View {
+    let expanded = disclosure.isToolExpanded(row.id)
+    return VStack(alignment: .leading, spacing: 0) {
+      Button {
+        disclosure.toggle(\.tools, row.id, in: entryID, crossFades: true, trackMotion: false)
+      } label: {
+        label(expanded)
+      }
+      .buttonStyle(.plain)
+      .accessibilityValue([row.isFailed ? "Failed" : row.isRunning ? "Running" : nil, expanded ? "Expanded" : "Collapsed"]
+        .compactMap { $0 }.joined(separator: ", "))
+      .accessibilityHint(expanded ? "Hide tool input and output" : "Show tool input and output")
+      if expanded {
+        expandedBody()
+          .padding(.top, TranscriptMetrics.compact)
+          .disclosedTransition()
+      }
+    }
+  }
+}
+
+/// Adds one page of rows to an open Used N band, like Show All on long output.
+private struct InlineBandShowMoreButton: View {
+  var remaining: Int
+  var action: () -> Void
+
+  var body: some View {
+    let next = min(TranscriptDisclosureState.toolGroupRowPage, remaining)
+    Button(action: action) {
+      Text("Show \(next) More Rows")
+        .font(.footnote.weight(.medium))
+        .foregroundStyle(ThemePalette.secondaryText)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel("Show \(next) more rows")
+    .accessibilityIdentifier("inline-band-show-more")
+  }
+}
+
 struct TranscriptEntryView: View {
   let entry: TranscriptEntry
   /// The row's identity in the list (`TranscriptRowIdentityPlan`). It keys a
@@ -500,7 +564,12 @@ struct TranscriptEntryView: View {
     let header = InlineToolGroupHeader(tools)
     // Rows read every script's calls: built only for a band that shows, never
     // for a collapsed group, which is drawn again on every scroll and update.
-    let rows = isExpanded ? InlineToolRow.rows(tools) : []
+    // A long run pages in screenfuls so one cell never lays out hundreds of
+    // rows at once.
+    let allRows = isExpanded ? InlineToolRow.rows(tools) : []
+    let rowLimit = isExpanded ? disclosure.toolGroupRowLimit(key, total: allRows.count) : 0
+    let rows = isExpanded ? Array(allRows.prefix(rowLimit)) : []
+    let remainingRows = allRows.count - rows.count
     let toggle = { disclosure.toggle(\.toolGroups, key, in: entry.id, crossFades: true) }
     return VStack(alignment: .leading, spacing: TranscriptMetrics.clustered) {
       Button(action: toggle) {
@@ -525,23 +594,41 @@ struct TranscriptEntryView: View {
       }
 
       if isExpanded {
-        BandClock(disclosure: disclosure, id: key, opening: true) { toolBand(rows) }
+        BandClock(disclosure: disclosure, id: key, opening: true) {
+          toolBand(rows, remainingRows: remainingRows, onShowMore: {
+            disclosure.showMoreToolGroupRows(key, total: allRows.count)
+          })
+        }
           // The band draws its own way in and out (`BandClock`, `closingBand`).
           .transition(.identity)
           .accessibilityElement(children: .contain)
           .accessibilityIdentifier("inline-band")
       }
     }
-    .closingBand(disclosure, id: key, isOpen: isExpanded) { toolBand(InlineToolRow.rows(tools)) }
+    .closingBand(disclosure, id: key, isOpen: isExpanded) { closingToolBand(tools, key: key) }
     // The band draws its own motion; a SwiftUI animation here would only keep
     // a closed band in the tree (and the accessibility tree) while it "leaves".
     .transaction { $0.animation = nil }
   }
 
-  private func toolBand(_ rows: [InlineToolRow]) -> some View {
+  private func closingToolBand(_ tools: [OpenCodeTranscriptItem], key: String) -> some View {
+    let allRows = InlineToolRow.rows(tools)
+    let limit = disclosure.toolGroupRowLimit(key, total: allRows.count)
+    let rows = Array(allRows.prefix(limit))
+    return toolBand(rows, remainingRows: allRows.count - rows.count, onShowMore: {})
+  }
+
+  private func toolBand(
+    _ rows: [InlineToolRow],
+    remainingRows: Int,
+    onShowMore: @escaping () -> Void
+  ) -> some View {
     TranscriptBand(verticalPadding: InlineRowMetrics.bandPadding) {
       VStack(alignment: .leading, spacing: 0) {
         ForEach(rows) { row in inlineToolRow(row) }
+        if remainingRows > 0 {
+          InlineBandShowMoreButton(remaining: remainingRows, action: onShowMore)
+        }
       }
     }
   }
@@ -566,25 +653,17 @@ struct TranscriptEntryView: View {
   }
 
   private func inlineRowDisclosure(_ row: InlineToolRow, bodies: [(String, OpenCodeToolCall)]) -> some View {
-    let expanded = disclosure.tools.contains(row.id)
-    return VStack(alignment: .leading, spacing: 0) {
-      Button {
-        disclosure.toggle(\.tools, row.id, in: entry.id, crossFades: true)
-      } label: {
-        inlineRowLabel(row, expanded: expanded)
-      }
-      .buttonStyle(.plain)
-      .accessibilityValue([row.isFailed ? "Failed" : row.isRunning ? "Running" : nil, expanded ? "Expanded" : "Collapsed"]
-        .compactMap { $0 }.joined(separator: ", "))
-      .accessibilityHint(expanded ? "Hide tool input and output" : "Show tool input and output")
-      if expanded {
+    InlineToolDisclosureRow(
+      row: row,
+      entryID: entry.id,
+      disclosure: disclosure,
+      label: { expanded in inlineRowLabel(row, expanded: expanded) },
+      expandedBody: {
         VStack(alignment: .leading, spacing: TranscriptMetrics.clustered) {
           ForEach(bodies, id: \.0) { id, call in toolBody(id: id, call: call) }
         }
-        .padding(.top, TranscriptMetrics.compact)
-        .disclosedTransition()
       }
-    }
+    )
   }
 
   /// A regular-weight name and a muted detail; only commands are mono, and
@@ -628,7 +707,7 @@ struct TranscriptEntryView: View {
     call: OpenCodeToolCall,
     questions: [OpenCodeQuestion]
   ) -> some View {
-    let expanded = disclosure.tools.contains(id)
+    let expanded = disclosure.isToolExpanded(id)
     let summary = QuestionRowSummary(questions: questions, call: call)
     let (lead, value) = summary.parts
     let decided = value.map { Text(verbatim: " · \($0)").foregroundStyle(ThemePalette.text) }
@@ -735,13 +814,13 @@ struct TranscriptEntryView: View {
         VStack(alignment: .leading, spacing: TranscriptMetrics.clustered) {
           if !output.isEmpty {
             let outputKey = "\(id)-output"
-            let showsAllOutput = disclosure.tools.contains(outputKey)
+            let showsAllOutput = disclosure.isToolExpanded(outputKey)
             let outputLines = output.split(separator: "\n", omittingEmptySubsequences: false).count
             wrappedCode(output, style: ThemePalette.secondaryText)
               .lineLimit(showsAllOutput ? nil : Self.foldedOutputLines)
             if outputLines > Self.foldedOutputLines {
               Button(showsAllOutput ? "Show Less" : "Show All \(outputLines) Lines") {
-                disclosure.toggle(\.tools, outputKey, in: entry.id)
+                disclosure.toggle(\.tools, outputKey, in: entry.id, trackMotion: false)
               }
               .font(.footnote.weight(.medium))
               .buttonStyle(.plain)

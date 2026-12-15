@@ -497,3 +497,23 @@ struct InlineScriptRowsTests {
     #expect(OpenCodeScriptCalls(script.compact) == script, "Already one line: it reads back unchanged")
   }
 }
+
+struct ScriptCallsCacheTests {
+  @Test func scriptCallsCacheInvalidatesWhenMetadataChanges() throws {
+    var call = execute([shell("swift test")])
+    let first = try #require(call.scriptCalls)
+    #expect(first.total == 1)
+    let cached = try #require(call.scriptCalls)
+    #expect(cached == first)
+
+    call.metadata["toolCalls"] = .array([shell("swift test"), shell("swift test")])
+    let updated = try #require(call.scriptCalls)
+    #expect(updated.calls.count == 1)
+    #expect(updated.calls.first?.count == 2, "A metadata write reads the new calls, not the old cache")
+
+    let encoded = try JSONEncoder().encode(call)
+    let decoded = try JSONDecoder().decode(OpenCodeToolCall.self, from: encoded)
+    #expect(decoded == call)
+    #expect(decoded.scriptCalls == updated)
+  }
+}
