@@ -145,6 +145,14 @@
         <item quantity="many">%1$d думок</item>
         <item quantity="other">%1$d думок</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d виклик</item>
+        <item quantity="few">%1$d виклики</item>
+        <item quantity="many">%1$d викликів</item>
+        <item quantity="other">%1$d виклику</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">ще %1$d</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">Використано %1$d інструмент</item>
         <item quantity="few">Використано %1$d інструменти</item>

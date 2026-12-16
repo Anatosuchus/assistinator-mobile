@@ -139,6 +139,12 @@
         <item quantity="one">%1$d бодол</item>
         <item quantity="other">%1$d бодол</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d дуудлага</item>
+        <item quantity="other">%1$d дуудлага</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">өөр +%1$d</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$d хэрэгсэл ашигласан</item>
         <item quantity="other">%1$d хэрэгсэл ашигласан</item>

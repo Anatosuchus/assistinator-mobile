@@ -139,6 +139,12 @@
         <item quantity="one">සිතුවිලි %1$d</item>
         <item quantity="other">සිතුවිලි %1$d</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">කැඳවීම් %1$d</item>
+        <item quantity="other">කැඳවීම් %1$d</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">තවත් %1$dක්</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">මෙවලම් %1$dක් භාවිත කළා</item>
         <item quantity="other">මෙවලම් %1$dක් භාවිත කළා</item>

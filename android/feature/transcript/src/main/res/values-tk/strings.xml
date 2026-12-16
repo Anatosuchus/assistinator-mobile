@@ -139,6 +139,12 @@
         <item quantity="one">%1$d pikir</item>
         <item quantity="other">%1$d pikir</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d çagyryş</item>
+        <item quantity="other">%1$d çagyryş</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">ýene %1$d</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$d gural ulanyldy</item>
         <item quantity="other">%1$d gural ulanyldy</item>

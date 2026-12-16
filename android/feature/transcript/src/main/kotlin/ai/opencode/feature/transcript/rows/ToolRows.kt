@@ -317,7 +317,7 @@ private fun InlineToolRowView(entry: TranscriptEntry, row: InlineToolRow, subage
         is InlineToolRow.Kind.Tool if kind.call.isSubagent() ->
             SubagentToolView(kind.call, subagents, Modifier.padding(vertical = InlineRowMetrics.rowPadding))
         is InlineToolRow.Kind.Notice -> InlineRowLabel(row, Modifier.semantics(mergeDescendants = true) {})
-        is InlineToolRow.Kind.Tool -> InlineRowDisclosure(entry, row, listOf(row.id to kind.call))
+        is InlineToolRow.Kind.Tool -> InlineRowDisclosure(entry, row, row.memberIDs.zip(listOf(kind.call) + kind.repeats))
         is InlineToolRow.Kind.Reads -> InlineRowDisclosure(entry, row, row.memberIDs.zip(kind.calls))
         is InlineToolRow.Kind.Thought -> InlineRowDisclosure(entry, row, emptyList(), thought = kind, isAlone = isAlone)
     }

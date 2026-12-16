@@ -139,6 +139,12 @@
         <item quantity="one">%1$d tanke</item>
         <item quantity="other">%1$d tankar</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d anrop</item>
+        <item quantity="other">%1$d anrop</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">+%1$d till</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">Använde %1$d verktyg</item>
         <item quantity="other">Använde %1$d verktyg</item>

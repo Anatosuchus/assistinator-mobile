@@ -139,6 +139,12 @@
         <item quantity="one">%1$d gondolat</item>
         <item quantity="other">%1$d gondolat</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d hívás</item>
+        <item quantity="other">%1$d hívás</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">+%1$d további</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$d eszköz használva</item>
         <item quantity="other">%1$d eszköz használva</item>

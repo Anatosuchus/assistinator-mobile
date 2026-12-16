@@ -139,6 +139,12 @@
         <item quantity="one">%1$dটি চিন্তা</item>
         <item quantity="other">%1$dটি চিন্তা</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$dটি কল</item>
+        <item quantity="other">%1$dটি কল</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">আরও %1$dটি</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$dটি টুল ব্যবহার করা হয়েছে</item>
         <item quantity="other">%1$dটি টুল ব্যবহার করা হয়েছে</item>

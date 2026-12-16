@@ -145,6 +145,14 @@
         <item quantity="many">%1$d minties</item>
         <item quantity="other">%1$d minčių</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d iškvietimas</item>
+        <item quantity="few">%1$d iškvietimai</item>
+        <item quantity="many">%1$d iškvietimo</item>
+        <item quantity="other">%1$d iškvietimų</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">dar %1$d</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">Naudotas %1$d įrankis</item>
         <item quantity="few">Naudoti %1$d įrankiai</item>

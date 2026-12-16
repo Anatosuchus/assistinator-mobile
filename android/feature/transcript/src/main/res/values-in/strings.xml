@@ -136,6 +136,11 @@
     <plurals name="transcript_thought_count">
         <item quantity="other">%1$d pemikiran</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">%1$d pemanggilan</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">+%1$d lagi</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="other">Menggunakan %1$d alat</item>
     </plurals>

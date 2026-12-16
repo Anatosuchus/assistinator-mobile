@@ -142,6 +142,13 @@
         <item quantity="many">%1$d de pensaments</item>
         <item quantity="other">%1$d pensaments</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d crida</item>
+        <item quantity="many">%1$d crides</item>
+        <item quantity="other">%1$d crides</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">+%1$d més</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">S\'ha fet servir %1$d eina</item>
         <item quantity="many">S\'han fet servir %1$d eines</item>

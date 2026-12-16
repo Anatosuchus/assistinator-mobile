@@ -24,7 +24,8 @@ data class InlineToolRow(
     val kind: Kind,
 ) {
     sealed interface Kind {
-        data class Tool(val call: OpenCodeToolCall) : Kind
+        /** A call, and the identical settled calls right after it that it stands for. */
+        data class Tool(val call: OpenCodeToolCall, val repeats: List<OpenCodeToolCall> = emptyList()) : Kind
         /** Consecutive settled reads: “Read .config, README.md, …”. */
         data class Reads(val calls: List<OpenCodeToolCall>) : Kind
         data class Notice(val text: String, val isError: Boolean) : Kind
@@ -41,7 +42,7 @@ data class InlineToolRow(
 
     val detail: String?
         get() = when (kind) {
-            is Kind.Tool -> detail(kind.call)
+            is Kind.Tool -> tally(kind.call) ?: detail(kind.call)
             is Kind.Reads -> kind.calls.mapNotNull(::detail).joinToString(", ").nonEmpty
             is Kind.Notice -> kind.text.split(" · ").drop(1).joinToString(" · ").nonEmpty
             is Kind.Thought -> if (kind.inProgress) summaryTitle(kind.text) else thoughtTitle(kind.text)
@@ -67,9 +68,14 @@ data class InlineToolRow(
 
     val isDenied: Boolean get() = (kind as? Kind.Tool)?.call?.decline != null
 
-    /** How many times in a row a Code Mode script made this call, when more than once. */
+    /** How many times in a row this call was made, when more than once. */
     val repeatCount: Int?
-        get() = ((kind as? Kind.Tool)?.call?.metadata?.get(REPEAT_COUNT) as? OpenCodeJSONValue.Number)?.value?.toInt()
+        get() {
+            if (kind !is Kind.Tool) return null
+            var total = repeats(kind.call)
+            for (call in kind.repeats) total += repeats(call)
+            return if (total > 1) total else null
+        }
 
     /** Whether the row starts with its detail open at [verbosity]: shell output, file changes and thoughts at High. */
     fun startsOpen(verbosity: TranscriptVerbosity): Boolean {
@@ -89,6 +95,13 @@ data class InlineToolRow(
         private const val REPEAT_COUNT = "repeatCount"
 
         private const val FLATTEN_LIMIT = 10
+
+        private const val TALLY_TOOLS = 3
+
+        private const val CALL_ID = ":call:"
+
+        private fun repeats(call: OpenCodeToolCall): Int =
+            (call.metadata[REPEAT_COUNT] as? OpenCodeJSONValue.Number)?.value?.toInt() ?: 1
 
         /**
          * A Code Mode script as the tools it called. An edit that changed a file becomes that file's
@@ -111,7 +124,7 @@ data class InlineToolRow(
                 val files = script.fileChanges
                 val placed = BooleanArray(files.size)
                 for ((index, call) in calls.withIndex()) {
-                    val id = "${item.id}:call:$index"
+                    val id = "${item.id}$CALL_ID$index"
                     if (files.isNotEmpty() && call.isEdit && call.status == OpenCodeToolCall.Status.Completed) {
                         val match = files.indices.firstOrNull { !placed[it] && samePath(files[it].path, call.inputPath) } ?: continue
                         placed[match] = true
@@ -177,7 +190,8 @@ data class InlineToolRow(
 
         /**
          * The group's rows in order. Back-to-back reads merge, so only a failed read keeps its
-         * own row.
+         * own row, and a script's call or a plain Execute that repeats the settled row before it
+         * counts as a repeat of that row, across scripts too.
          */
         fun rows(items: List<OpenCodeTranscriptItem>): List<InlineToolRow> {
             val rows = mutableListOf<InlineToolRow>()
@@ -196,6 +210,11 @@ data class InlineToolRow(
                                 rows[rows.lastIndex] = last.copy(kind = Kind.Reads(listOf(kind.call, call)), memberIDs = last.memberIDs + item.id)
                                 continue
                             }
+                        }
+                        val previous = last?.kind as? Kind.Tool
+                        if (previous != null && isRepeatable(item) && isRepeatable(previous.call) && previous.call.name == call.name && detail(previous.call) == detail(call)) {
+                            rows[rows.lastIndex] = last.copy(kind = previous.copy(repeats = previous.repeats + call), memberIDs = last.memberIDs + item.id)
+                            continue
                         }
                         rows += InlineToolRow(item.id, listOf(item.id), Kind.Tool(call))
                     }
@@ -224,6 +243,43 @@ data class InlineToolRow(
             if (!line.startsWith("**") || !line.endsWith("**") || line.length <= 4) return null
             val title = line.substring(2, line.length - 2).trim()
             return if (title.isEmpty() || title.contains("**")) null else title
+        }
+
+        private fun isRepeatable(item: OpenCodeTranscriptItem.Tool): Boolean =
+            (CALL_ID in item.id || item.call.name == "execute") && isRepeatable(item.call)
+
+        private fun isRepeatable(call: OpenCodeToolCall): Boolean =
+            call.status == OpenCodeToolCall.Status.Completed && call.decline == null && tally(call) == null
+
+        /**
+         * A script with too many calls to list: “24 calls · Shell ×18, Read ×6”, the most used
+         * tools first, and how many failed.
+         */
+        fun tally(call: OpenCodeToolCall): String? {
+            if (call.name != "execute" || call.status == OpenCodeToolCall.Status.Streaming) return null
+            val values = (call.metadata["toolCalls"] as? OpenCodeJSONValue.Array)?.values ?: return null
+            val names = mutableListOf<String>()
+            val counts = mutableMapOf<String, Int>()
+            var total = 0
+            var failed = 0
+            for (value in values) {
+                val tool = value.obj?.get("tool")?.string ?: continue
+                total += 1
+                if (value.obj?.get("status")?.string == "error") failed += 1
+                val name = OpenCodeToolCall.displayName(tool)
+                if (name !in counts) names += name
+                counts[name] = (counts[name] ?: 0) + 1
+            }
+            if (total == 0) return null
+            val ranked = names.sortedByDescending { counts[it] ?: 0 }
+            val tools = mutableListOf<String>()
+            for (name in ranked.take(TALLY_TOOLS)) tools += localized(R.string.transcript_tool_script_tally_item, name, counts[name] ?: 0)
+            if (ranked.size > TALLY_TOOLS) tools += localized(R.string.transcript_tool_script_tally_more, ranked.size - TALLY_TOOLS)
+            val parts = mutableListOf<String>()
+            if (ranked.size > 1) parts += localizedPlural(R.plurals.transcript_tool_script_calls, total, total)
+            parts += tools.joinToString(", ")
+            if (failed > 0) parts += localized(R.string.transcript_tool_group_failed_count, failed)
+            return parts.joinToString(" · ")
         }
 
         private fun isMergeableRead(call: OpenCodeToolCall): Boolean =

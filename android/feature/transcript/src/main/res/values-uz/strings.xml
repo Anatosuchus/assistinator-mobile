@@ -139,6 +139,12 @@
         <item quantity="one">%1$d ta fikr</item>
         <item quantity="other">%1$d ta fikr</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d ta chaqiruv</item>
+        <item quantity="other">%1$d ta chaqiruv</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">yana %1$d ta</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$d ta vosita ishlatildi</item>
         <item quantity="other">%1$d ta vosita ishlatildi</item>

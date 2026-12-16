@@ -145,6 +145,14 @@
         <item quantity="many">%1$d myśli</item>
         <item quantity="other">%1$d myśli</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d wywołanie</item>
+        <item quantity="few">%1$d wywołania</item>
+        <item quantity="many">%1$d wywołań</item>
+        <item quantity="other">%1$d wywołania</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">+%1$d więcej</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">Użyto %1$d narzędzia</item>
         <item quantity="few">Użyto %1$d narzędzi</item>

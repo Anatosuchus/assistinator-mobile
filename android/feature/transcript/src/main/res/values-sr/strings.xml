@@ -142,6 +142,13 @@
         <item quantity="few">%1$d мисли</item>
         <item quantity="other">%1$d мисли</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d позив</item>
+        <item quantity="few">%1$d позива</item>
+        <item quantity="other">%1$d позива</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">још %1$d</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">Коришћен %1$d алат</item>
         <item quantity="few">Коришћена %1$d алата</item>

@@ -136,6 +136,11 @@
     <plurals name="transcript_thought_count">
         <item quantity="other">%1$d ຄວາມຄິດ</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">ເອີ້ນໃຊ້ %1$d ຄັ້ງ</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">ອີກ %1$d</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="other">ໃຊ້ເຄື່ອງມື %1$d ຢ່າງ</item>
     </plurals>

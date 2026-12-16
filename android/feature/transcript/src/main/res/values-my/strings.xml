@@ -136,6 +136,11 @@
     <plurals name="transcript_thought_count">
         <item quantity="other">အတွေး %1$d ခု</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">ခေါ်ဆိုမှု %1$d ခု</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">နောက်ထပ် +%1$d ခု</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="other">ကိရိယာ %1$d ခု သုံးခဲ့သည်</item>
     </plurals>

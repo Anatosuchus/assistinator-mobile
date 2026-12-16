@@ -139,6 +139,12 @@
         <item quantity="one">%1$d андеша</item>
         <item quantity="other">%1$d андеша</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d даъват</item>
+        <item quantity="other">%1$d даъват</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">+%1$d дигар</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$d абзор истифода шуд</item>
         <item quantity="other">%1$d абзор истифода шуд</item>

@@ -169,6 +169,41 @@ class InlineRowsTests {
         assertEquals(listOf(plain), InlineToolRow.flattened(listOf(plain)))
     }
 
+    @Test fun scriptsTallyTheirCallsAndRepeatAcrossNeighbours() {
+        fun obj(vararg pairs: Pair<String, OpenCodeJSONValue>) = OpenCodeJSONValue.Object(mapOf(*pairs))
+        fun inner(tool: String, status: String, vararg input: Pair<String, OpenCodeJSONValue>) =
+            obj("tool" to str(tool), "status" to str(status), "input" to obj(*input))
+        fun script(id: String, vararg calls: OpenCodeJSONValue) =
+            tool(id, call("execute", mapOf("code" to str("…"))).copy(metadata = mapOf("toolCalls" to OpenCodeJSONValue.Array(calls.toList()))))
+        fun rows(vararg items: OpenCodeTranscriptItem) = InlineToolRow.rows(InlineToolRow.flattened(items.toList()))
+
+        val shells = Array(18) { inner("shell", if (it < 2) "error" else "completed", "command" to str("cargo test $it")) }
+        val reads = Array(6) { inner("read", "completed", "path" to str("$it.md")) }
+        val busy = rows(script("x", *shells, *reads))
+        assertEquals(listOf("Execute" to "24 calls · Shell ×18, Read ×6 · 2 failed"), busy.map { it.name to it.detail })
+        val one = rows(script("x", *Array(25) { inner("shell", "completed", "command" to str("ls $it")) }))
+        assertEquals("Shell ×25", one.single().detail)
+        val many = rows(script("x", *Array(12) { inner(listOf("shell", "read", "grep", "glob", "glob")[it % 5], "completed", "path" to str("$it")) }))
+        assertEquals("12 calls · Glob ×4, Shell ×3, Read ×3, +1 more", many.single().detail)
+
+        val poll = inner("shell", "completed", "command" to str("gh pr checks"))
+        val polls = rows(script("a", poll, poll), script("b", poll), script("c", poll, inner("shell", "error", "command" to str("gh pr view"))))
+        assertEquals("Repeats count across scripts", listOf(4, null), polls.map(InlineToolRow::repeatCount))
+        assertEquals(listOf("a:call:0", "b:call:0", "c:call:0"), polls[0].memberIDs)
+        assertTrue("A failed call keeps its own row", polls[1].isFailed)
+
+        val shell = call("execute", mapOf("code" to str("return tools.shell({ command })")))
+        val plain = rows(*Array(25) { tool("e$it", shell) }, tool("other", call("execute", mapOf("code" to str("return tools.read({ path })")))))
+        assertEquals(listOf("shell" to 25, "read" to null), plain.map { it.detail to it.repeatCount })
+
+        val split = rows(
+            tool("e1", shell),
+            OpenCodeTranscriptItem.Notice(id = "n1", text = "Shell finished", kind = TranscriptNoticeKind(TranscriptNoticeKind.Source.Shell, TranscriptNoticeKind.Outcome.Finished)),
+            tool("e2", shell),
+        )
+        assertEquals("A notice breaks a run of repeats", listOf("e1", "n1", "e2"), split.map { it.id })
+    }
+
     @Test fun skillNamesTheSkill() {
         assertEquals("chat-ops", InlineToolRow.detail(call("skill", mapOf("id" to str("chat-ops")))))
         assertEquals("release-notes", InlineToolRow.detail(call("skill", mapOf("name" to str("release-notes")))))

@@ -142,6 +142,13 @@
         <item quantity="many">%1$d pensamentos</item>
         <item quantity="other">%1$d pensamentos</item>
     </plurals>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d chamada</item>
+        <item quantity="many">%1$d chamadas</item>
+        <item quantity="other">%1$d chamadas</item>
+    </plurals>
+    <string name="transcript_tool_script_tally_item">%1$s ×%2$d</string>
+    <string name="transcript_tool_script_tally_more">mais %1$d</string>
     <plurals name="transcript_tool_group_used">
         <item quantity="one">Usou %1$d ferramenta</item>
         <item quantity="many">Usou %1$d ferramentas</item>
