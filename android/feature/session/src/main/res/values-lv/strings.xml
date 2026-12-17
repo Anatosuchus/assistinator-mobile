@@ -170,9 +170,8 @@
     <string name="session_shell_load_earlier">Ielādēt iepriekšējo</string>
     <string name="session_shell_output_unavailable_title">Izvade nav pieejama</string>
     <string name="session_shell_output_unavailable_message">Serverī vairs nav šīs čaulas izvades.</string>
-    <string name="session_shell_no_output_yet_title">Izvades vēl nav</string>
     <string name="session_shell_no_output_title">Nav izvades</string>
-    <string name="session_shell_no_output_yet_message">Izvade parādās šeit, kad komanda to rada.</string>
+    <string name="session_shell_waiting_for_output">Gaida izvadi…</string>
     <string name="session_shell_status_stopping">Notiek apturēšana…</string>
     <string name="session_shell_status_unavailable">Nav pieejams</string>
     <string name="session_shell_status_interrupted">Pārtraukts</string>

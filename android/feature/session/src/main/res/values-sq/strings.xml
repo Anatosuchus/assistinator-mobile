@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">Ngarko të mëparshmet</string>
     <string name="session_shell_output_unavailable_title">Rezultati nuk është i disponueshëm</string>
     <string name="session_shell_output_unavailable_message">Serveri nuk e ka më rezultatin e kësaj guaske.</string>
-    <string name="session_shell_no_output_yet_title">Ende pa rezultat</string>
     <string name="session_shell_no_output_title">Pa rezultat</string>
-    <string name="session_shell_no_output_yet_message">Rezultati shfaqet këtu ndërsa komanda e shkruan.</string>
+    <string name="session_shell_waiting_for_output">Në pritje të rezultatit…</string>
     <string name="session_shell_status_stopping">Po ndalet…</string>
     <string name="session_shell_status_unavailable">Nuk disponohet</string>
     <string name="session_shell_status_interrupted">E ndërprerë</string>

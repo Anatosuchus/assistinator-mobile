@@ -172,9 +172,8 @@
     <string name="session_shell_load_earlier">Загрузить предыдущий вывод</string>
     <string name="session_shell_output_unavailable_title">Вывод недоступен</string>
     <string name="session_shell_output_unavailable_message">На сервере больше нет вывода этой оболочки.</string>
-    <string name="session_shell_no_output_yet_title">Вывода пока нет</string>
     <string name="session_shell_no_output_title">Нет вывода</string>
-    <string name="session_shell_no_output_yet_message">Вывод команды появляется здесь по мере выполнения.</string>
+    <string name="session_shell_waiting_for_output">Ожидание вывода…</string>
     <string name="session_shell_status_stopping">Остановка…</string>
     <string name="session_shell_status_unavailable">Недоступно</string>
     <string name="session_shell_status_interrupted">Прервано</string>

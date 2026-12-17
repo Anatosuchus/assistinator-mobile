@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">Eerdere uitvoer laden</string>
     <string name="session_shell_output_unavailable_title">Uitvoer niet beschikbaar</string>
     <string name="session_shell_output_unavailable_message">De server heeft de uitvoer van deze shell niet meer.</string>
-    <string name="session_shell_no_output_yet_title">Nog geen uitvoer</string>
     <string name="session_shell_no_output_title">Geen uitvoer</string>
-    <string name="session_shell_no_output_yet_message">Uitvoer verschijnt hier zodra de opdracht die schrijft.</string>
+    <string name="session_shell_waiting_for_output">Wachten op uitvoer…</string>
     <string name="session_shell_status_stopping">Bezig met stoppen…</string>
     <string name="session_shell_status_unavailable">Niet beschikbaar</string>
     <string name="session_shell_status_interrupted">Onderbroken</string>

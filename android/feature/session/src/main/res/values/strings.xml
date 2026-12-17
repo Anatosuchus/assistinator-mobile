@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">Load Earlier</string>
     <string name="session_shell_output_unavailable_title">Output Unavailable</string>
     <string name="session_shell_output_unavailable_message">The server no longer has this shell’s output.</string>
-    <string name="session_shell_no_output_yet_title">No Output Yet</string>
     <string name="session_shell_no_output_title">No Output</string>
-    <string name="session_shell_no_output_yet_message">Output appears here as the command writes it.</string>
+    <string name="session_shell_waiting_for_output">Waiting for output…</string>
     <string name="session_shell_status_stopping">Stopping…</string>
     <string name="session_shell_status_unavailable">Unavailable</string>
     <string name="session_shell_status_interrupted">Interrupted</string>

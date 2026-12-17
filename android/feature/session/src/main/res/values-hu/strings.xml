@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">Korábbiak betöltése</string>
     <string name="session_shell_output_unavailable_title">A kimenet nem érhető el</string>
     <string name="session_shell_output_unavailable_message">A kiszolgálón már nincs meg ennek a shellnek a kimenete.</string>
-    <string name="session_shell_no_output_yet_title">Még nincs kimenet</string>
     <string name="session_shell_no_output_title">Nincs kimenet</string>
-    <string name="session_shell_no_output_yet_message">A parancs kimenete itt jelenik meg, amint elkészül.</string>
+    <string name="session_shell_waiting_for_output">Várakozás a kimenetre…</string>
     <string name="session_shell_status_stopping">Leállítás…</string>
     <string name="session_shell_status_unavailable">Nem érhető el</string>
     <string name="session_shell_status_interrupted">Megszakított</string>

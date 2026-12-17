@@ -166,9 +166,8 @@
     <string name="session_shell_load_earlier">အစောပိုင်း ရလဒ်များကို ဖွင့်ပါ</string>
     <string name="session_shell_output_unavailable_title">ရလဒ် မရနိုင်ပါ</string>
     <string name="session_shell_output_unavailable_message">ဆာဗာတွင် ဤ shell ၏ ရလဒ် မရှိတော့ပါ။</string>
-    <string name="session_shell_no_output_yet_title">ရလဒ် မရှိသေးပါ</string>
     <string name="session_shell_no_output_title">ရလဒ် မရှိပါ</string>
-    <string name="session_shell_no_output_yet_message">အမိန့်မှ ထုတ်ပေးသည့် ရလဒ်များ ဤနေရာတွင် ပေါ်လာမည်။</string>
+    <string name="session_shell_waiting_for_output">ရလဒ်ကို စောင့်နေသည်…</string>
     <string name="session_shell_status_stopping">ရပ်တန့်နေသည်…</string>
     <string name="session_shell_status_unavailable">မရရှိနိုင်ပါ</string>
     <string name="session_shell_status_interrupted">ပြတ်တောက်သွားသည်။</string>

@@ -166,9 +166,8 @@
     <string name="session_shell_load_earlier">以前の出力を読み込む</string>
     <string name="session_shell_output_unavailable_title">出力を取得できません</string>
     <string name="session_shell_output_unavailable_message">このシェルの出力はサーバーに残っていません。</string>
-    <string name="session_shell_no_output_yet_title">まだ出力がありません</string>
     <string name="session_shell_no_output_title">出力がありません</string>
-    <string name="session_shell_no_output_yet_message">コマンドの出力がここに順次表示されます。</string>
+    <string name="session_shell_waiting_for_output">出力を待っています…</string>
     <string name="session_shell_status_stopping">停止中…</string>
     <string name="session_shell_status_unavailable">利用できません</string>
     <string name="session_shell_status_interrupted">中断</string>

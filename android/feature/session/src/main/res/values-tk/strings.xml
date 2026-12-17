@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">Öňkileri ýükle</string>
     <string name="session_shell_output_unavailable_title">Netije elýeterli däl</string>
     <string name="session_shell_output_unavailable_message">Bu Shell-iň netijesi indi serwerde ýok.</string>
-    <string name="session_shell_no_output_yet_title">Entek netije ýok</string>
     <string name="session_shell_no_output_title">Netije ýok</string>
-    <string name="session_shell_no_output_yet_message">Buýruk netije çykaranda, ol şu ýerde görünýär.</string>
+    <string name="session_shell_waiting_for_output">Netijä garaşylýar…</string>
     <string name="session_shell_status_stopping">Duruzylýar…</string>
     <string name="session_shell_status_unavailable">Elýeterli däl</string>
     <string name="session_shell_status_interrupted">Arakesdi</string>

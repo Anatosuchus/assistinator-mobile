@@ -172,9 +172,8 @@
     <string name="session_shell_load_earlier">Wczytaj wcześniejsze</string>
     <string name="session_shell_output_unavailable_title">Wynik niedostępny</string>
     <string name="session_shell_output_unavailable_message">Serwer nie ma już wyniku tego terminala.</string>
-    <string name="session_shell_no_output_yet_title">Jeszcze brak wyniku</string>
     <string name="session_shell_no_output_title">Brak wyniku</string>
-    <string name="session_shell_no_output_yet_message">Wynik pojawia się tutaj w miarę wykonywania polecenia.</string>
+    <string name="session_shell_waiting_for_output">Oczekiwanie na wynik…</string>
     <string name="session_shell_status_stopping">Zatrzymywanie…</string>
     <string name="session_shell_status_unavailable">Niedostępny</string>
     <string name="session_shell_status_interrupted">Przerwano</string>

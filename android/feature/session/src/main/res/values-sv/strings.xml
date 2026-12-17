@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">Ladda tidigare</string>
     <string name="session_shell_output_unavailable_title">Utdata saknas</string>
     <string name="session_shell_output_unavailable_message">Servern har inte längre kvar skalets utdata.</string>
-    <string name="session_shell_no_output_yet_title">Inga utdata än</string>
     <string name="session_shell_no_output_title">Inga utdata</string>
-    <string name="session_shell_no_output_yet_message">Utdata visas här när kommandot skriver dem.</string>
+    <string name="session_shell_waiting_for_output">Väntar på utdata…</string>
     <string name="session_shell_status_stopping">Stoppar…</string>
     <string name="session_shell_status_unavailable">Inte tillgänglig</string>
     <string name="session_shell_status_interrupted">Avbruten</string>

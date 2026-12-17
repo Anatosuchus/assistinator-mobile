@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">अघिल्लो लोड गर्नुहोस्</string>
     <string name="session_shell_output_unavailable_title">आउटपुट उपलब्ध छैन</string>
     <string name="session_shell_output_unavailable_message">सर्भरमा अब यो शेलको आउटपुट छैन।</string>
-    <string name="session_shell_no_output_yet_title">अझै आउटपुट छैन</string>
     <string name="session_shell_no_output_title">आउटपुट छैन</string>
-    <string name="session_shell_no_output_yet_message">आदेशले आउटपुट लेख्दै जाँदा यहाँ देखिन्छ।</string>
+    <string name="session_shell_waiting_for_output">आउटपुटको प्रतीक्षा गर्दै…</string>
     <string name="session_shell_status_stopping">रोक्दै…</string>
     <string name="session_shell_status_unavailable">उपलब्ध छैन</string>
     <string name="session_shell_status_interrupted">बाधा भयो</string>

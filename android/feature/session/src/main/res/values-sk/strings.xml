@@ -172,9 +172,8 @@
     <string name="session_shell_load_earlier">Načítať starší výstup</string>
     <string name="session_shell_output_unavailable_title">Výstup nie je dostupný</string>
     <string name="session_shell_output_unavailable_message">Server už nemá výstup tohto shellu.</string>
-    <string name="session_shell_no_output_yet_title">Zatiaľ žiadny výstup</string>
     <string name="session_shell_no_output_title">Žiadny výstup</string>
-    <string name="session_shell_no_output_yet_message">Výstup sa tu zobrazuje priebežne počas behu príkazu.</string>
+    <string name="session_shell_waiting_for_output">Čaká sa na výstup…</string>
     <string name="session_shell_status_stopping">Zastavuje sa…</string>
     <string name="session_shell_status_unavailable">Nedostupné</string>
     <string name="session_shell_status_interrupted">Prerušené</string>

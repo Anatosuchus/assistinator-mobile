@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">Əvvəlkini yüklə</string>
     <string name="session_shell_output_unavailable_title">Çıxış əlçatan deyil</string>
     <string name="session_shell_output_unavailable_message">Bu Shell-in çıxışı artıq serverdə yoxdur.</string>
-    <string name="session_shell_no_output_yet_title">Hələ çıxış yoxdur</string>
     <string name="session_shell_no_output_title">Çıxış yoxdur</string>
-    <string name="session_shell_no_output_yet_message">Əmr çıxış yaratdıqca burada görünür.</string>
+    <string name="session_shell_waiting_for_output">Çıxış gözlənilir…</string>
     <string name="session_shell_status_stopping">Dayandırılır…</string>
     <string name="session_shell_status_unavailable">Əlçatan deyil</string>
     <string name="session_shell_status_interrupted">Kəsildi</string>

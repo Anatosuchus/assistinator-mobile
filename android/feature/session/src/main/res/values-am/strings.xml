@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">የቀደመውን ጫን</string>
     <string name="session_shell_output_unavailable_title">ውጤቱ አይገኝም</string>
     <string name="session_shell_output_unavailable_message">የዚህ ሼል ውጤት ከእንግዲህ በአገልጋዩ ላይ የለም።</string>
-    <string name="session_shell_no_output_yet_title">ገና ውጤት የለም</string>
     <string name="session_shell_no_output_title">ውጤት የለም</string>
-    <string name="session_shell_no_output_yet_message">ትዕዛዙ ውጤት ሲያወጣ እዚህ ይታያል።</string>
+    <string name="session_shell_waiting_for_output">ውጤት በመጠበቅ ላይ…</string>
     <string name="session_shell_status_stopping">በማቆም ላይ…</string>
     <string name="session_shell_status_unavailable">አይገኝም</string>
     <string name="session_shell_status_interrupted">የተቋረጠ</string>

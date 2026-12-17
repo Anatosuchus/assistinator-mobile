@@ -168,9 +168,8 @@
     <string name="session_shell_load_earlier">Öncekileri yükle</string>
     <string name="session_shell_output_unavailable_title">Çıktı kullanılamıyor</string>
     <string name="session_shell_output_unavailable_message">Bu kabuğun çıktısı artık sunucuda yok.</string>
-    <string name="session_shell_no_output_yet_title">Henüz çıktı yok</string>
     <string name="session_shell_no_output_title">Çıktı yok</string>
-    <string name="session_shell_no_output_yet_message">Komut çıktı ürettikçe burada görünür.</string>
+    <string name="session_shell_waiting_for_output">Çıktı bekleniyor…</string>
     <string name="session_shell_status_stopping">Durduruluyor…</string>
     <string name="session_shell_status_unavailable">Mevcut değil</string>
     <string name="session_shell_status_interrupted">Kesildi</string>

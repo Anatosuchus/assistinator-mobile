@@ -170,9 +170,8 @@
     <string name="session_shell_load_earlier">Učitaj ranije</string>
     <string name="session_shell_output_unavailable_title">Izlaz nije dostupan</string>
     <string name="session_shell_output_unavailable_message">Server više nema izlaz ove ljuske.</string>
-    <string name="session_shell_no_output_yet_title">Još nema izlaza</string>
     <string name="session_shell_no_output_title">Nema izlaza</string>
-    <string name="session_shell_no_output_yet_message">Izlaz se prikazuje ovdje dok ga komanda ispisuje.</string>
+    <string name="session_shell_waiting_for_output">Čekanje na izlaz…</string>
     <string name="session_shell_status_stopping">Zaustavljanje…</string>
     <string name="session_shell_status_unavailable">Nedostupno</string>
     <string name="session_shell_status_interrupted">Prekinuto</string>

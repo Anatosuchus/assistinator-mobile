@@ -166,9 +166,8 @@
     <string name="session_shell_load_earlier">이전 출력 불러오기</string>
     <string name="session_shell_output_unavailable_title">출력을 볼 수 없어요</string>
     <string name="session_shell_output_unavailable_message">서버에 이 셸의 출력이 더 이상 없어요.</string>
-    <string name="session_shell_no_output_yet_title">아직 출력 없음</string>
     <string name="session_shell_no_output_title">출력 없음</string>
-    <string name="session_shell_no_output_yet_message">명령어가 출력하는 내용이 여기에 표시돼요.</string>
+    <string name="session_shell_waiting_for_output">출력 대기 중…</string>
     <string name="session_shell_status_stopping">중지 중…</string>
     <string name="session_shell_status_unavailable">사용 불가</string>
     <string name="session_shell_status_interrupted">중단됨</string>
