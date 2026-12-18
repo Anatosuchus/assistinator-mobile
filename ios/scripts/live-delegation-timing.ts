@@ -122,7 +122,7 @@ ws.onopen = () => {
     type: "session.start",
     event_id: "event_start",
     session: {
-      model: "gpt-live-1.1",
+      model: "gpt-live-1.2",
       instructions,
       audio: { format: { type: "audio/pcm", rate: 24000 }, output: { voice: "marin" } },
       delegation: { type: "client" },

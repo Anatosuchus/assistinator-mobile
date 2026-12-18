@@ -108,8 +108,8 @@ struct VoiceServerPickerTests {
     #expect(!ServerVoiceModels.offers(.openAI(.gptLive), in: models), "Only Grok has a key")
     #expect(ServerVoiceModels.offers(.openAI(.gptLive), in: [ServerVoiceModel(model: "gpt-live-1", available: true)]))
     #expect(
-      ServerVoiceModels.offers(.openAI(.gptLive), in: [ServerVoiceModel(model: "gpt-live-1.1", available: true)]),
-      "A server listing either GPT-Live version brokers the phone's gpt-live-1.1 calls"
+      ServerVoiceModels.offers(.openAI(.gptLive), in: [ServerVoiceModel(model: "gpt-live-1.2", available: true)]),
+      "A server listing either GPT-Live version brokers the phone's gpt-live-1.2 calls"
     )
     #expect(ServerVoiceModels.offers(.openAI(.realtime), in: [ServerVoiceModel(model: "gpt-realtime-2.1", available: true)]))
     #expect(ServerVoiceModels.offers(.geminiLive, in: [ServerVoiceModel(model: "gemini-3.8-live", available: true)]))

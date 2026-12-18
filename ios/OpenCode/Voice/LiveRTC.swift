@@ -48,8 +48,16 @@ nonisolated enum LiveRTC {
   }
 
   static func connect(apiKey: String, config: LiveSessionConfig) async throws -> LiveConnection {
-    let setup = VoiceRTCSetup(
-      engine: "GPT-Live",
+    // A connection prepared while the session screen was up skips the offer,
+    // ICE gathering and the session's creation (`LiveInstantConnect`).
+    if config.serverVoice == nil, !LiveInstantConnect.isLabRun {
+      @Dependency(\.liveInstantConnect) var instantConnect
+      if let prepared = instantConnect.take(apiKey),
+         let session = try await LiveInstantConnect.connect(prepared, apiKey: apiKey, config: config) {
+        return connection(session)
+      }
+    }
+    let setup = setup(
       request: { sdp in
         var request = URLRequest(url: sessionsURL)
 #if DEBUG
@@ -61,19 +69,35 @@ nonisolated enum LiveRTC {
         request.httpBody = try requestBody(config: config, sdp: sdp)
         return request
       },
-      answer: { data in try JSONDecoder().decode(Answer.self, from: data).transport.sdp },
       exchange: VoiceBrokerTransport(config: config).map { broker in
         let fn: @Sendable (String) async throws -> String = { sdp in
           try await broker.exchange(config: config, sdp: sdp)
         }
         return fn
-      },
+      }
+    )
+    return connection(try await VoiceRTCSession.open(setup))
+  }
+
+  /// GPT-Live's events and lifecycle on a WebRTC session; `request` and
+  /// `exchange` say how its offer is answered.
+  static func setup(
+    request: @escaping @Sendable (_ sdp: String) throws -> URLRequest,
+    exchange: (@Sendable (_ sdp: String) async throws -> String)? = nil
+  ) -> VoiceRTCSetup {
+    VoiceRTCSetup(
+      engine: "GPT-Live",
+      request: request,
+      answer: { data in try JSONDecoder().decode(Answer.self, from: data).transport.sdp },
+      exchange: exchange,
       // A graceful close settles usage.
       closeMessage: try? LiveCommand.close().encoded(),
       startedType: "session.started",
       closedType: "session.closed"
     )
-    let session = try await VoiceRTCSession.open(setup)
+  }
+
+  static func connection(_ session: VoiceRTCSession) -> LiveConnection {
     let events = session.eventStream(initial: ()) { _, signal -> LiveServerEvent? in
       switch signal {
       case let .message(data):
@@ -89,7 +113,7 @@ nonisolated enum LiveRTC {
       send: { command in
         switch command {
         case let .appendAudio(pcm): try session.deliverAudio(pcm)
-        // The HTTP request started the session.
+        // The HTTP request (or the ticket) started the session.
         case .sessionStart: return
         default: try session.sendJSON(try command.encoded())
         }
@@ -117,6 +141,12 @@ nonisolated enum LiveRTC {
     struct Transport: Decodable { var sdp: String }
     var session: Session
     var transport: Transport
+  }
+
+  /// A refusal's status and the service's own message.
+  static func rejection(status: Int, data: Data) -> LiveRTCRejected {
+    let detail = (try? JSONDecoder().decode(APIError.self, from: data))?.error
+    return LiveRTCRejected(status: status, message: detail?.message ?? "The voice service refused the call (HTTP \(status)).")
   }
 
   struct APIError: Decodable {
@@ -189,7 +219,7 @@ nonisolated final class LiveRTCLocked<Value>: @unchecked Sendable {
   }
 }
 
-nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
+nonisolated final class VoiceRTCSession: NSObject, @unchecked Sendable {
   private struct State {
     var peer: RTCPeerConnection?
     var channel: RTCDataChannel?
@@ -246,6 +276,47 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     return session
   }
 
+  /// Instant Connect: a session with its offer made and gathered, and the
+  /// offer, for `/v1/live/connections` to answer ahead of the call.
+  static func prepare(_ setup: VoiceRTCSetup) async throws -> (VoiceRTCSession, String) {
+    let session = VoiceRTCSession(setup: setup)
+    do {
+      let offer = try await withTaskCancellationHandler {
+        try await session.makeOffer()
+      } onCancel: {
+        session.fail(CancellationError())
+      }
+      return (session, offer)
+    } catch {
+      session.fail(error)
+      throw error
+    }
+  }
+
+  /// Whether it has shut down (a prepared session whose network changed).
+  var isFinished: Bool { state.withLock { $0.finished } }
+
+  /// Times the call log's setup marks from now: a prepared session's call
+  /// starts when it's taken, not when it was prepared.
+  func restartClock() {
+    state.withLock { $0.startedAt = .now }
+  }
+
+  /// Applies an answer prepared ahead of the call and waits for the event
+  /// channel.
+  func activate(answer: String) async throws {
+    do {
+      try await withTaskCancellationHandler {
+        try await apply(answer: answer)
+      } onCancel: {
+        self.fail(CancellationError())
+      }
+    } catch {
+      fail(error)
+      throw error
+    }
+  }
+
   func eventStream<Event: Sendable, State: Sendable>(
     initial: State,
     map: @escaping @Sendable (inout State, VoiceRTCSignal) -> Event?
@@ -270,6 +341,25 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
   // MARK: Start
 
   private func start() async throws {
+    let sdp = try await makeOffer()
+    let answerSDP: String
+    if let exchange = setup.exchange {
+      answerSDP = try await exchange(sdp)
+    } else {
+      var request = try setup.request(sdp)
+      request.timeoutInterval = 15
+      let (data, response) = try await URLSession.shared.data(for: request)
+      let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+      guard (200..<300).contains(status) else {
+        throw LiveRTC.rejection(status: status, data: data)
+      }
+      answerSDP = try setup.answer(data)
+    }
+    try await apply(answer: answerSDP)
+  }
+
+  /// The peer, its microphone track and event channel, and a gathered offer.
+  private func makeOffer() async throws -> String {
     watchNetwork()
     let rtcConfig = RTCConfiguration()
     rtcConfig.iceServers = []
@@ -325,22 +415,14 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     guard let sdp = peer.localDescription?.sdp else {
       throw RealtimeClientError.closed("The voice connection couldn't be set up.")
     }
+    return sdp
+  }
 
-    var answerSDP: String
-    if let exchange = setup.exchange {
-      answerSDP = try await exchange(sdp)
-    } else {
-      var request = try setup.request(sdp)
-      request.timeoutInterval = 15
-      let (data, response) = try await URLSession.shared.data(for: request)
-      let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-      guard (200..<300).contains(status) else {
-        let detail = (try? JSONDecoder().decode(LiveRTC.APIError.self, from: data))?.error
-        let message = detail?.message ?? "The voice service refused the call (HTTP \(status))."
-        throw LiveRTCRejected(status: status, message: message)
-      }
-      answerSDP = try setup.answer(data)
+  private func apply(answer: String) async throws {
+    guard let peer = state.withLock({ $0.finished ? nil : $0.peer }) else {
+      throw state.withLock { $0.failure } ?? RealtimeClientError.closed("The voice connection is closed.")
     }
+    var answerSDP = answer
     let since = state.withLock { ContinuousClock.now - $0.startedAt }
     voiceCallLog.noteCurrent(.audio, String(format: "%@ WebRTC session created at %.2f s", setup.engine, since.seconds))
 #if DEBUG
@@ -1055,143 +1137,4 @@ nonisolated struct LiveRTCNetworkWatch: Equatable, Sendable {
 /// Just an event's `type`, to notice lifecycle events without decoding them.
 nonisolated struct VoiceRTCEventType: Decodable {
   var type: String
-}
-
-// MARK: - Realtime
-
-/// The Realtime engine over WebRTC (`POST /v1/realtime/calls`): the same
-/// transport as GPT-Live's, with Realtime's events on the data channel.
-nonisolated enum RealtimeRTC {
-  static let callsURL = URL(string: "https://api.openai.com/v1/realtime/calls")!
-
-  static func connect(apiKey: String, config: RealtimeSessionConfig) async throws -> RealtimeConnection {
-    let setup = VoiceRTCSetup(
-      engine: "Realtime",
-      request: { sdp in try request(apiKey: apiKey, config: config, sdp: sdp) },
-      answer: { data in String(decoding: data, as: UTF8.self) },
-      exchange: config.serverVoice.map { server in
-        let model = config.model
-        let sessionPayload = config.sessionPayload(includeAudioFormat: false)
-        let dcid = Int(LiveRTC.dataChannelID)
-        let fn: @Sendable (String) async throws -> String = { sdp in
-          try await VoiceBrokerTransport(server: server).exchange(
-            model: model,
-            session: sessionPayload,
-            sdp: sdp,
-            dcid: dcid
-          )
-        }
-        return fn
-      },
-      closeMessage: nil,
-      startedType: "session.created",
-      closedType: nil
-    )
-    let session = try await VoiceRTCSession.open(setup)
-    let events = session.eventStream(initial: RealtimeRTCSpeech()) { speech, signal -> RealtimeServerEvent? in
-      switch signal {
-      case let .message(data):
-        speech.observe(data)
-        return try? RealtimeServerEvent.decode(data)
-      case let .audio(pcm):
-        return speech.event(for: pcm)
-      case let .linkQuality(poor):
-        return .linkQuality(poor: poor)
-      }
-    }
-    return RealtimeConnection(
-      events: events,
-      send: { command in
-        switch command {
-        case let .appendAudio(pcm):
-          try session.deliverAudio(pcm)
-        case let .sessionUpdate(config):
-          try session.sendJSON(try JSONEncoder().encode(config.sessionUpdate(includeAudioFormat: false)))
-        default:
-          try session.sendJSON(try command.encoded())
-        }
-      },
-      close: { await session.close() }
-    )
-  }
-
-  /// A multipart form with our SDP offer and the session, and the
-  /// pre-negotiated event channel's id in the query.
-  static func request(apiKey: String, config: RealtimeSessionConfig, sdp: String) throws -> URLRequest {
-    var components = URLComponents(url: callsURL, resolvingAgainstBaseURL: false)!
-    components.queryItems = [URLQueryItem(name: "dcid", value: String(LiveRTC.dataChannelID))]
-    var request = URLRequest(url: components.url!)
-    request.httpMethod = "POST"
-    request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-    let boundary = "opencode-\(UUID().uuidString)"
-    request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-    let session = String(decoding: try JSONEncoder().encode(config.sessionPayload(includeAudioFormat: false)), as: UTF8.self)
-    var body = ""
-    for (name, value) in [("sdp", sdp), ("session", session)] {
-      body += "--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n"
-    }
-    body += "--\(boundary)--\r\n"
-    request.httpBody = Data(body.utf8)
-    return request
-  }
-}
-
-/// Which pulled audio is the agent speaking. Over WebRTC the service says
-/// when its output starts and stops (`output_audio_buffer.*`) instead of
-/// sending audio events, so speech is tagged with the response and item
-/// being spoken, as `response.output_audio.delta` was, for barge-in and
-/// playback tracking. A short tail after it stops lets the jitter buffer's
-/// last words through; a cleared buffer (barge-in) has none.
-nonisolated struct RealtimeRTCSpeech: Equatable, Sendable {
-  static let tailMilliseconds = 200
-
-  private(set) var speaking = false
-  private(set) var responseID: String?
-  private(set) var itemID: String?
-  private var tail = 0
-
-  private struct Peek: Decodable {
-    struct Response: Decodable { var id: String? }
-    struct Item: Decodable {
-      var id: String?
-      var type: String?
-    }
-    var type: String
-    var response_id: String?
-    var item_id: String?
-    var response: Response?
-    var item: Item?
-  }
-
-  mutating func observe(_ data: Data) {
-    guard let peek = try? JSONDecoder().decode(Peek.self, from: data) else { return }
-    switch peek.type {
-    case "response.created":
-      responseID = peek.response?.id ?? responseID
-    case "response.output_item.added":
-      if peek.item?.type == "message", let id = peek.item?.id { itemID = id }
-    case "response.output_audio_transcript.delta":
-      if let id = peek.item_id { itemID = id }
-    case "output_audio_buffer.started":
-      speaking = true
-      tail = 0
-      if let id = peek.response_id { responseID = id }
-    case "output_audio_buffer.stopped":
-      if speaking { tail = Self.tailMilliseconds }
-      speaking = false
-    case "output_audio_buffer.cleared":
-      speaking = false
-      tail = 0
-    default:
-      break
-    }
-  }
-
-  mutating func event(for pcm: Data) -> RealtimeServerEvent? {
-    if !speaking {
-      guard tail > 0 else { return nil }
-      tail -= max(1, pcm.count / 2 * 1_000 / Int(PCM.sampleRate))
-    }
-    return .outputAudio(responseID: responseID, itemID: itemID, pcm: pcm)
-  }
 }

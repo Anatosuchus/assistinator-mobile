@@ -365,9 +365,9 @@ struct VoiceSteeringInstructionsTests {
 
   @Test func modelIdentityNamesTheActiveVoiceEngineAndAvoidsGuessing() {
     let live = VoiceInstructions.build(context, engine: .gptLive)
-    #expect(live.contains("You are GPT-Live (gpt-live-1.1)"))
+    #expect(live.contains("You are GPT-Live (gpt-live-1.2)"))
     #expect(live.contains("that is your voice layer, inside OpenCode, whose sessions do the coding"))
-    #expect(live.contains("Questions about GPT-Live, Realtime, or which voice model or provider you are refer to this voice engine: answer directly that you are GPT-Live (gpt-live-1.1)"))
+    #expect(live.contains("Questions about GPT-Live, Realtime, or which voice model or provider you are refer to this voice engine: answer directly that you are GPT-Live (gpt-live-1.2)"))
     #expect(live.contains("say unknown rather than guessing"))
 
     let realtime = VoiceInstructions.build(context, engine: .realtime)

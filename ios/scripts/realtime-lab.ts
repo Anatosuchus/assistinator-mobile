@@ -389,7 +389,7 @@ Bun.serve({
           session: {
             id: `live_${c.id}`,
             expires_at: Math.floor(Date.now() / 1000 + limit),
-            model: event.session?.model ?? "gpt-live-1.1",
+            model: event.session?.model ?? "gpt-live-1.2",
             delegation: event.session?.delegation ?? { type: "client" },
           },
         })

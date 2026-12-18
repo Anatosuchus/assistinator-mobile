@@ -92,13 +92,13 @@ struct ServerVoiceTests {
 
   @Test func serverVoiceRequestAndResponseShapesMatchServerContract() throws {
     let webrtcRequest = ServerVoiceSessionRequest(
-      model: "gpt-live-1.1",
+      model: "gpt-live-1.2",
       session: .object(["instructions": .string("Be concise.")]),
       transport: .webrtc(sdp: "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\n", dcid: 4)
     )
     let webrtcData = try JSONEncoder().encode(webrtcRequest)
     let webrtcJSON = try JSONDecoder().decode(RealtimeJSON.self, from: webrtcData)
-    #expect(webrtcJSON["model"] == .string("gpt-live-1.1"))
+    #expect(webrtcJSON["model"] == .string("gpt-live-1.2"))
     #expect(webrtcJSON["session"]?["instructions"] == .string("Be concise."))
     #expect(webrtcJSON["transport"]?["type"] == .string("webrtc"))
     #expect(webrtcJSON["transport"]?["sdp"] == .string("v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\n"))
@@ -239,7 +239,7 @@ struct ServerVoiceTests {
     #expect(capturedConfigs.value.count == 1)
     #expect(capturedConfigs.value[0].serverVoice == server)
     #expect(capturedConfigs.value[0].provider == .openAI)
-    #expect(capturedConfigs.value[0].model == "gpt-live-1.1")
+    #expect(capturedConfigs.value[0].model == "gpt-live-1.2")
 
     resetSharedVoiceState()
     knowReady()

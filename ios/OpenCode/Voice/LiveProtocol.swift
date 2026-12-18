@@ -149,7 +149,7 @@ nonisolated struct LiveResponsesDelegation: Equatable, Sendable {
 
 /// OpenAI GPT-Live session startup configuration (`wss://api.openai.com/v1/live/sessions`).
 nonisolated struct LiveSessionConfig: Equatable, Sendable {
-  static let defaultModel = "gpt-live-1.1"
+  static let defaultModel = "gpt-live-1.2"
   var model = Self.defaultModel
   var voice = CallVoice.default
   var instructions: String

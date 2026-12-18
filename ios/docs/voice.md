@@ -35,7 +35,7 @@ the screen in front (not covered, not a Catch Up card) warms it for a minute
 (`LiveSocketWarmer.window`, every `rewarmEvery`, 10 s) after it comes up and again after
 each proximity cover, and every call start warms it alongside the call's own setup.
 Outside those windows nothing is sent, so an idle session lets the cellular radio sleep.
-WebRTC warm-ups within `rtcWarmGap` (5 s) of the last are skipped.
+WebRTC warm-ups within `rtcWarmGap` (5 s) of the last are skipped. On WebRTC a warm-up also keeps a GPT-Live Instant Connect ticket prepared, which the call starts on ([voice-gpt-live.md](voice-gpt-live.md#gpt-live-12)); cooling closes it.
 `VoiceRouteTests` covers all 192 input combinations and startup cancellation.
 
 The App Store build (`APP_STORE`, docs/releasing.md#app-store-build) has no phone keys:

@@ -19,7 +19,7 @@ struct LiveProtocolTests {
     #expect(json["type"] == .string("session.start"))
     #expect(json["event_id"] == .string("evt_start"))
     let session = try #require(json["session"])
-    #expect(session["model"] == .string("gpt-live-1.1"))
+    #expect(session["model"] == .string("gpt-live-1.2"))
     #expect(session["instructions"] == .string("Be concise."))
     #expect(session["audio"]?["format"]?["type"] == .string("audio/pcm"))
     #expect(session["audio"]?["format"]?["rate"] == .number(24_000))
@@ -493,7 +493,7 @@ struct VoiceEnginePersistenceTests {
     $voiceEngine.withLock { $0 = .gptLive }
     #expect(voiceEngine == .gptLive)
     #expect(voiceEngine.title == "GPT-Live")
-    #expect(voiceEngine.modelID == "gpt-live-1.1")
+    #expect(voiceEngine.modelID == "gpt-live-1.2")
 
     let startedConfigs = LockIsolated<[RealtimeSessionConfig]>([])
     let verifiedModels = LockIsolated<[String]>([])
@@ -514,9 +514,9 @@ struct VoiceEnginePersistenceTests {
 
     await store.send(.start)
     await store.receive(\.callEnded)
-    #expect(verifiedModels.value == ["gpt-live-1.1"])
+    #expect(verifiedModels.value == ["gpt-live-1.2"])
     #expect(startedConfigs.value.first?.engine == .gptLive)
-    #expect(startedConfigs.value.first?.model == "gpt-live-1.1")
+    #expect(startedConfigs.value.first?.model == "gpt-live-1.2")
     #expect(startedConfigs.value.first?.tools.isEmpty == true)
 
     // Switching to Realtime persists and starts the next call with Realtime's model and tools.
@@ -527,7 +527,7 @@ struct VoiceEnginePersistenceTests {
 
     await store.send(.start)
     await store.receive(\.callEnded)
-    #expect(verifiedModels.value == ["gpt-live-1.1", "gpt-realtime-2.1"])
+    #expect(verifiedModels.value == ["gpt-live-1.2", "gpt-realtime-2.1"])
     #expect(startedConfigs.value.last?.engine == .realtime)
     #expect(startedConfigs.value.last?.model == "gpt-realtime-2.1")
     #expect(startedConfigs.value.last?.tools.map(\.name) == ["delegate", "end_voice_session"])
@@ -569,7 +569,7 @@ struct LiveRTCTests {
     #expect(json["transport"]?["sdp"] == .string("v=0\r\n"))
     #expect(json["transport"]?["dcid"] == .number(4))
     let session = try #require(json["session"])
-    #expect(session["model"] == .string("gpt-live-1.1"))
+    #expect(session["model"] == .string("gpt-live-1.2"))
     #expect(session["audio"]?["format"] == nil)
     #expect(session["audio"]?["output"]?["voice"] == .string("marin"))
     #expect(session["delegation"]?["type"] == .string("client"))

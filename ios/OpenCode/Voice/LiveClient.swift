@@ -275,9 +275,20 @@ nonisolated final class LiveSocketWarmer: Sendable {
   private let warm = Mutex<Warm?>(nil)
   private let rtcWarmedAt = Mutex<(apiKey: String, at: Date)?>(nil)
   private let warmRTC: @Sendable (String) -> Void
+  private let coolRTC: @Sendable () -> Void
 
-  init(warmRTC: (@Sendable (String) -> Void)? = nil) {
-    self.warmRTC = warmRTC ?? { LiveRTC.warmConnection(apiKey: $0) }
+  /// On WebRTC a warm pass keeps the HTTPS connection open and an Instant
+  /// Connect ticket prepared (`LiveInstantConnect`); cooling closes the ticket.
+  init(warmRTC: (@Sendable (String) -> Void)? = nil, coolRTC: (@Sendable () -> Void)? = nil) {
+    self.warmRTC = warmRTC ?? { apiKey in
+      LiveRTC.warmConnection(apiKey: apiKey)
+      @Dependency(\.liveInstantConnect) var instantConnect
+      instantConnect.prepare(apiKey)
+    }
+    self.coolRTC = coolRTC ?? {
+      @Dependency(\.liveInstantConnect) var instantConnect
+      instantConnect.discard()
+    }
   }
 
   static var liveURL: URL { URL(string: "wss://api.openai.com/v1/live/sessions")! }
@@ -328,8 +339,9 @@ nonisolated final class LiveSocketWarmer: Sendable {
     return (taken.session, taken.task)
   }
 
-  /// Closes the waiting socket: the session screen went away.
+  /// Closes the waiting socket or ticket: the session screen went away.
   func cool() {
+    coolRTC()
     let old: Warm? = warm.withLock { current in
       let old = current
       current = nil
