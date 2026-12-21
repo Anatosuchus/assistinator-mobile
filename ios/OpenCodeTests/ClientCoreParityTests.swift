@@ -29,11 +29,21 @@ struct ClientCoreParityTests {
     }
   }
 
-  @Test func directConnectRejectsTrailingSlashInEveryMode() {
-    let directTrailing = "https://box.example/auth/connect/abc/"
-    #expect(OpenCodePairingLink.decode(directTrailing) == nil)
-    if OpenCodeCoreBridge.expectsClientCore {
-      #expect(OpenCodeCoreBridge.parsePairingLink(directTrailing) == nil)
+  @Test func directConnectRejectsNonCanonicalFormsInEveryMode() {
+    let rejected = [
+      "https://box.example/auth/connect/abc/",
+      "https://box.example/auth/connect/abc//",
+      "https://box.example/auth/connect/abc?utm_source=slack&fbclid=123",
+      "https://box.example/auth/connect/abc?",
+      "https://box.example/auth/connect/abc/?ref=messages&si=abc&s=1&gclid=g&igsh=i",
+      "https://box.example/auth/connect/abc#frag",
+      "https://box.example/auth/connect/abc?next=/",
+    ]
+    for input in rejected {
+      #expect(OpenCodePairingLink.decode(input) == nil, "production should reject \(input)")
+      if OpenCodeCoreBridge.expectsClientCore {
+        #expect(OpenCodeCoreBridge.parsePairingLink(input) == nil, "raw bridge should reject \(input)")
+      }
     }
   }
 
@@ -50,6 +60,13 @@ struct ClientCoreParityTests {
         "json_basic",
         #"{"code":"abc","urls":["https://box.example"]}"#,
         "abc",
+        ["https://box.example"],
+        nil
+      ),
+      (
+        "direct_connect",
+        "https://box.example/auth/connect/Ab3_x-9Q",
+        "Ab3_x-9Q",
         ["https://box.example"],
         nil
       ),
@@ -155,6 +172,13 @@ struct ClientCoreParityTests {
       ("json_double_trailing_slash", #"{"code":"abc","urls":["https://box.example//"]}"#),
       ("json_code_with_spaces", #"{"code":" abc ","urls":["https://box.example"]}"#),
       ("json_url_missing_scheme", #"{"code":"abc","urls":["box.example:4096"]}"#),
+      ("direct_trailing_slash", "https://box.example/auth/connect/abc/"),
+      ("direct_double_trailing_slash", "https://box.example/auth/connect/abc//"),
+      ("direct_query_tracking", "https://box.example/auth/connect/abc?utm_source=slack&fbclid=123"),
+      ("direct_bare_query", "https://box.example/auth/connect/abc?"),
+      ("direct_query_trailing_slash", "https://box.example/auth/connect/abc/?ref=messages"),
+      ("direct_fragment", "https://box.example/auth/connect/abc#frag"),
+      ("direct_unknown_query", "https://box.example/auth/connect/abc?next=/"),
     ]
 
     for c in rejected {
@@ -162,10 +186,22 @@ struct ClientCoreParityTests {
       #expect(OpenCodePairingLink.decode(c.input) == nil, "Swift should reject \(c.name)")
     }
 
-    // Direct connect URLs must not have a trailing slash in either parser.
-    let directTrailing = "https://box.example/auth/connect/abc/"
-    #expect(OpenCodeCoreBridge.parsePairingLink(directTrailing) == nil, "Rust should reject a trailing slash")
-    #expect(OpenCodePairingLink.decode(directTrailing) == nil, "Production should reject a trailing slash")
+    // Raw bridge and production must agree on strict direct-connect negatives while
+    // production keeps native name sanitation over the core result.
+    for input in [
+      "https://box.example/auth/connect/abc/",
+      "https://box.example/auth/connect/abc?utm_source=slack&fbclid=123",
+      "https://box.example/auth/connect/abc?",
+      "https://box.example/auth/connect/abc#frag",
+    ] {
+      #expect(OpenCodeCoreBridge.parsePairingLink(input) == nil, "raw bridge accepts \(input)")
+      #expect(OpenCodePairingLink.decode(input) == nil, "production accepts \(input)")
+    }
+    let dirtyNamePayload = #"{"code":"abc","urls":["https://box.example"],"name":"\u202eWork\n\tMac\u200f"}"#
+    let rawDirty = try #require(OpenCodeCoreBridge.parsePairingLink(dirtyNamePayload))
+    let sanitized = try #require(OpenCodePairingLink.decode(dirtyNamePayload))
+    #expect(rawDirty.name == "\u{202E}Work\n\tMac\u{200F}")
+    #expect(sanitized.name == "Work Mac")
   }
 
   // MARK: - ATS / allowsInsecureHTTP & Route Classification

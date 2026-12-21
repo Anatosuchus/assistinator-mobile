@@ -7,23 +7,15 @@ import Testing
 @MainActor
 struct ResonanceOnboardingTests {
   @Test
-  func pairingLinksTolerateHarmlessQueryParameters() {
-    #expect(
-      OpenCodePairingLink.decode("https://box.example/auth/connect/Ab3_x-9Q?utm_source=slack&fbclid=123")
-        == .init(origin: "https://box.example", code: "Ab3_x-9Q")
-    )
-    #expect(
-      OpenCodePairingLink.decode("https://box.example/auth/connect/Ab3_x-9Q?ref=messages&si=abc&s=1&gclid=g&igsh=i")
-        == .init(origin: "https://box.example", code: "Ab3_x-9Q")
-    )
-    #expect(
-      OpenCodePairingLink.decode("https://box.example/auth/connect/Ab3_x-9Q?UTM_CAMPAIGN=invite")
-        == .init(origin: "https://box.example", code: "Ab3_x-9Q")
-    )
-    #expect(
-      OpenCodePairingLink.decode("https://box.example/auth/connect/Ab3_x-9Q?")
-        == .init(origin: "https://box.example", code: "Ab3_x-9Q")
-    )
+  func pairingLinksRejectQueriesIncludingTrackingAndBareQuestionMark() {
+    for link in [
+      "https://box.example/auth/connect/Ab3_x-9Q?utm_source=slack&fbclid=123",
+      "https://box.example/auth/connect/Ab3_x-9Q?ref=messages&si=abc&s=1&gclid=g&igsh=i",
+      "https://box.example/auth/connect/Ab3_x-9Q?UTM_CAMPAIGN=invite",
+      "https://box.example/auth/connect/Ab3_x-9Q?",
+    ] {
+      #expect(OpenCodePairingLink.decode(link) == nil, "\(link)")
+    }
   }
 
   @Test(arguments: [

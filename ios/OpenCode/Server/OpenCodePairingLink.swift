@@ -102,8 +102,7 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
 
   static func decode(_ text: String) -> Self? {
     if OpenCodeCoreBridge.isAvailable {
-      let input = sanitizedForClientCore(text)
-      guard let parsed = OpenCodeCoreBridge.parsePairingLink(input),
+      guard let parsed = OpenCodeCoreBridge.parsePairingLink(text),
             let first = parsed.urls.first
       else { return nil }
       return Self(
@@ -116,28 +115,6 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
     if text.hasPrefix("{") { return decodePayload(text) }
     return decodeDeepLink(text) ?? decodePairPage(text) ?? decodeLink(text)
-  }
-
-  /// Direct connect links shared through chat apps can carry harmless tracking
-  /// parameters. Strip those before the shared core parses the URL; malformed
-  /// queries, fragments, paths, or trailing slashes pass through and are rejected.
-  private static func sanitizedForClientCore(_ text: String) -> String {
-    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard var components = URLComponents(string: trimmed),
-          let scheme = components.scheme?.lowercased(),
-          scheme == "http" || scheme == "https",
-          components.host?.isEmpty == false,
-          components.user == nil,
-          components.password == nil,
-          components.fragment == nil,
-          components.path.hasPrefix("/auth/connect/")
-    else { return text }
-    if let queryItems = components.queryItems,
-       !queryItems.allSatisfy({ isAllowedLinkQueryParameter($0.name) }) {
-      return text
-    }
-    components.query = nil
-    return components.string ?? text
   }
 
   /// Whether `text` is `https://opencode.ai/pair`, the page a pairing QR opens, even when its
@@ -332,30 +309,15 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     )
   }
 
-  /// Harmless link-sharing and tracking query parameter names allowed (and
-  /// discarded) on `/auth/connect/<code>` pairing links. Unknown parameters are
-  /// rejected to stay consistent with `decodeDeepLink`.
-  private static let allowedLinkQueryParameters: Set<String> = [
-    "ref", "s", "si", "fbclid", "gclid", "igsh",
-  ]
-
-  private static func isAllowedLinkQueryParameter(_ name: String) -> Bool {
-    let lower = name.lowercased()
-    return lower.hasPrefix("utm_") || allowedLinkQueryParameters.contains(lower)
-  }
-
   private static func decodeLink(_ text: String) -> Self? {
-    guard var link = URLComponents(string: text) else { return nil }
+    guard !text.contains("?"), !text.contains("#"),
+          var link = URLComponents(string: text)
+    else { return nil }
     let parts = link.path.split(separator: "/", omittingEmptySubsequences: false)
     guard parts.count == 4, parts[0].isEmpty, parts[1] == "auth", parts[2] == "connect",
           isCode(String(parts[3]))
     else { return nil }
-    if let queryItems = link.queryItems,
-       !queryItems.allSatisfy({ isAllowedLinkQueryParameter($0.name) }) {
-      return nil
-    }
     link.path = ""
-    link.query = nil
     guard let address = link.string.flatMap(normalizedOrigin) else { return nil }
     return Self(origin: address, code: String(parts[3]))
   }
