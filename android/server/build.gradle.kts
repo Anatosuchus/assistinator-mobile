@@ -1,4 +1,5 @@
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
@@ -10,6 +11,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
+import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.inject.Inject
 
@@ -30,6 +32,9 @@ abstract class RustClientCoreLibsTask : DefaultTask() {
     abstract val sourceInputs: ConfigurableFileCollection
 
     @get:Input
+    abstract val clientCoreRev: Property<String>
+
+    @get:Input
     abstract val devMode: Property<Boolean>
 
     @get:OutputDirectory
@@ -44,6 +49,20 @@ abstract class RustClientCoreLibsTask : DefaultTask() {
         val repoPath = clientCoreDir.orNull?.takeIf { it.isNotBlank() } ?: return
         val repoDir = File(repoPath)
         if (!repoDir.isDirectory) return
+
+        val expectedRev = clientCoreRev.get()
+        if (expectedRev.isNotBlank() && File(repoDir, ".git").exists()) {
+            val output = ByteArrayOutputStream()
+            execOperations.exec {
+                workingDir = repoDir
+                commandLine("git", "rev-parse", "HEAD")
+                standardOutput = output
+            }
+            val actualRev = output.toString(Charsets.UTF_8.name()).trim()
+            if (actualRev != expectedRev) {
+                throw GradleException("client-core-rs is at $actualRev; expected pinned revision $expectedRev")
+            }
+        }
 
         val isDev = devMode.get()
         val buildScript = File(repoDir, "scripts/build-android-libs.sh")
@@ -72,6 +91,9 @@ val resolvedClientCoreDir = providers.environmentVariable("CLIENT_CORE_RS_DIR")
         },
     )
 
+val pinnedClientCoreRev = providers.gradleProperty("opencode.clientCoreRev")
+    .orElse("4796870fd0f803f738211e79245be70d8017389d")
+
 val clientCoreSourceInputs = providers.provider {
     val path = resolvedClientCoreDir.orNull?.takeIf { it.isNotBlank() } ?: return@provider emptyList<File>()
     val root = File(path)
@@ -91,6 +113,7 @@ val clientCoreSourceInputs = providers.provider {
 val rustClientCoreLibsDev = tasks.register<RustClientCoreLibsTask>("rustClientCoreLibsDev") {
     clientCoreDir.set(resolvedClientCoreDir)
     sourceInputs.from(clientCoreSourceInputs)
+    clientCoreRev.set(pinnedClientCoreRev)
     devMode.set(true)
     outputDir.set(layout.buildDirectory.dir("generated/rustJniLibs/debug"))
 }
@@ -98,6 +121,7 @@ val rustClientCoreLibsDev = tasks.register<RustClientCoreLibsTask>("rustClientCo
 val rustClientCoreLibsRelease = tasks.register<RustClientCoreLibsTask>("rustClientCoreLibsRelease") {
     clientCoreDir.set(resolvedClientCoreDir)
     sourceInputs.from(clientCoreSourceInputs)
+    clientCoreRev.set(pinnedClientCoreRev)
     devMode.set(false)
     outputDir.set(layout.buildDirectory.dir("generated/rustJniLibs/release"))
 }
