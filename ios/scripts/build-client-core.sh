@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IOS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$IOS_DIR/.." && pwd)"
 DEFAULT_CLIENT_CORE_DIR="$(cd "$REPO_ROOT/.." && pwd)/client-core-rs"
-PINNED_COMMIT="4796870fd0f803f738211e79245be70d8017389d"
+PINNED_COMMIT="72eacd3bbc7b33b8520b584ebe70364c0f774835"
 CLIENT_CORE_REPO_URL="${CLIENT_CORE_RS_URL:-git@github.com:anomalyco/client-core-rs.git}"
 
 BUILD_ARGS=()
@@ -22,6 +22,9 @@ while [[ $# -gt 0 ]]; do
       echo "Environment:"
       echo "  CLIENT_CORE_RS_DIR  Path to anomalyco/client-core-rs checkout"
       echo "                      (default: $DEFAULT_CLIENT_CORE_DIR; cloned at $PINNED_COMMIT if absent)"
+      echo "  ALLOW_UNPINNED_CLIENT_CORE=1"
+      echo "                      Allow building a checkout whose HEAD is not $PINNED_COMMIT"
+      echo "                      or that has uncommitted changes (skips the pin/clean checks)"
       exit 0
       ;;
     *)
@@ -32,12 +35,33 @@ while [[ $# -gt 0 ]]; do
 done
 
 CLIENT_CORE_DIR="${CLIENT_CORE_RS_DIR:-$DEFAULT_CLIENT_CORE_DIR}"
+ALLOW_UNPINNED_CLIENT_CORE="${ALLOW_UNPINNED_CLIENT_CORE:-0}"
 
 if [[ ! -d "$CLIENT_CORE_DIR" ]]; then
   echo "==> Cloning anomalyco/client-core-rs ($PINNED_COMMIT) into $CLIENT_CORE_DIR"
   git clone --no-checkout "$CLIENT_CORE_REPO_URL" "$CLIENT_CORE_DIR"
   git -C "$CLIENT_CORE_DIR" fetch --depth=1 origin "$PINNED_COMMIT" || true
   git -C "$CLIENT_CORE_DIR" checkout "$PINNED_COMMIT"
+fi
+
+if [[ "$ALLOW_UNPINNED_CLIENT_CORE" != "1" ]]; then
+  if ! actual_commit="$(git -C "$CLIENT_CORE_DIR" rev-parse --verify HEAD 2>/dev/null)"; then
+    echo "Error: $CLIENT_CORE_DIR is not a git checkout with a HEAD commit" >&2
+    exit 1
+  fi
+  if [[ "$actual_commit" != "$PINNED_COMMIT" ]]; then
+    echo "Error: client-core-rs checkout at $CLIENT_CORE_DIR is at $actual_commit, expected pinned $PINNED_COMMIT" >&2
+    echo "       Check out $PINNED_COMMIT or set ALLOW_UNPINNED_CLIENT_CORE=1 to build this checkout anyway." >&2
+    exit 1
+  fi
+  if [[ -n "$(git -C "$CLIENT_CORE_DIR" status --porcelain)" ]]; then
+    echo "Error: client-core-rs checkout at $CLIENT_CORE_DIR has uncommitted changes:" >&2
+    git -C "$CLIENT_CORE_DIR" status --short >&2
+    echo "       Commit or stash them, or set ALLOW_UNPINNED_CLIENT_CORE=1 to build dirty sources anyway." >&2
+    exit 1
+  fi
+else
+  echo "==> ALLOW_UNPINNED_CLIENT_CORE=1: skipping pinned-commit and clean-tree checks for $CLIENT_CORE_DIR (HEAD $(git -C "$CLIENT_CORE_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown))"
 fi
 
 BUILD_HELPER="$CLIENT_CORE_DIR/scripts/build-ios-xcframework.sh"

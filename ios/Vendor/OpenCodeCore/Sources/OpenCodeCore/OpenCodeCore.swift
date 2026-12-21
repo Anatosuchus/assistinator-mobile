@@ -156,7 +156,7 @@ private func callString(
 
 /// Stateless entry points into the native `opencode_core` library.
 public enum OpenCodeCore {
-    public static let expectedABI: UInt32 = 2
+    public static let expectedABI: UInt32 = 3
 
     public nonisolated static func abiVersion() -> UInt32 {
         opencode_core_abi_version()
@@ -289,6 +289,34 @@ public enum OpenCodeCore {
 
     public nonisolated static func pickModels(requestJson: String) throws -> String {
         try callString(requestJson, opencode_core_pick_models)
+    }
+
+    public nonisolated static func decodeCopied(_ input: String) throws -> String {
+        try callString(input, opencode_core_decode_copied)
+    }
+
+    public nonisolated static func redeemOrigins(requestJson: String) throws -> String {
+        try callString(requestJson, opencode_core_redeem_origins)
+    }
+
+    public nonisolated static func unwrapErrorMessage(_ input: String) throws -> String {
+        try callString(input, opencode_core_unwrap_error_message)
+    }
+
+    public nonisolated static func repairMermaid(_ input: String) throws -> String {
+        try callString(input, opencode_core_repair_mermaid)
+    }
+
+    public nonisolated static func parsePushMessage(requestJson: String) throws -> String {
+        try callString(requestJson, opencode_core_parse_push_message)
+    }
+
+    public nonisolated static func pushLedgerStep(requestJson: String) throws -> String {
+        try callString(requestJson, opencode_core_push_ledger_step)
+    }
+
+    public nonisolated static func replyWatchStep(requestJson: String) throws -> String {
+        try callString(requestJson, opencode_core_reply_watch_step)
     }
 
     public nonisolated static func rankModels(requestJson: String) throws -> String {

@@ -80,13 +80,23 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
     let parsedTerms: [String]?
   }
 
+  /// True when the app target is compiled with the optional Rust core enabled.
+  /// Parity tests use this to require `isAvailable` instead of silently skipping.
+  static var expectsClientCore: Bool {
+    #if OPENCODE_CLIENT_CORE_RS
+    true
+    #else
+    false
+    #endif
+  }
+
   #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
   private static let abiVerified: Bool = {
     do {
       try OpenCodeCore.verifyABI()
       return true
     } catch {
-      return false
+      fatalError("OpenCodeCore ABI verification failed: \(error)")
     }
   }()
   #endif
@@ -332,6 +342,53 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
           let data = json.data(using: .utf8)
     else { return nil }
     return try? JSONDecoder().decode(ModelPickerResult.self, from: data)
+    #else
+    return nil
+    #endif
+  }
+
+  // MARK: - ABI 3 helpers
+
+  static func decodeCopied(_ input: String) -> ParsedPairingLink? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified,
+          let json = try? OpenCodeCore.decodeCopied(input),
+          let data = json.data(using: .utf8)
+    else { return nil }
+    return try? JSONDecoder().decode(ParsedPairingLink.self, from: data)
+    #else
+    return nil
+    #endif
+  }
+
+  static func redeemOrigins(_ candidates: [String]) -> [String]? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified,
+          let requestData = try? JSONSerialization.data(withJSONObject: candidates),
+          let json = try? OpenCodeCore.redeemOrigins(
+            requestJson: String(decoding: requestData, as: UTF8.self)
+          ),
+          let data = json.data(using: .utf8)
+    else { return nil }
+    return try? JSONDecoder().decode([String].self, from: data)
+    #else
+    return nil
+    #endif
+  }
+
+  static func repairMermaid(_ input: String) -> String? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified else { return nil }
+    return try? OpenCodeCore.repairMermaid(input)
+    #else
+    return nil
+    #endif
+  }
+
+  static func unwrapErrorMessage(_ input: String) -> String? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified else { return nil }
+    return try? OpenCodeCore.unwrapErrorMessage(input)
     #else
     return nil
     #endif

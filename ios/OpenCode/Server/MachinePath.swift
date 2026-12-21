@@ -13,7 +13,8 @@ nonisolated struct MachinePath: Hashable, Sendable {
   var path: String
 
   init?(_ raw: String) {
-    if let parsed = OpenCodeCoreBridge.parseMachinePath(raw) {
+    if OpenCodeCoreBridge.isAvailable {
+      guard let parsed = OpenCodeCoreBridge.parseMachinePath(raw) else { return nil }
       self.init(machine: parsed.machine, path: parsed.path)
       return
     }

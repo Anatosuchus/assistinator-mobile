@@ -52,8 +52,9 @@ struct SessionSheetTests {
     state.models = [catalogModel(limit: 400_000)]
     #expect(state.contextLimit == 400_000)
     #expect(state.contextFraction == 0.32)
-    #expect(SessionContextText.summary(tokens: 128_000, limit: 400_000) == "32% of 400K")
-    #expect(SessionContextText.summary(tokens: 53_200, limit: nil) == "53,200 tokens")
+    let enUS = Locale(identifier: "en_US")
+    #expect(SessionContextText.summary(tokens: 128_000, limit: 400_000, locale: enUS) == "32% of 400K")
+    #expect(SessionContextText.summary(tokens: 53_200, limit: nil, locale: enUS) == "53,200 tokens")
 
     // Message refs name the catalog key, which can differ from the API ID.
     state.models = [OpenCodeModel(modelID: "api-name", providerID: "fixture", name: "Fixture", contextLimit: 200_000, catalogID: model.id)]

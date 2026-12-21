@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// How full the model's context window is: neutral, then orange from 80%
@@ -36,15 +37,15 @@ struct SessionContextRing: View {
 
 /// "64% of 400K", or the token count when the window is unknown.
 enum SessionContextText {
-  static func summary(tokens: Int, limit: Int?) -> String {
-    guard let limit, limit > 0 else { return "\(tokens.formatted()) tokens" }
+  static func summary(tokens: Int, limit: Int?, locale: Locale = .current) -> String {
+    guard let limit, limit > 0 else { return "\(tokens.formatted(.number.locale(locale))) tokens" }
     let percent = SessionContextRing.percent(Double(tokens) / Double(limit))
-    return "\(percent)% of \(limit.formatted(.number.notation(.compactName)))"
+    return "\(percent)% of \(limit.formatted(.number.notation(.compactName).locale(locale)))"
   }
 
-  static func accessibilityValue(tokens: Int, limit: Int?) -> String {
-    guard let limit, limit > 0 else { return "\(tokens.formatted()) tokens" }
+  static func accessibilityValue(tokens: Int, limit: Int?, locale: Locale = .current) -> String {
+    guard let limit, limit > 0 else { return "\(tokens.formatted(.number.locale(locale))) tokens" }
     let percent = SessionContextRing.percent(Double(tokens) / Double(limit))
-    return "\(percent)% used of \(limit.formatted()) tokens"
+    return "\(percent)% used of \(limit.formatted(.number.locale(locale))) tokens"
   }
 }

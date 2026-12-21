@@ -46,7 +46,7 @@ nonisolated enum SyntaxHighlighter {
     language: String?,
     maxUTF8Bytes: Int = maxHighlightedUTF8Bytes
   ) -> AttributedString {
-    if !code.isEmpty, maxUTF8Bytes > 0, !isPlainText(language: language) {
+    if !code.isEmpty, maxUTF8Bytes > 0 {
       let endLimit = highlightEndIndex(in: code, maxUTF8Bytes: maxUTF8Bytes)
       if endLimit > code.startIndex,
          let ranges = rustTokenRanges(in: code, upTo: endLimit, language: language) {
@@ -78,7 +78,7 @@ nonisolated enum SyntaxHighlighter {
     maxUTF8Bytes: Int = maxHighlightedUTF8Bytes,
     language: String?
   ) {
-    guard !source.isEmpty, maxUTF8Bytes > 0, let parsedLanguage = Language(hint: language) else { return }
+    guard !source.isEmpty, maxUTF8Bytes > 0 else { return }
     let endIndex = highlightEndIndex(in: source, maxUTF8Bytes: maxUTF8Bytes)
     guard endIndex > source.startIndex else { return }
     if let ranges = rustTokenRanges(in: source, upTo: endIndex, language: language) {
@@ -91,6 +91,7 @@ nonisolated enum SyntaxHighlighter {
       attributed.endEditing()
       return
     }
+    guard let parsedLanguage = Language(hint: language) else { return }
     var cursor = source.startIndex
     var utf16Cursor = 0
     attributed.beginEditing()
@@ -118,9 +119,6 @@ nonisolated enum SyntaxHighlighter {
     maxUTF8Bytes: Int = maxHighlightedUTF8Bytes,
     reusing previous: (source: String, safePrefixUTF8Count: Int, safePrefixText: AttributedString)?
   ) -> Result {
-    guard !isPlainText(language: language) else {
-      return Result(text: AttributedString(code), safePrefixUTF8Count: 0, safePrefixText: AttributedString())
-    }
     if let previous,
        previous.safePrefixUTF8Count > 0,
        code.utf8.count >= previous.safePrefixUTF8Count,
@@ -233,8 +231,9 @@ nonisolated enum SyntaxHighlighter {
     upTo endLimit: String.Index,
     language: String?
   ) -> [(Range<String.Index>, TokenKind)]? {
-    guard let normalized = normalizedLanguage(language),
-          !plainTextLanguages.contains(normalized) else { return nil }
+    // ABI 3 owns the canonical plain-fence set. Unlabelled/blank info strings
+    // are passed as "text" so they keep iOS's plain treatment too.
+    let normalized = normalizedLanguage(language) ?? "text"
     let prefix = String(code[..<endLimit])
     guard let result = OpenCodeCoreBridge.highlightTokens(prefix, language: normalized) else { return nil }
     let utf8 = code.utf8

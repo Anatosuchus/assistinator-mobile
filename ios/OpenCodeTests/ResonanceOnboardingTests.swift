@@ -7,21 +7,13 @@ import Testing
 @MainActor
 struct ResonanceOnboardingTests {
   @Test
-  func pairingLinksTolerateTrailingSlashesAndHarmlessQueryParameters() {
-    #expect(
-      OpenCodePairingLink.decode("https://box.example/auth/connect/code/")
-        == .init(origin: "https://box.example", code: "code")
-    )
-    #expect(
-      OpenCodePairingLink.decode("https://box.example/auth/connect/code//")
-        == .init(origin: "https://box.example", code: "code")
-    )
+  func pairingLinksTolerateHarmlessQueryParameters() {
     #expect(
       OpenCodePairingLink.decode("https://box.example/auth/connect/Ab3_x-9Q?utm_source=slack&fbclid=123")
         == .init(origin: "https://box.example", code: "Ab3_x-9Q")
     )
     #expect(
-      OpenCodePairingLink.decode("https://box.example/auth/connect/Ab3_x-9Q/?ref=messages&si=abc&s=1&gclid=g&igsh=i")
+      OpenCodePairingLink.decode("https://box.example/auth/connect/Ab3_x-9Q?ref=messages&si=abc&s=1&gclid=g&igsh=i")
         == .init(origin: "https://box.example", code: "Ab3_x-9Q")
     )
     #expect(
@@ -35,6 +27,9 @@ struct ResonanceOnboardingTests {
   }
 
   @Test(arguments: [
+    "https://box.example/auth/connect/code/",
+    "https://box.example/auth/connect/code//",
+    "https://box.example/auth/connect/Ab3_x-9Q/?ref=messages&si=abc&s=1&gclid=g&igsh=i",
     "https://box.example/auth/connect///",
     "https://box.example/auth/connect/code/extra/",
     "https://box.example/auth/connect/code?extra=1",

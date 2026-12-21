@@ -4,6 +4,12 @@ import Foundation
 /// run only after Pele rejects the unmodified diagram source.
 nonisolated enum MermaidRepair {
   static func repair(_ source: String) -> String {
+    if let repaired = OpenCodeCoreBridge.repairMermaid(source) { return repaired }
+    return repairNative(source)
+  }
+
+  /// Native repair kept as the fallback and differential parity oracle.
+  static func repairNative(_ source: String) -> String {
     let unwrapped = unwrapEnvelope(source)
     let normalized = normalizeCurlyQuotes(unwrapped)
     let lines = normalized.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)

@@ -11,10 +11,36 @@ import Testing
 /// is `false` and each test exits cleanly so non-Rust builds stay green.
 @MainActor
 struct ClientCoreParityTests {
+  /// In a Rust-enabled build the bridge must be available; in a non-Rust build it must be absent.
+  private func requireRust() throws -> Bool {
+    if OpenCodeCoreBridge.expectsClientCore {
+      try #require(OpenCodeCoreBridge.isAvailable, "OpenCodeCore must be available in a Rust-enabled build")
+      return true
+    }
+    try #require(!OpenCodeCoreBridge.isAvailable, "OpenCodeCore unexpectedly available in a non-Rust build")
+    return false
+  }
+
+  @Test func clientCoreAvailabilityMatchesBuildConfiguration() {
+    if OpenCodeCoreBridge.expectsClientCore {
+      #expect(OpenCodeCoreBridge.isAvailable, "Rust-enabled build must link an ABI-compatible OpenCodeCore")
+    } else {
+      #expect(!OpenCodeCoreBridge.isAvailable, "Non-Rust build must not report OpenCodeCore available")
+    }
+  }
+
+  @Test func directConnectRejectsTrailingSlashInEveryMode() {
+    let directTrailing = "https://box.example/auth/connect/abc/"
+    #expect(OpenCodePairingLink.decode(directTrailing) == nil)
+    if OpenCodeCoreBridge.expectsClientCore {
+      #expect(OpenCodeCoreBridge.parsePairingLink(directTrailing) == nil)
+    }
+  }
+
   // MARK: - Pairing Links
 
-  @Test func pairingLinkParity() {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+  @Test func pairingLinkParity() throws {
+    guard try requireRust() else { return }
 
     let pairPayload = "eyJjb2RlIjoiQWIzX3gtOVEiLCJ1cmxzIjpbImh0dHBzOi8vYm94LmV4YW1wbGUiLCJodHRwOi8vMTkyLjE2OC4xLjEwOjQwOTYiXSwibmFtZSI6IiBBbm9tYWx5IEJveCAifQ"
 
@@ -136,19 +162,16 @@ struct ClientCoreParityTests {
       #expect(OpenCodePairingLink.decode(c.input) == nil, "Swift should reject \(c.name)")
     }
 
-    // Latest iOS trims a trailing slash on a direct connect URL while the
-    // pinned core rejects it; production falls back to Swift and accepts it.
+    // Direct connect URLs must not have a trailing slash in either parser.
     let directTrailing = "https://box.example/auth/connect/abc/"
-    #expect(OpenCodeCoreBridge.parsePairingLink(directTrailing) == nil)
-    let decodedTrailing = OpenCodePairingLink.decode(directTrailing)
-    #expect(decodedTrailing?.code == "abc")
-    #expect(decodedTrailing?.origin == "https://box.example")
+    #expect(OpenCodeCoreBridge.parsePairingLink(directTrailing) == nil, "Rust should reject a trailing slash")
+    #expect(OpenCodePairingLink.decode(directTrailing) == nil, "Production should reject a trailing slash")
   }
 
   // MARK: - ATS / allowsInsecureHTTP & Route Classification
 
-  @Test func allowsInsecureHTTPAndRouteParity() {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+  @Test func allowsInsecureHTTPAndRouteParity() throws {
+    guard try requireRust() else { return }
 
     let allowedHTTP = [
       "https://opencode.ai",
@@ -213,8 +236,8 @@ struct ClientCoreParityTests {
     return try? JSONDecoder().decode(RetryDecisionPayload.self, from: data)
   }
 
-  @Test func networkRetryParity() {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+  @Test func networkRetryParity() throws {
+    guard try requireRust() else { return }
 
     // DELETE and TRACE are unsafe (matching Rust RequestIdempotency::for_http_method)
     #expect(RequestIdempotency(method: "GET") == .idempotent)
@@ -296,8 +319,8 @@ struct ClientCoreParityTests {
 
   // MARK: - MarkdownTailHeal (all 7 fixed cases)
 
-  @Test func markdownTailHealParity() {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+  @Test func markdownTailHealParity() throws {
+    guard try requireRust() else { return }
 
     let cases: [(name: String, input: String, expected: String)] = [
       ("reopened_italic_star", "*foo*bar*baz", "*foo*bar*baz*"),
@@ -312,6 +335,10 @@ struct ClientCoreParityTests {
       ("unfinished_image", "see ![img](https://example", "see "),
       ("utf8_bold", "Café **naïve", "Café **naïve**"),
       ("closed_bold_heading", "**Bold heading:** details", "**Bold heading:** details"),
+      ("trailing_odd_backslash_bold", #"hello **bold\"#, #"hello **bold\\**"#),
+      ("trailing_even_backslash_bold", #"hello **bold\\"#, #"hello **bold\\**"#),
+      ("trailing_odd_backslash_spaces", #"hello **bold\   "#, #"hello **bold\\**"#),
+      ("trailing_backslash_code", #"hello `code\"#, #"hello `code\`"#),
     ]
 
     for c in cases {
@@ -326,7 +353,7 @@ struct ClientCoreParityTests {
   // MARK: - Markdown Blocks: U+1FEF fence, \[...\] display math, [~] active task items
 
   @Test func markdownBlockParseParity() throws {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+    guard try requireRust() else { return }
 
     // 1. U+1FEF (GREEK VARIA) fence
     let variaDoc = "Intro\n\u{1FEF}\u{1FEF}\u{1FEF}swift\nlet x = 1\n\u{1FEF}\u{1FEF}\u{1FEF}\nOutro"
@@ -446,7 +473,7 @@ struct ClientCoreParityTests {
   }
 
   @Test func syntaxHighlighterParity() throws {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+    guard try requireRust() else { return }
 
     // 1. Shell `echo` keyword across bash/sh/zsh/shell
     let shellCode = "if [ -n \"$x\" ]; then\n  echo 'hi' # note\nfi"
@@ -469,8 +496,8 @@ struct ClientCoreParityTests {
       #expect(SyntaxHighlighter.highlight(genericCode, language: lang) == SyntaxHighlighter.highlightNative(genericCode, language: lang), "production parity for \(lang ?? "nil")")
     }
 
-    // Unlabelled and plain-text fences stay uncoloured (Swift's Dec 5 fix);
-    // production keeps the native plain-text guard and never delegates them.
+    // Unlabelled and plain-text fences stay uncoloured through ABI 3's canonical
+    // plain-fence set; production no longer keeps a separate Swift bypass.
     let plain = SyntaxHighlighter.highlight(genericCode, language: nil)
     #expect(plain == SyntaxHighlighter.highlightNative(genericCode, language: nil))
     #expect(plain.runs.allSatisfy { $0.foregroundColor == nil })
@@ -508,7 +535,7 @@ struct ClientCoreParityTests {
   }
 
   @Test func modelSearchParity() throws {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+    guard try requireRust() else { return }
 
     let sonnet45 = OpenCodeModel(modelID: "claude-sonnet-4-5-20250514", providerID: "anthropic", name: "Claude Sonnet 4.5")
     let opus45 = OpenCodeModel(modelID: "claude-opus-4-5", providerID: "anthropic", name: "Claude Opus 4.5")
@@ -574,7 +601,7 @@ struct ClientCoreParityTests {
   }
 
   @Test func diffPreviewParity() throws {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+    guard try requireRust() else { return }
 
     let patches: [(name: String, patch: String)] = [
       (
@@ -640,8 +667,8 @@ struct ClientCoreParityTests {
     }
   }
 
-  @Test func retryBackoffProductionParity() {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+  @Test func retryBackoffProductionParity() throws {
+    guard try requireRust() else { return }
 
     func compare(
       _ policy: RetryPolicy,
@@ -703,8 +730,8 @@ struct ClientCoreParityTests {
     ], label: "sessionWait")
   }
 
-  @Test func serverPersistenceParity() {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+  @Test func serverPersistenceParity() throws {
+    guard try requireRust() else { return }
 
     let server = OpenCodeServer(
       url: "http://localhost:4096",
@@ -743,7 +770,7 @@ struct ClientCoreParityTests {
   }
 
   @Test func machinePathSharedFixtureParity() throws {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+    guard try requireRust() else { return }
 
     let file = try #require(Bundle(for: MachinePathCasesTests.self).url(forResource: "machine-paths", withExtension: "json"))
     let cases = try JSONDecoder().decode(MachinePathFixture.self, from: Data(contentsOf: file)).cases
@@ -768,8 +795,8 @@ struct ClientCoreParityTests {
     #expect(OpenCodeCoreBridge.parseMachinePath(#"win:C:\Users\x\a.png"#)?.path == #"C:\Users\x\a.png"#)
   }
 
-  @Test func runErrorActionsParity() {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+  @Test func runErrorActionsParity() throws {
+    guard try requireRust() else { return }
 
     let cases: [(type: String, message: String, status: Int?)] = [
       ("aborted", "Aborted", nil),
@@ -819,7 +846,7 @@ struct ClientCoreParityTests {
   }
 
   @Test func modelPickerBridgeContractAndParity() throws {
-    guard OpenCodeCoreBridge.isAvailable else { return }
+    guard try requireRust() else { return }
 
     let requestJson = #"{"query":"argon high","models":[{"modelId":"gemini-4-argon","providerId":"google","name":"Gemini 4 Argon","variants":["low","high"],"catalogId":null,"canonicalProviderId":null,"providerName":null}],"favorites":["google/gemini-4-argon"],"recents":[],"parseLevel":true,"compact":true}"#
     let contract = try #require(OpenCodeCoreBridge.pickModels(requestJson: requestJson))
@@ -872,6 +899,80 @@ struct ClientCoreParityTests {
     #expect(ModelSearch.resolvePick(catalog, query: "sonnet med")?.variant == "medium")
     #expect(ModelSearch.resolvePick(catalog, query: "sonnet default")?.variant == nil)
     #expect(ModelSearch.resolvePick(catalog, query: "sonnet default")?.hasExplicitLevel == true)
+  }
+
+  // MARK: - ABI 3: paired copied links/redemption, Mermaid repair, error unwrapping
+
+  @Test func pairingRedemptionAndCopiedLinkParity() throws {
+    guard try requireRust() else { return }
+
+    let candidates = [
+      "http://localhost:80/",
+      "http://LOCALHOST",
+      "http://[::1]",
+      "https://BOX:443",
+      "https://box/",
+      "http://box:9000",
+    ]
+    let local = Array(candidates[0..<3])
+    #expect(OpenCodeCoreBridge.redeemOrigins(local) == ["http://localhost:80/", "http://[::1]"])
+    #expect(OpenCodeCoreBridge.redeemOrigins(candidates) == ["https://BOX:443", "http://box:9000"])
+
+    let localLink = OpenCodePairingLink(origin: candidates[0], code: "abc", alternateOrigins: Array(candidates[1..<3]))
+    #expect(localLink.redeemOrigins == localLink.redeemOriginsNative)
+    #expect(localLink.redeemOrigins == ["http://localhost:80/", "http://[::1]"])
+    let remoteLink = OpenCodePairingLink(origin: candidates[3], code: "abc", alternateOrigins: Array(candidates[4...]))
+    #expect(remoteLink.redeemOrigins == remoteLink.redeemOriginsNative)
+    #expect(remoteLink.redeemOrigins == ["https://BOX:443", "http://box:9000"])
+    let dualScheme = OpenCodePairingLink(
+      origin: "http://box.example.com",
+      code: "Dual_1",
+      alternateOrigins: ["http://BOX.EXAMPLE.COM:80", "https://box.example.com", "https://box.example.com:443"]
+    )
+    #expect(dualScheme.redeemOrigins == dualScheme.redeemOriginsNative)
+    #expect(dualScheme.redeemOrigins == ["http://box.example.com", "https://box.example.com"])
+
+    let link = "https://abcdefghijklmnop.qrstuvwxyz12.opentunnel.xyz/auth/connect/Ab3_x-9QAb3_x-9QAb3_x-"
+    let parsed = try #require(OpenCodeCoreBridge.parsePairingLink(link))
+    let wrapped = "\(link.prefix(40))\n  \(link.dropFirst(40))"
+    let copied = try #require(OpenCodeCoreBridge.decodeCopied(wrapped))
+    #expect(copied.code == parsed.code)
+    #expect(copied.urls == parsed.urls)
+    let listed = "Links\nhttp://127.0.0.1:4096/auth/connect/\(parsed.code)\n\(link)\n\(link)"
+    let merged = try #require(OpenCodeCoreBridge.decodeCopied(listed))
+    #expect(merged.urls == ["http://127.0.0.1:4096", parsed.urls[0]])
+    #expect(OpenCodeCoreBridge.redeemOrigins(merged.urls) == parsed.urls)
+    #expect(OpenCodeCoreBridge.decodeCopied("\(link)/") == nil)
+  }
+
+  @Test func mermaidRepairParity() throws {
+    guard try requireRust() else { return }
+
+    let sources = [
+      "```mermaid\nflowchart TD\n  A --> B\n```",
+      "sequenceDiagram\n  participant Opt\n  Opt ->> Host: hello; world\n",
+      "flowchart TD\n  A[\u{201C}Kit\u{2019}s Service\u{201D}] --> B",
+      "graph LR;\n  A-->B; B-->C",
+    ]
+    for source in sources {
+      let native = MermaidRepair.repairNative(source)
+      let rust = try #require(OpenCodeCoreBridge.repairMermaid(source))
+      #expect(rust == native, "Rust/native Mermaid repair mismatch for \(source.prefix(24))")
+      #expect(MermaidRepair.repair(source) == native, "production Mermaid repair mismatch")
+    }
+  }
+
+  @Test func unwrapErrorMessageParity() throws {
+    guard try requireRust() else { return }
+
+    let body = #"{"error":{"type":"quota","message":"限額","code":"429"}}"#
+    for raw in [body, "Error: \(body)", "HTTP 429 \(body) (provider)"] {
+      #expect(OpenCodeCoreBridge.unwrapErrorMessage(raw) == "quota: 限額")
+    }
+    #expect(OpenCodeCoreBridge.unwrapErrorMessage("not JSON") == "not JSON")
+    #expect(OpenCodeCoreBridge.unwrapErrorMessage(#"{"error":{"code":"not_ready"},"message":"outer"}"#) == "not_ready")
+    // iOS keeps its plain-message line summary; the provider type stays in Details.
+    #expect(OpenCodeRunError(type: "custom.failure", message: body).line == "限額")
   }
 
 }

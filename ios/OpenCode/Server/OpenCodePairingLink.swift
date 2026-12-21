@@ -35,6 +35,12 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   /// and `https://box` (443) both remain in the redemption set while `http://box`
   /// and `http://BOX:80` collapse.
   var redeemOrigins: [String] {
+    if let origins = OpenCodeCoreBridge.redeemOrigins(candidateOrigins) { return origins }
+    return redeemOriginsNative
+  }
+
+  /// Native redemption dedupe kept as the fallback and differential parity oracle.
+  var redeemOriginsNative: [String] {
     let reachable = candidateOrigins.filter { !OpenCodeServer.isLoopback($0) }
     let candidates = reachable.isEmpty ? candidateOrigins : reachable
     var seenKeys: Set<String> = []
@@ -95,9 +101,11 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   }
 
   static func decode(_ text: String) -> Self? {
-    if let parsed = OpenCodeCoreBridge.parsePairingLink(text),
-       let first = parsed.urls.first
-    {
+    if OpenCodeCoreBridge.isAvailable {
+      let input = sanitizedForClientCore(text)
+      guard let parsed = OpenCodeCoreBridge.parsePairingLink(input),
+            let first = parsed.urls.first
+      else { return nil }
       return Self(
         origin: first,
         code: parsed.code,
@@ -108,6 +116,28 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
     if text.hasPrefix("{") { return decodePayload(text) }
     return decodeDeepLink(text) ?? decodePairPage(text) ?? decodeLink(text)
+  }
+
+  /// Direct connect links shared through chat apps can carry harmless tracking
+  /// parameters. Strip those before the shared core parses the URL; malformed
+  /// queries, fragments, paths, or trailing slashes pass through and are rejected.
+  private static func sanitizedForClientCore(_ text: String) -> String {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard var components = URLComponents(string: trimmed),
+          let scheme = components.scheme?.lowercased(),
+          scheme == "http" || scheme == "https",
+          components.host?.isEmpty == false,
+          components.user == nil,
+          components.password == nil,
+          components.fragment == nil,
+          components.path.hasPrefix("/auth/connect/")
+    else { return text }
+    if let queryItems = components.queryItems,
+       !queryItems.allSatisfy({ isAllowedLinkQueryParameter($0.name) }) {
+      return text
+    }
+    components.query = nil
+    return components.string ?? text
   }
 
   /// Whether `text` is `https://opencode.ai/pair`, the page a pairing QR opens, even when its
@@ -316,9 +346,7 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
 
   private static func decodeLink(_ text: String) -> Self? {
     guard var link = URLComponents(string: text) else { return nil }
-    var trimmedPath = link.path
-    while trimmedPath.count > 1 && trimmedPath.hasSuffix("/") { trimmedPath.removeLast() }
-    let parts = trimmedPath.split(separator: "/", omittingEmptySubsequences: false)
+    let parts = link.path.split(separator: "/", omittingEmptySubsequences: false)
     guard parts.count == 4, parts[0].isEmpty, parts[1] == "auth", parts[2] == "connect",
           isCode(String(parts[3]))
     else { return nil }

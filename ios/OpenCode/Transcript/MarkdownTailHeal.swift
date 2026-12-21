@@ -289,6 +289,15 @@ nonisolated enum MarkdownTailHeal {
       var cut = n - strip
       while cut > 0, isSpace(text[cut - 1]) { cut -= 1 }
       strip = n - cut
+
+      // A trailing odd backslash run would escape the first appended emphasis/strike
+      // closer; double it so the user's backslash stays literal and the closer lands.
+      let keepEnd = n - strip
+      var slashStart = keepEnd
+      while slashStart > 0, text[slashStart - 1] == 0x5C { slashStart -= 1 }
+      if (keepEnd - slashStart) % 2 == 1 {
+        append.insert("\\", at: append.startIndex)
+      }
     }
 
     return compose(heal, Edit(strip: strip, append: append))

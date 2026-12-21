@@ -378,7 +378,7 @@ struct AppFeatureTests {
   @Test(arguments: [
     "ftp://box.example/auth/connect/code",
     "https://box.example/auth/connect/",
-    "https://box.example/auth/connect/code/extra",
+    "https://box.example/auth/connect/code/", "https://box.example/auth/connect/code/extra",
     "https://box.example/connect/code",
     "https://box.example/auth/connect/code?next=/",
     "https://box.example/auth/connect/code#frag",
