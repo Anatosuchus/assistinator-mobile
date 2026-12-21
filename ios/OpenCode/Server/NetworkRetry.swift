@@ -285,6 +285,38 @@ nonisolated struct RetryBackoff: Equatable, Sendable {
     if offline, policy.waitsForNetwork {
       return .waitForNetwork(upTo: remaining)
     }
+    var candidate = self
+    candidate.failures += 1
+    if let window = policy.fastWindow, elapsed > window {
+      candidate.slowFailures += 1
+    }
+    if unit.isFinite,
+       let request = candidate.bridgeRequestJSON(retryAfter: retryAfter, elapsed: elapsed, unit: unit),
+       let decision = OpenCodeCoreBridge.retryDecision(requestJson: request) {
+      switch decision.kind {
+      case "give_up":
+        self = candidate
+        return .giveUp
+      case "retry":
+        if let delayMs = decision.delay_ms, delayMs >= 0 {
+          self = candidate
+          return .retry(after: .milliseconds(delayMs))
+        }
+      default:
+        break
+      }
+    }
+    return decideNative(verdict, elapsed: elapsed, offline: offline, unit: unit)
+  }
+
+  /// Native backoff kept as the fallback and the differential parity oracle.
+  mutating func decideNative(_ verdict: RetryVerdict, elapsed: Duration, offline: Bool, unit: Double) -> Decision {
+    guard case let .transient(retryAfter) = verdict else { return .giveUp }
+    let remaining = policy.retryWindow.map { $0 - elapsed }
+    if let remaining, remaining <= .zero { return .giveUp }
+    if offline, policy.waitsForNetwork {
+      return .waitForNetwork(upTo: remaining)
+    }
     failures += 1
     if let maxAttempts = policy.maxAttempts, failures >= maxAttempts { return .giveUp }
     var delay: Duration
@@ -322,6 +354,77 @@ nonisolated struct RetryBackoff: Equatable, Sendable {
   mutating func reset() {
     failures = 0
     slowFailures = 0
+  }
+
+  private func bridgeRequestJSON(retryAfter: Duration?, elapsed: Duration, unit: Double) -> String? {
+    guard failures >= 0, failures <= Int(UInt32.max),
+          let baseMs = Self.milliseconds(policy.baseDelay),
+          let maxMs = Self.milliseconds(policy.maxDelay),
+          let longestMs = Self.milliseconds(policy.longestRetryAfter),
+          let fastMaxMs = Self.milliseconds(policy.fastMaxDelay),
+          let elapsedMs = Self.milliseconds(elapsed)
+    else { return nil }
+    if let maxAttempts = policy.maxAttempts, maxAttempts < 0 || maxAttempts > Int(UInt32.max) {
+      return nil
+    }
+    let retryWindowMs: Int?
+    if let retryWindow = policy.retryWindow {
+      guard let ms = Self.milliseconds(retryWindow) else { return nil }
+      retryWindowMs = ms
+    } else {
+      retryWindowMs = nil
+    }
+    let fastWindowMs: Int?
+    if let fastWindow = policy.fastWindow {
+      guard let ms = Self.milliseconds(fastWindow) else { return nil }
+      fastWindowMs = ms
+    } else {
+      fastWindowMs = nil
+    }
+    var outcome: [String: Any] = ["kind": "http_status", "status": 408]
+    if let retryAfter {
+      guard let ms = Self.milliseconds(retryAfter) else { return nil }
+      outcome["retry_after_ms"] = ms
+    }
+    let slowAttempt: Any = fastWindowMs != nil ? slowFailures : NSNull()
+    let policyPayload: [String: Any] = [
+      "kind": "request",
+      "max_attempts": policy.maxAttempts.map { $0 as Any } ?? NSNull(),
+      "initial_delay_ms": baseMs,
+      "max_delay_ms": maxMs,
+      "max_elapsed_ms": retryWindowMs.map { $0 as Any } ?? NSNull(),
+      "fast_window_ms": fastWindowMs.map { $0 as Any } ?? NSNull(),
+      "fast_max_delay_ms": fastMaxMs,
+      "longest_retry_after_ms": longestMs,
+      "waits_for_network": policy.waitsForNetwork,
+    ]
+    let payload: [String: Any] = [
+      "policy": policyPayload,
+      "idempotency": "idempotent",
+      "attempt": failures,
+      "slow_attempt": slowAttempt,
+      "elapsed_ms": elapsedMs,
+      "offline": false,
+      "outcome": outcome,
+      "jitter_unit": unit,
+    ]
+    guard JSONSerialization.isValidJSONObject(payload),
+          let data = try? JSONSerialization.data(withJSONObject: payload)
+    else { return nil }
+    return String(decoding: data, as: UTF8.self)
+  }
+
+  private static func milliseconds(_ duration: Duration) -> Int? {
+    let components = duration.components
+    guard components.seconds >= 0 else { return nil }
+    let attosecondsPerMillisecond: Int64 = 1_000_000_000_000_000
+    guard components.attoseconds % attosecondsPerMillisecond == 0 else { return nil }
+    let (wholeMs, overflow) = components.seconds.multipliedReportingOverflow(by: 1_000)
+    guard !overflow else { return nil }
+    let extraMs = components.attoseconds / attosecondsPerMillisecond
+    let (total, addOverflow) = wholeMs.addingReportingOverflow(extraMs)
+    guard !addOverflow, total >= 0, total <= Int64(Int.max) else { return nil }
+    return Int(total)
   }
 }
 

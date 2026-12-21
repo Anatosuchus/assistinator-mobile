@@ -20,7 +20,7 @@ nonisolated enum MarkdownTailHeal {
     guard let start = lastInlineRunStart(segment) else { return segment }
     let contentStart = markerEnd(segment, from: start)
     let content = String(segment[contentStart...])
-    let healed = heal(content)
+    let healed = OpenCodeCoreBridge.healMarkdownTail(content) ?? heal(content)
     if healed == content { return segment }
     // Healed to nothing, the block would draw as its bare marker (a `-` or
     // `##` paragraph): hold it back like `holdingPendingMarker` does.

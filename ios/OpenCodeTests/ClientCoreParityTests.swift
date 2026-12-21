@@ -126,7 +126,6 @@ struct ClientCoreParityTests {
       ("deeplink_mismatched_path_query_code", "opencode-ios://pair/abc?code=xyz&url=https://box.example"),
       ("deeplink_empty_urls_array", "opencode://pair?code=abc&url=https://box.example&urls=%5B%5D"),
       ("pair_page_double_slash", "https://opencode.ai/pair//#\(pairPayload)"),
-      ("direct_trailing_slash", "https://box.example/auth/connect/abc/"),
       ("json_double_trailing_slash", #"{"code":"abc","urls":["https://box.example//"]}"#),
       ("json_code_with_spaces", #"{"code":" abc ","urls":["https://box.example"]}"#),
       ("json_url_missing_scheme", #"{"code":"abc","urls":["box.example:4096"]}"#),
@@ -136,6 +135,14 @@ struct ClientCoreParityTests {
       #expect(OpenCodeCoreBridge.parsePairingLink(c.input) == nil, "Rust should reject \(c.name)")
       #expect(OpenCodePairingLink.decode(c.input) == nil, "Swift should reject \(c.name)")
     }
+
+    // Latest iOS trims a trailing slash on a direct connect URL while the
+    // pinned core rejects it; production falls back to Swift and accepts it.
+    let directTrailing = "https://box.example/auth/connect/abc/"
+    #expect(OpenCodeCoreBridge.parsePairingLink(directTrailing) == nil)
+    let decodedTrailing = OpenCodePairingLink.decode(directTrailing)
+    #expect(decodedTrailing?.code == "abc")
+    #expect(decodedTrailing?.origin == "https://box.example")
   }
 
   // MARK: - ATS / allowsInsecureHTTP & Route Classification
@@ -422,7 +429,7 @@ struct ClientCoreParityTests {
   }
 
   private func swiftTokens(code: String, language: String?) -> [(String, String)] {
-    let attr = SyntaxHighlighter.highlight(code, language: language)
+    let attr = SyntaxHighlighter.highlightNative(code, language: language)
     var out: [(String, String)] = []
     for run in attr.runs {
       guard let color = run.foregroundColor else { continue }
@@ -451,14 +458,26 @@ struct ClientCoreParityTests {
       #expect(rust.map { "\($0.1):\($0.0)" } == swift.map { "\($0.1):\($0.0)" }, "\(lang) full token parity")
     }
 
-    // 2. Generic / nil language supports `#` hash line comments
+    // 2. Explicit unknown code languages still use the generic highlighter.
     let genericCode = "func test() { return 'hi' # note\n}"
-    for lang in [nil, "unknown-lang"] as [String?] {
+    for lang in ["unknown-lang"] as [String?] {
       let rust = try rustTokens(code: genericCode, language: lang)
       let swift = swiftTokens(code: genericCode, language: lang)
       #expect(rust.contains(where: { $0 == ("# note", "Comment") }), "Rust generic should highlight # comment")
       #expect(swift.contains(where: { $0 == ("# note", "Comment") }), "Swift generic should highlight # comment")
       #expect(rust.map { "\($0.1):\($0.0)" } == swift.map { "\($0.1):\($0.0)" }, "generic(\(lang ?? "nil")) full token parity")
+      #expect(SyntaxHighlighter.highlight(genericCode, language: lang) == SyntaxHighlighter.highlightNative(genericCode, language: lang), "production parity for \(lang ?? "nil")")
+    }
+
+    // Unlabelled and plain-text fences stay uncoloured (Swift's Dec 5 fix);
+    // production keeps the native plain-text guard and never delegates them.
+    let plain = SyntaxHighlighter.highlight(genericCode, language: nil)
+    #expect(plain == SyntaxHighlighter.highlightNative(genericCode, language: nil))
+    #expect(plain.runs.allSatisfy { $0.foregroundColor == nil })
+    for lang in [nil, "text", "markdown", "csv"] as [String?] {
+      let result = SyntaxHighlighter.highlight(genericCode, language: lang)
+      #expect(result == SyntaxHighlighter.highlightNative(genericCode, language: lang), "plain \(lang ?? "nil")")
+      #expect(result.runs.allSatisfy { $0.foregroundColor == nil }, "plain \(lang ?? "nil") stays plain")
     }
   }
 
@@ -502,7 +521,7 @@ struct ClientCoreParityTests {
 
     // 1. Version hyphen-dot ("4.5") matches both in exact catalog order
     let versionCatalog = [sonnet45, opus45, opus41, gpt5, gemini25, gemini4]
-    let swift45 = ModelSearch.rank(versionCatalog, query: "4.5").map(\.id)
+    let swift45 = ModelSearch.rankNative(versionCatalog, query: "4.5").map(\.id)
     let rust45 = try rustRankModelIDs(query: "4.5", catalog: versionCatalog)
     #expect(swift45 == [sonnet45.id, opus45.id])
     #expect(rust45 == swift45)
@@ -511,23 +530,23 @@ struct ClientCoreParityTests {
     #expect(Array(rust45WithGpt45.prefix(2)) == [sonnet45.id, opus45.id])
 
     // 2. 3-char fuzzy subsequence ("snt", "gmn")
-    let swiftSnt = ModelSearch.rank(catalog, query: "snt").map(\.id)
+    let swiftSnt = ModelSearch.rankNative(catalog, query: "snt").map(\.id)
     let rustSnt = try rustRankModelIDs(query: "snt", catalog: catalog)
     #expect(swiftSnt == [sonnet45.id])
     #expect(rustSnt == swiftSnt)
 
-    let swiftGmn = ModelSearch.rank(catalog, query: "gmn").map(\.id)
+    let swiftGmn = ModelSearch.rankNative(catalog, query: "gmn").map(\.id)
     let rustGmn = try rustRankModelIDs(query: "gmn", catalog: catalog)
     #expect(swiftGmn == [gemini25.id, gemini4.id])
     #expect(rustGmn == swiftGmn)
 
     // 3. No mid-number digit match ("14" does not match inside 20250514; "5" does not match inside "45")
-    let swift14 = ModelSearch.rank(catalog, query: "14").map(\.id)
+    let swift14 = ModelSearch.rankNative(catalog, query: "14").map(\.id)
     let rust14 = try rustRankModelIDs(query: "14", catalog: catalog)
     #expect(swift14.isEmpty)
     #expect(rust14.isEmpty)
 
-    let swift5 = ModelSearch.rank(catalog, query: "5").map(\.id)
+    let swift5 = ModelSearch.rankNative(catalog, query: "5").map(\.id)
     let rust5 = try rustRankModelIDs(query: "5", catalog: catalog)
     #expect(!swift5.contains(gpt45.id))
     #expect(!rust5.contains(gpt45.id))
@@ -537,9 +556,322 @@ struct ClientCoreParityTests {
     // 4. Tie order preserves catalog order both ways
     let pairA = [sonnet45, opus41]
     let pairB = [opus41, sonnet45]
-    #expect(try rustRankModelIDs(query: "claude", catalog: pairA) == ModelSearch.rank(pairA, query: "claude").map(\.id))
-    #expect(try rustRankModelIDs(query: "claude", catalog: pairB) == ModelSearch.rank(pairB, query: "claude").map(\.id))
+    #expect(try rustRankModelIDs(query: "claude", catalog: pairA) == ModelSearch.rankNative(pairA, query: "claude").map(\.id))
+    #expect(try rustRankModelIDs(query: "claude", catalog: pairB) == ModelSearch.rankNative(pairB, query: "claude").map(\.id))
     #expect(try rustRankModelIDs(query: "claude", catalog: pairA) == [sonnet45.id, opus41.id])
     #expect(try rustRankModelIDs(query: "claude", catalog: pairB) == [opus41.id, sonnet45.id])
   }
+
+  // MARK: - Expanded guarded production call sites
+
+  private func diffKindName(_ kind: DiffPreviewLines.Line.Kind) -> String {
+    switch kind {
+    case .added: "Added"
+    case .removed: "Removed"
+    case .context: "Context"
+    case .hunk: "Hunk"
+    }
+  }
+
+  @Test func diffPreviewParity() throws {
+    guard OpenCodeCoreBridge.isAvailable else { return }
+
+    let patches: [(name: String, patch: String)] = [
+      (
+        "git_multi_hunk",
+        """
+        diff --git a/App.swift b/App.swift
+        index 1234567..89abcde 100644
+        --- a/App.swift
+        +++ b/App.swift
+        @@ -1,4 +1,5 @@
+         context one
+        -old line
+        +new line
+        +extra line
+         context two
+        @@ -10,2 +11,2 @@ func f()
+         keep
+        -drop
+        +add
+        """
+      ),
+      (
+        "standard_index",
+        "Index: App.swift\n===\n--- App.swift\n+++ App.swift\n@@ -1 +1 @@\n-a\n+b\n"
+      ),
+      (
+        "trailing_blank_context",
+        "@@ -1,2 +1,2 @@\n-old\n+new\n\n"
+      ),
+      (
+        "leading_blank_and_no_final_newline",
+        "\n@@ -1 +1 @@\n-old\n+new"
+      ),
+      (
+        "headers_only",
+        "--- a/x\n+++ b/x\n\\ No newline at end of file\n"
+      ),
+    ]
+
+    for entry in patches {
+      let native = DiffPreviewLines.linesNative(entry.patch, limit: 60)
+      let production = DiffPreviewLines.lines(entry.patch, limit: 60)
+      let rust = try #require(OpenCodeCoreBridge.previewDiffLines(entry.patch, limit: 60), "\(entry.name) rust decode")
+      #expect(rust.map(\.text) == native.map(\.text), "\(entry.name) text")
+      #expect(rust.map(\.kind) == native.map { diffKindName($0.kind) }, "\(entry.name) kinds")
+      #expect(production == native, "\(entry.name) production parity")
+      for limit in [1, 2, 5] {
+        let nativeLimited = DiffPreviewLines.linesNative(entry.patch, limit: limit)
+        let rustLimited = try #require(OpenCodeCoreBridge.previewDiffLines(entry.patch, limit: limit), "\(entry.name) limit \(limit)")
+        #expect(rustLimited.map(\.text) == nativeLimited.map(\.text), "\(entry.name) limit \(limit) text")
+        #expect(DiffPreviewLines.lines(entry.patch, limit: limit) == nativeLimited, "\(entry.name) limit \(limit) production")
+      }
+    }
+
+    // Legacy spellings where native Preview keeps CR or whitespace-only blank
+    // context lines differ from the core; production must stay on native.
+    let diverging = [
+      "--- a/x\r\n+++ b/x\r\n@@ -1 +1 @@\r\n-old\r\n+new\r\n",
+      "@@ -1,2 +1,2 @@\n   \n-old\n+new\n",
+    ]
+    for patch in diverging {
+      #expect(DiffPreviewLines.lines(patch) == DiffPreviewLines.linesNative(patch))
+    }
+  }
+
+  @Test func retryBackoffProductionParity() {
+    guard OpenCodeCoreBridge.isAvailable else { return }
+
+    func compare(
+      _ policy: RetryPolicy,
+      _ steps: [(RetryVerdict, Duration, Bool, Double)],
+      label: String
+    ) {
+      var native = RetryBackoff(policy)
+      var bridged = RetryBackoff(policy)
+      for (index, step) in steps.enumerated() {
+        let nativeDecision = native.decideNative(step.0, elapsed: step.1, offline: step.2, unit: step.3)
+        let bridgedDecision = bridged.decide(step.0, elapsed: step.1, offline: step.2, unit: step.3)
+        #expect(nativeDecision == bridgedDecision, "\(label) step \(index): native \(nativeDecision) bridged \(bridgedDecision)")
+      }
+    }
+
+    compare(.request, [
+      (.permanent, .zero, false, 0),
+      (.transient(retryAfter: nil), .zero, false, 0),
+      (.transient(retryAfter: nil), .seconds(1), false, 1),
+      (.transient(retryAfter: .seconds(2)), .seconds(3), false, 0.5),
+      (.transient(retryAfter: nil), .seconds(7), false, 1),
+      (.transient(retryAfter: nil), .seconds(15), false, 0),
+      (.transient(retryAfter: nil), .seconds(29), false, 1),
+    ], label: "request")
+
+    compare(.send, [
+      (.transient(retryAfter: nil), .zero, false, 1),
+      (.transient(retryAfter: nil), .seconds(1), false, 0),
+      (.transient(retryAfter: nil), .seconds(100), true, 0),
+      (.transient(retryAfter: .seconds(120)), .seconds(100), false, 0),
+      (.transient(retryAfter: .seconds(2)), .seconds(300), false, 0),
+    ], label: "send")
+
+    compare(.stream, [
+      (.transient(retryAfter: nil), .zero, false, 1),
+      (.transient(retryAfter: nil), .seconds(15), false, 0),
+      (.transient(retryAfter: nil), .seconds(16), false, 1),
+      (.transient(retryAfter: nil), .seconds(30), false, 0),
+      (.transient(retryAfter: nil), .seconds(60), false, 1),
+      (.transient(retryAfter: nil), .seconds(20), true, 0),
+      (.permanent, .seconds(20), false, 0),
+    ], label: "stream")
+
+    compare(.streamOverflow, [
+      (.transient(retryAfter: nil), .zero, true, 1),
+      (.transient(retryAfter: nil), .seconds(2), false, 0),
+    ], label: "streamOverflow")
+
+    compare(.once, [
+      (.transient(retryAfter: nil), .zero, false, 1),
+      (.transient(retryAfter: nil), .zero, true, 0),
+      (.permanent, .zero, false, 0),
+    ], label: "once")
+
+    compare(.sessionWait, [
+      (.transient(retryAfter: nil), .zero, false, 0.25),
+      (.transient(retryAfter: nil), .seconds(3), false, 0.75),
+      (.transient(retryAfter: .seconds(4)), .seconds(10), false, 0),
+    ], label: "sessionWait")
+  }
+
+  @Test func serverPersistenceParity() {
+    guard OpenCodeCoreBridge.isAvailable else { return }
+
+    let server = OpenCodeServer(
+      url: "http://localhost:4096",
+      username: "opencode",
+      password: "pw",
+      alternateURLs: ["https://box.ts.net:4096", "http://100.64.0.3:4096"]
+    )
+    let expected = ["opencode", "http://100.64.0.3:4096", "http://localhost:4096", "https://box.ts.net:4096"].joined(separator: "|")
+    #expect(server.persistenceID == expected)
+    let profile = #"{"url":"http://localhost:4096","username":"opencode","alternate_urls":["https://box.ts.net:4096","http://100.64.0.3:4096"]}"#
+    #expect(OpenCodeCoreBridge.serverPersistenceID(profileJson: profile) == expected)
+
+    let duplicate = OpenCodeServer(
+      url: "http://localhost:4096",
+      username: "opencode",
+      password: "",
+      alternateURLs: ["http://localhost:4096", "http://100.64.0.3:4096"]
+    )
+    #expect(duplicate.persistenceID == ["opencode", "http://100.64.0.3:4096", "http://localhost:4096"].joined(separator: "|"))
+
+    // Non-canonical legacy spelling keeps the native identifier unchanged.
+    let legacy = OpenCodeServer(url: "HTTP://Box.local:80/", username: "opencode", password: "")
+    #expect(legacy.persistenceID == "opencode|HTTP://Box.local:80/")
+    let emptyUser = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
+    #expect(emptyUser.persistenceID == "|http://localhost:4096")
+  }
+
+  private struct MachinePathFixture: Decodable {
+    var cases: [Case]
+    struct Case: Decodable {
+      var text: String
+      var machine: String?
+      var path: String?
+      var url: String?
+    }
+  }
+
+  @Test func machinePathSharedFixtureParity() throws {
+    guard OpenCodeCoreBridge.isAvailable else { return }
+
+    let file = try #require(Bundle(for: MachinePathCasesTests.self).url(forResource: "machine-paths", withExtension: "json"))
+    let cases = try JSONDecoder().decode(MachinePathFixture.self, from: Data(contentsOf: file)).cases
+    #expect(cases.count == 51)
+    for item in cases {
+      let rust = OpenCodeCoreBridge.parseMachinePath(item.text)
+      let native = MachinePath.parseNative(item.text)
+      let production = MachinePath(item.text)
+      if let url = item.url {
+        let expected = item.machine.flatMap { machine in item.path.map { MachinePath(machine: machine, path: $0) } }
+        #expect(native == expected, "native \(item.text)")
+        #expect(rust?.machine == item.machine, "rust machine \(item.text)")
+        #expect(rust?.path == item.path, "rust path \(item.text)")
+        #expect(production == native, "production \(item.text)")
+        #expect(production?.query == url, "query \(item.text)")
+      } else {
+        #expect(native == nil, "native rejects \(item.text)")
+        #expect(rust == nil, "rust rejects \(item.text)")
+        #expect(production == nil, "production rejects \(item.text)")
+      }
+    }
+    #expect(OpenCodeCoreBridge.parseMachinePath(#"win:C:\Users\x\a.png"#)?.path == #"C:\Users\x\a.png"#)
+  }
+
+  @Test func runErrorActionsParity() {
+    guard OpenCodeCoreBridge.isAvailable else { return }
+
+    let cases: [(type: String, message: String, status: Int?)] = [
+      ("aborted", "Aborted", nil),
+      ("permission.rejected", "Denied", nil),
+      ("provider.invalid-request", "context length exceeded", 400),
+      ("provider.invalid-request", "Bad tool schema", 400),
+      ("provider.quota", "Usage limit", 429),
+      ("provider.free-limit", "Free usage limit", nil),
+      ("provider.go-limit", "Go usage limit", nil),
+      ("provider.budget-limit", "Budget limit", nil),
+      ("provider.model-budget-limit", "Model budget limit", nil),
+      ("provider.chatgpt-limit", "ChatGPT limit", nil),
+      ("provider.chatgpt-workspace-limit", "ChatGPT workspace limit", nil),
+      ("provider.auth", "invalid api key", 401),
+      ("provider.no-route", "No route", nil),
+      ("provider.unknown", "Unknown model", nil),
+      ("provider.unsupported-operation", "Unsupported", nil),
+      ("provider.content-filter", "Blocked", nil),
+      ("provider.rate-limit", "Too many requests", 429),
+      ("provider.internal", "Overloaded", 529),
+      ("provider.internal", "Internal server error", 500),
+      ("provider.timeout", "Timed out", nil),
+      ("provider.transport", "Connection dropped", nil),
+      ("provider.invalid-output", "Bad output", nil),
+      ("tool.execution", "Tool failed", nil),
+      ("something.new", "Borked", nil),
+    ]
+
+    for item in cases {
+      let error = OpenCodeRunError(type: item.type, message: item.message, status: item.status)
+      let native = error.actionsNative.map(\.rawValue)
+      let decision = OpenCodeCoreBridge.runErrorDecision(type: item.type, message: item.message, status: item.status)
+      #expect(decision?.actions == native, "\(item.type) rust actions")
+      #expect(error.actions.map(\.rawValue) == native, "\(item.type) production")
+      #expect(error.action?.rawValue == native.first, "\(item.type) primary")
+    }
+
+    #expect(OpenCodeRunError(type: "provider.invalid-request", message: "context length", status: 400).actions.map(\.rawValue) == ["compact", "tryAgain", "edit", "switchModel"])
+    #expect(OpenCodeRunError(type: "provider.quota", message: "", status: 429).actions.map(\.rawValue) == ["switchModel", "tryAgain", "edit"])
+    #expect(OpenCodeRunError(type: "aborted", message: "").actions.isEmpty)
+    #expect(OpenCodeRunError(type: "permission.rejected", message: "").actions.isEmpty)
+
+    // Swift's stop rule is exact for legacy non-dotted cancellation types.
+    let cancelled = OpenCodeRunError(type: "cancelled", message: "cancelled by user")
+    #expect(cancelled.actions == cancelled.actionsNative)
+    #expect(!cancelled.actions.isEmpty)
+  }
+
+  @Test func modelPickerBridgeContractAndParity() throws {
+    guard OpenCodeCoreBridge.isAvailable else { return }
+
+    let requestJson = #"{"query":"argon high","models":[{"modelId":"gemini-4-argon","providerId":"google","name":"Gemini 4 Argon","variants":["low","high"],"catalogId":null,"canonicalProviderId":null,"providerName":null}],"favorites":["google/gemini-4-argon"],"recents":[],"parseLevel":true,"compact":true}"#
+    let contract = try #require(OpenCodeCoreBridge.pickModels(requestJson: requestJson))
+    #expect(contract.ranked == [0])
+    #expect(contract.pick?.modelIndex == 0)
+    #expect(contract.pick?.variant == "high")
+    #expect(contract.pick?.hasExplicitLevel == true)
+    #expect(contract.parsedLevel == "high")
+    #expect(contract.parsedTerms == ["argon"])
+
+    let sonnet = OpenCodeModel(modelID: "claude-sonnet-4-5-20250514", providerID: "anthropic", name: "Claude Sonnet 4.5", variants: ["low", "medium", "high"])
+    let opus = OpenCodeModel(modelID: "claude-opus-4-5", providerID: "anthropic", name: "Claude Opus 4.5", variants: ["low", "high", "max"])
+    let argon = OpenCodeModel(modelID: "gemini-4-argon", providerID: "google", name: "Gemini 4 Argon", catalogID: "gemini-4-argon-cat", variants: ["low", "high"])
+    let gpt = OpenCodeModel(modelID: "gpt-5", providerID: "openai", name: "GPT-5", variants: [])
+    let workspaceGemini = OpenCodeModel(modelID: "gemini-4", providerID: "console-google", name: "Gemini 4", variants: ["low", "medium", "high"], canonicalProviderID: "google", providerName: "Workspace Google")
+    let catalog = [sonnet, opus, argon, gpt, workspaceGemini]
+
+    func assertRank(_ models: [OpenCodeModel], query: String, favorites: Set<String> = [], recents: [String] = [], parseLevel: Bool = false, table: String) {
+      let native = ModelSearch.rankNative(models, query: query, favorites: favorites, recents: recents, parseLevel: parseLevel).map(\.id)
+      let production = ModelSearch.rank(models, query: query, favorites: favorites, recents: recents, parseLevel: parseLevel).map(\.id)
+      #expect(production == native, "\(table) rank \(production) vs \(native)")
+    }
+
+    for query in ["", "   ", "4.5", "sonnet 4.5", "anthropic opus", "google", "workspace", "console", "gemini", "gpt", "snt", "gmn", "14", "5", "argon high"] {
+      assertRank(catalog, query: query, table: "catalog:\(query)")
+      assertRank(catalog, query: query, favorites: [sonnet.id], recents: [opus.id, gpt.id], table: "fav:\(query)")
+      assertRank(catalog, query: query, parseLevel: true, table: "level:\(query)")
+    }
+    assertRank(catalog, query: "claude", favorites: [opus.id], table: "favorite-tie")
+    assertRank(catalog, query: "claude", recents: [opus.id], table: "recent-tie")
+    assertRank([opus, sonnet], query: "claude", table: "catalog-order")
+
+    func assertPick(_ models: [OpenCodeModel], query: String, favorites: Set<String> = [], recents: [String] = [], table: String) {
+      let native = ModelSearch.resolvePickNative(models, query: query, favorites: favorites, recents: recents)
+      let production = ModelSearch.resolvePick(models, query: query, favorites: favorites, recents: recents)
+      #expect(production?.model.id == native?.model.id, "\(table) model \(String(describing: production?.model.id)) vs \(String(describing: native?.model.id))")
+      #expect(production?.variant == native?.variant, "\(table) variant \(String(describing: production?.variant)) vs \(String(describing: native?.variant))")
+      #expect(production?.hasExplicitLevel == native?.hasExplicitLevel, "\(table) explicit")
+    }
+
+    assertPick(catalog, query: "argon high", table: "argon-high")
+    assertPick(catalog, query: "opus max", table: "opus-max")
+    assertPick(catalog, query: "opus ultra", table: "opus-ultra")
+    assertPick(catalog, query: "sonnet med", table: "sonnet-med")
+    assertPick(catalog, query: "sonnet default", table: "sonnet-default")
+    assertPick(catalog, query: "gpt", table: "gpt-no-level")
+    assertPick(catalog, query: "gemini high", favorites: [workspaceGemini.id], table: "gemini-favorite-high")
+    assertPick(catalog, query: "gemini high", recents: [workspaceGemini.id], table: "gemini-recent-high")
+    #expect(ModelSearch.resolvePick(catalog, query: "argon high")?.variant == "high")
+    #expect(ModelSearch.resolvePick(catalog, query: "sonnet med")?.variant == "medium")
+    #expect(ModelSearch.resolvePick(catalog, query: "sonnet default")?.variant == nil)
+    #expect(ModelSearch.resolvePick(catalog, query: "sonnet default")?.hasExplicitLevel == true)
+  }
+
 }

@@ -167,7 +167,9 @@ nonisolated struct OpenCodeRunError: Equatable, Codable, Sendable {
   }
 
   /// The one action the line offers; the hold menu has the rest.
-  var action: Action? {
+  var action: Action? { actions.first }
+
+  private var actionNative: Action? {
     switch type {
     case "aborted", "permission.rejected": nil
     case "provider.content-filter": .edit
@@ -184,11 +186,29 @@ nonisolated struct OpenCodeRunError: Equatable, Codable, Sendable {
 
   /// Every action that could help, the line's own first.
   var actions: [Action] {
+    if let decision = OpenCodeCoreBridge.runErrorDecision(type: type, message: message, status: status),
+       (decision.category == "stopped") == isStop,
+       let mapped = Self.actions(from: decision.actions) {
+      return mapped
+    }
+    return actionsNative
+  }
+
+  var actionsNative: [Action] {
     guard !isStop else { return [] }
-    var all: [Action] = action.map { [$0] } ?? []
+    var all: [Action] = actionNative.map { [$0] } ?? []
     for other in [Action.tryAgain, .edit, .switchModel] where !all.contains(other) { all.append(other) }
     if isContextOverflow, !all.contains(.compact) { all.append(.compact) }
     return all
+  }
+
+  private static func actions(from raw: [String]) -> [Action]? {
+    var result: [Action] = []
+    for name in raw {
+      guard let action = Action(rawValue: name), !result.contains(action) else { return nil }
+      result.append(action)
+    }
+    return result
   }
 
   /// The raw type and the provider's message, for Details and Copy.

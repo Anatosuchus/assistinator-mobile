@@ -1,5 +1,5 @@
 import Foundation
-#if canImport(OpenCodeCore)
+#if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
 import OpenCodeCore
 #endif
 
@@ -32,7 +32,55 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
     case internet = "internet"
   }
 
-  #if canImport(OpenCodeCore)
+  nonisolated struct ParsedMachinePath: Equatable, Sendable, Decodable {
+    let machine: String
+    let path: String
+  }
+
+  nonisolated struct HighlightToken: Equatable, Sendable, Decodable {
+    let start: Int
+    let end: Int
+    let kind: String
+  }
+
+  nonisolated struct HighlightResult: Equatable, Sendable, Decodable {
+    let tokens: [HighlightToken]
+    let truncated_at: Int?
+  }
+
+  nonisolated struct DiffLine: Equatable, Sendable, Decodable {
+    let kind: String
+    let old_line: Int?
+    let new_line: Int?
+    let text: String
+  }
+
+  nonisolated struct RetryDecision: Equatable, Sendable, Decodable {
+    let kind: String
+    let delay_ms: Int?
+    let wait_for_network: Bool?
+    let reason: String?
+  }
+
+  nonisolated struct RunErrorDecision: Equatable, Sendable, Decodable {
+    let category: String
+    let actions: [String]
+  }
+
+  nonisolated struct ModelPickerPick: Equatable, Sendable, Decodable {
+    let modelIndex: Int
+    let variant: String?
+    let hasExplicitLevel: Bool
+  }
+
+  nonisolated struct ModelPickerResult: Equatable, Sendable, Decodable {
+    let ranked: [Int]
+    let pick: ModelPickerPick?
+    let parsedLevel: String?
+    let parsedTerms: [String]?
+  }
+
+  #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
   private static let abiVerified: Bool = {
     do {
       try OpenCodeCore.verifyABI()
@@ -44,7 +92,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   #endif
 
   static var isAvailable: Bool {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     abiVerified
     #else
     false
@@ -52,7 +100,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func parsePairingLink(_ input: String) -> ParsedPairingLink? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified,
           let json = try? OpenCodeCore.parsePairingLink(input),
           let data = json.data(using: .utf8)
@@ -64,7 +112,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func normalizeOrigin(_ input: String) -> ParsedOrigin? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified,
           let json = try? OpenCodeCore.normalizeOrigin(input),
           let data = json.data(using: .utf8)
@@ -76,7 +124,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func classifyRoute(_ input: String) -> Route? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified,
           let json = try? OpenCodeCore.classifyRoute(input),
           let data = json.data(using: .utf8)
@@ -88,7 +136,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func allowsInsecureHttp(_ url: String) -> Bool? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.allowsInsecureHttp(url)
     #else
@@ -97,7 +145,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func serverPersistenceID(profileJson: String) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.serverPersistenceId(profileJson: profileJson)
     #else
@@ -105,8 +153,33 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
     #endif
   }
 
+  /// Rust drives persistence IDs only when the configured addresses are
+  /// already canonical; legacy raw spellings keep their native identifier.
+  static func serverPersistenceID(url: String, username: String, alternateURLs: [String]) -> String? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified else { return nil }
+    var seen: Set<String> = []
+    let candidates = ([url] + alternateURLs).filter { seen.insert($0).inserted }
+    for candidate in candidates {
+      guard let parsed = normalizeOrigin(candidate), parsed.canonical == candidate else { return nil }
+    }
+    let payload: [String: Any] = [
+      "url": url,
+      "username": username,
+      "alternate_urls": Array(candidates.dropFirst()),
+    ]
+    guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return nil }
+    let profileJson = String(decoding: data, as: UTF8.self)
+    let native = ([username] + candidates.sorted()).joined(separator: "|")
+    guard let rust = try? OpenCodeCore.serverPersistenceId(profileJson: profileJson), rust == native else { return nil }
+    return rust
+    #else
+    return nil
+    #endif
+  }
+
   static func evaluateRetry(requestJson: String) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.evaluateRetry(requestJson: requestJson)
     #else
@@ -115,7 +188,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func mergeTranscript(requestJson: String) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.mergeTranscript(requestJson: requestJson)
     #else
@@ -124,7 +197,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func parseMarkdown(_ input: String) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.parseMarkdown(input)
     #else
@@ -133,7 +206,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func healMarkdownTail(_ input: String) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.healMarkdownTail(input)
     #else
@@ -142,7 +215,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func highlightCode(_ code: String, language: String? = nil) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.highlightCode(code, language: language)
     #else
@@ -151,7 +224,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func parseUnifiedDiff(_ patch: String) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.parseUnifiedDiff(patch)
     #else
@@ -160,7 +233,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func diffPreviewLines(_ patch: String, limit: Int) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.diffPreviewLines(patch, limit: limit)
     #else
@@ -169,7 +242,7 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func rankModels(requestJson: String) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.rankModels(requestJson: requestJson)
     #else
@@ -178,9 +251,87 @@ nonisolated enum OpenCodeCoreBridge: Sendable {
   }
 
   static func detectAutocomplete(requestJson: String) -> String? {
-    #if canImport(OpenCodeCore)
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
     guard abiVerified else { return nil }
     return try? OpenCodeCore.detectAutocomplete(requestJson: requestJson)
+    #else
+    return nil
+    #endif
+  }
+
+  // MARK: - ABI 2 typed helpers
+
+  static func parseMachinePath(_ input: String) -> ParsedMachinePath? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified,
+          let json = try? OpenCodeCore.parseMachinePath(input),
+          json != "null",
+          let data = json.data(using: .utf8)
+    else { return nil }
+    return try? JSONDecoder().decode(ParsedMachinePath.self, from: data)
+    #else
+    return nil
+    #endif
+  }
+
+  static func highlightTokens(_ code: String, language: String?) -> HighlightResult? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified,
+          let json = try? OpenCodeCore.highlightCode(code, language: language),
+          let data = json.data(using: .utf8)
+    else { return nil }
+    return try? JSONDecoder().decode(HighlightResult.self, from: data)
+    #else
+    return nil
+    #endif
+  }
+
+  static func previewDiffLines(_ patch: String, limit: Int) -> [DiffLine]? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified,
+          let json = try? OpenCodeCore.diffPreviewLines(patch, limit: limit),
+          let data = json.data(using: .utf8)
+    else { return nil }
+    return try? JSONDecoder().decode([DiffLine].self, from: data)
+    #else
+    return nil
+    #endif
+  }
+
+  static func retryDecision(requestJson: String) -> RetryDecision? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified,
+          let json = try? OpenCodeCore.evaluateRetry(requestJson: requestJson),
+          let data = json.data(using: .utf8)
+    else { return nil }
+    return try? JSONDecoder().decode(RetryDecision.self, from: data)
+    #else
+    return nil
+    #endif
+  }
+
+  static func runErrorDecision(type: String, message: String, status: Int?) -> RunErrorDecision? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    var payload: [String: Any] = ["type": type, "message": message]
+    if let status { payload["status"] = status }
+    guard abiVerified,
+          let body = try? JSONSerialization.data(withJSONObject: payload),
+          let json = try? OpenCodeCore.classifyRunError(requestJson: String(decoding: body, as: UTF8.self)),
+          let data = json.data(using: .utf8)
+    else { return nil }
+    return try? JSONDecoder().decode(RunErrorDecision.self, from: data)
+    #else
+    return nil
+    #endif
+  }
+
+  static func pickModels(requestJson: String) -> ModelPickerResult? {
+    #if OPENCODE_CLIENT_CORE_RS && canImport(OpenCodeCore)
+    guard abiVerified,
+          let json = try? OpenCodeCore.pickModels(requestJson: requestJson),
+          let data = json.data(using: .utf8)
+    else { return nil }
+    return try? JSONDecoder().decode(ModelPickerResult.self, from: data)
     #else
     return nil
     #endif

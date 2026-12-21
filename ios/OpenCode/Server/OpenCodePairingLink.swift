@@ -102,7 +102,7 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
         origin: first,
         code: parsed.code,
         alternateOrigins: Array(parsed.urls.dropFirst()),
-        name: parsed.name
+        name: sanitizeName(parsed.name)
       )
     }
     let text = text.trimmingCharacters(in: .whitespacesAndNewlines)

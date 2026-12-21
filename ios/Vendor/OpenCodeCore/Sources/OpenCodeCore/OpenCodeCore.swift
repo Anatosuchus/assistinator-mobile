@@ -156,7 +156,7 @@ private func callString(
 
 /// Stateless entry points into the native `opencode_core` library.
 public enum OpenCodeCore {
-    public static let expectedABI: UInt32 = 1
+    public static let expectedABI: UInt32 = 2
 
     public nonisolated static func abiVersion() -> UInt32 {
         opencode_core_abi_version()
@@ -269,6 +269,26 @@ public enum OpenCodeCore {
             try checkStatus(status)
         }
         return try takeCoreString(out)
+    }
+
+    public nonisolated static func projectInbox(requestJson: String) throws -> String {
+        try callString(requestJson, opencode_core_project_inbox)
+    }
+
+    public nonisolated static func contextUsage(requestJson: String) throws -> String {
+        try callString(requestJson, opencode_core_context_usage)
+    }
+
+    public nonisolated static func classifyRunError(requestJson: String) throws -> String {
+        try callString(requestJson, opencode_core_classify_run_error)
+    }
+
+    public nonisolated static func parseMachinePath(_ input: String) throws -> String {
+        try callString(input, opencode_core_parse_machine_path)
+    }
+
+    public nonisolated static func pickModels(requestJson: String) throws -> String {
+        try callString(requestJson, opencode_core_pick_models)
     }
 
     public nonisolated static func rankModels(requestJson: String) throws -> String {

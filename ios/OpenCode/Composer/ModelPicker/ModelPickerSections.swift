@@ -123,7 +123,23 @@ nonisolated enum ModelSearch {
     favorites: Set<String> = [],
     recents: [String] = []
   ) -> (model: OpenCodeModel, variant: String?, hasExplicitLevel: Bool)? {
-    let ranked = rank(models, query: query, favorites: favorites, recents: recents, parseLevel: true)
+    if let json = coreRequestJSON(models: models, query: query, favorites: favorites, recents: recents, parseLevel: true),
+       let result = OpenCodeCoreBridge.pickModels(requestJson: json),
+       let pick = result.pick,
+       models.indices.contains(pick.modelIndex) {
+      return (models[pick.modelIndex], pick.variant, pick.hasExplicitLevel)
+    }
+    return resolvePickNative(models, query: query, favorites: favorites, recents: recents)
+  }
+
+  /// Native pick kept as the fallback and the differential parity oracle.
+  static func resolvePickNative(
+    _ models: [OpenCodeModel],
+    query: String,
+    favorites: Set<String> = [],
+    recents: [String] = []
+  ) -> (model: OpenCodeModel, variant: String?, hasExplicitLevel: Bool)? {
+    let ranked = rankNative(models, query: query, favorites: favorites, recents: recents, parseLevel: true)
     guard let top = ranked.first else { return nil }
     let parsed = parseLevelQuery(query)
     if let requested = parsed.level {
@@ -135,6 +151,23 @@ nonisolated enum ModelSearch {
   /// `parseLevel` (One Picker only) also scores the query
   /// without a level word, favouring models that offer that level.
   static func rank(
+    _ models: [OpenCodeModel],
+    query: String,
+    favorites: Set<String> = [],
+    recents: [String] = [],
+    parseLevel: Bool = false
+  ) -> [OpenCodeModel] {
+    if let json = coreRequestJSON(models: models, query: query, favorites: favorites, recents: recents, parseLevel: parseLevel),
+       let result = OpenCodeCoreBridge.pickModels(requestJson: json),
+       result.ranked.allSatisfy({ models.indices.contains($0) }),
+       Set(result.ranked).count == result.ranked.count {
+      return result.ranked.map { models[$0] }
+    }
+    return rankNative(models, query: query, favorites: favorites, recents: recents, parseLevel: parseLevel)
+  }
+
+  /// Native ranking kept as the fallback and the differential parity oracle.
+  static func rankNative(
     _ models: [OpenCodeModel],
     query: String,
     favorites: Set<String> = [],
@@ -183,6 +216,38 @@ nonisolated enum ModelSearch {
         return a.index < b.index
       }
       .map(\.model)
+  }
+
+  private static func coreRequestJSON(
+    models: [OpenCodeModel],
+    query: String,
+    favorites: Set<String>,
+    recents: [String],
+    parseLevel: Bool
+  ) -> String? {
+    let entries: [[String: Any]] = models.map { model in
+      [
+        "modelId": model.modelID,
+        "providerId": model.providerID,
+        "name": model.name,
+        "variants": model.variants,
+        "catalogId": model.catalogID.map { $0 as Any } ?? NSNull(),
+        "canonicalProviderId": model.canonicalProviderID.map { $0 as Any } ?? NSNull(),
+        "providerName": model.providerName.map { $0 as Any } ?? NSNull(),
+      ]
+    }
+    let payload: [String: Any] = [
+      "query": query,
+      "models": entries,
+      "favorites": favorites.sorted(),
+      "recents": recents,
+      "parseLevel": parseLevel,
+      "compact": true,
+    ]
+    guard JSONSerialization.isValidJSONObject(payload),
+          let data = try? JSONSerialization.data(withJSONObject: payload)
+    else { return nil }
+    return String(decoding: data, as: UTF8.self)
   }
 
   /// How well every term matches, from 0 to 1; nil when any term doesn't.

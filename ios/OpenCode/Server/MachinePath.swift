@@ -13,6 +13,16 @@ nonisolated struct MachinePath: Hashable, Sendable {
   var path: String
 
   init?(_ raw: String) {
+    if let parsed = OpenCodeCoreBridge.parseMachinePath(raw) {
+      self.init(machine: parsed.machine, path: parsed.path)
+      return
+    }
+    guard let native = Self.parseNative(raw) else { return nil }
+    self = native
+  }
+
+  /// Native parser kept as the fallback and the differential parity oracle.
+  static func parseNative(_ raw: String) -> MachinePath? {
     guard let colon = raw.firstIndex(of: ":") else { return nil }
     let machine = String(raw[..<colon])
     let path = String(raw[raw.index(after: colon)...])
@@ -21,7 +31,7 @@ nonisolated struct MachinePath: Hashable, Sendable {
             ? Self.isAbsolute(path, workspace: true)
             : machine.wholeMatch(of: /[a-z][a-z0-9-]{1,62}/) != nil && Self.isAbsolute(path)
     else { return nil }
-    self.init(machine: machine, path: path)
+    return MachinePath(machine: machine, path: path)
   }
 
   init(machine: String, path: String) {

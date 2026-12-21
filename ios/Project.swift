@@ -185,6 +185,7 @@ var openCode = AppTarget(
         <> .appIcon("AppIcon")
         <> .bridgingHeader("OpenCode/OpenCode-Bridging-Header.h")
         <> appStoreConditions
+        <> (useClientCoreRS ? .compilationConditions(["OPENCODE_CLIENT_CORE_RS"]) : Settings([]))
         <> .set("ENABLE_DEBUG_DYLIB", false)
         <> .set("ENABLE_USER_SCRIPT_SANDBOXING", false)
         <> .set("NOTIFY_RELAY_URL", "https://opencode-notify-relay.anomalyco.workers.dev")

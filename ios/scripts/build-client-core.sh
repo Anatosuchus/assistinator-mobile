@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IOS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$IOS_DIR/.." && pwd)"
 DEFAULT_CLIENT_CORE_DIR="$(cd "$REPO_ROOT/.." && pwd)/client-core-rs"
-PINNED_COMMIT="781c143143e43714813e0b729e58c7aac32ffbc4"
+PINNED_COMMIT="4796870fd0f803f738211e79245be70d8017389d"
 CLIENT_CORE_REPO_URL="${CLIENT_CORE_RS_URL:-git@github.com:anomalyco/client-core-rs.git}"
 
 BUILD_ARGS=()
@@ -61,5 +61,17 @@ fi
 mkdir -p "$DST_DIR"
 rm -rf "$DST_XCFRAMEWORK"
 cp -R "$SRC_XCFRAMEWORK" "$DST_XCFRAMEWORK"
+
+# Xcode's ProcessXCFramework flattens each static XCFramework's Headers/ into
+# the shared build-products include/ directory. RuneKit also ships a
+# top-level module.modulemap, so nest this framework's header and module map
+# under OpenCodeCoreFFI/ to keep both frameworks linkable in the app target.
+for slice in "$DST_XCFRAMEWORK"/*; do
+  headers="$slice/Headers"
+  [[ -d "$headers" ]] || continue
+  mkdir -p "$headers/OpenCodeCoreFFI"
+  [[ ! -f "$headers/module.modulemap" ]] || mv "$headers/module.modulemap" "$headers/OpenCodeCoreFFI/module.modulemap"
+  [[ ! -f "$headers/opencode_core.h" ]] || mv "$headers/opencode_core.h" "$headers/OpenCodeCoreFFI/opencode_core.h"
+done
 
 echo "==> Copied XCFramework to $DST_XCFRAMEWORK"

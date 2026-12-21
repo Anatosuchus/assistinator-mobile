@@ -46,6 +46,27 @@ nonisolated enum SyntaxHighlighter {
     language: String?,
     maxUTF8Bytes: Int = maxHighlightedUTF8Bytes
   ) -> AttributedString {
+    if !code.isEmpty, maxUTF8Bytes > 0, !isPlainText(language: language) {
+      let endLimit = highlightEndIndex(in: code, maxUTF8Bytes: maxUTF8Bytes)
+      if endLimit > code.startIndex,
+         let ranges = rustTokenRanges(in: code, upTo: endLimit, language: language) {
+        var result = AttributedString(code)
+        for (range, kind) in ranges {
+          guard let attributedRange = Range(range, in: result) else { continue }
+          result[attributedRange].foregroundColor = Palette.color(for: kind)
+        }
+        return result
+      }
+    }
+    return highlightNative(code, language: language, maxUTF8Bytes: maxUTF8Bytes)
+  }
+
+  /// Native tokenizer kept as the fallback and the differential parity oracle.
+  static func highlightNative(
+    _ code: String,
+    language: String?,
+    maxUTF8Bytes: Int = maxHighlightedUTF8Bytes
+  ) -> AttributedString {
     highlightWithSafePrefix(code, language: language, maxUTF8Bytes: maxUTF8Bytes, computeSafePrefix: false).text
   }
 
@@ -60,6 +81,16 @@ nonisolated enum SyntaxHighlighter {
     guard !source.isEmpty, maxUTF8Bytes > 0, let parsedLanguage = Language(hint: language) else { return }
     let endIndex = highlightEndIndex(in: source, maxUTF8Bytes: maxUTF8Bytes)
     guard endIndex > source.startIndex else { return }
+    if let ranges = rustTokenRanges(in: source, upTo: endIndex, language: language) {
+      attributed.beginEditing()
+      for (range, kind) in ranges {
+        let nsRange = NSRange(range, in: source)
+        guard nsRange.length > 0 else { continue }
+        attributed.addAttribute(.foregroundColor, value: UIPalette.color(for: kind), range: nsRange)
+      }
+      attributed.endEditing()
+      return
+    }
     var cursor = source.startIndex
     var utf16Cursor = 0
     attributed.beginEditing()
@@ -195,6 +226,42 @@ nonisolated enum SyntaxHighlighter {
       return utf8.index(after: nl)
     }
     return endLimit
+  }
+
+  private static func rustTokenRanges(
+    in code: String,
+    upTo endLimit: String.Index,
+    language: String?
+  ) -> [(Range<String.Index>, TokenKind)]? {
+    guard let normalized = normalizedLanguage(language),
+          !plainTextLanguages.contains(normalized) else { return nil }
+    let prefix = String(code[..<endLimit])
+    guard let result = OpenCodeCoreBridge.highlightTokens(prefix, language: normalized) else { return nil }
+    let utf8 = code.utf8
+    let prefixBytes = prefix.utf8.count
+    var ranges: [(Range<String.Index>, TokenKind)] = []
+    ranges.reserveCapacity(result.tokens.count)
+    for token in result.tokens {
+      guard token.start >= 0, token.end > token.start, token.end <= prefixBytes,
+            let kind = tokenKind(token.kind)
+      else { return nil }
+      let lower = utf8.index(utf8.startIndex, offsetBy: token.start)
+      let upper = utf8.index(utf8.startIndex, offsetBy: token.end)
+      guard lower < upper, upper <= endLimit else { return nil }
+      ranges.append((lower..<upper, kind))
+    }
+    return ranges
+  }
+
+  private static func tokenKind(_ raw: String) -> TokenKind? {
+    switch raw {
+    case "Keyword": .keyword
+    case "String": .string
+    case "Number": .number
+    case "Comment": .comment
+    case "Type": .type
+    default: nil
+    }
   }
 
   private static func scanTokens(

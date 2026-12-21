@@ -76,7 +76,12 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   var id: String { url }
 
   /// Stable across whichever LAN/tailnet address won the latest connection.
-  var persistenceID: String { ([username] + candidateURLs.sorted()).joined(separator: "|") }
+  var persistenceID: String {
+    if let id = OpenCodeCoreBridge.serverPersistenceID(url: url, username: username, alternateURLs: alternateURLs) {
+      return id
+    }
+    return ([username] + candidateURLs.sorted()).joined(separator: "|")
+  }
 
   /// The same server under a changed address set or username still replaces
   /// its old entry rather than listing twice.

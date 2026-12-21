@@ -90,7 +90,7 @@ private struct DiffPreview: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      ForEach(Array(Self.lines(patch).enumerated()), id: \.offset) { _, line in
+      ForEach(Array(DiffPreviewLines.lines(patch).enumerated()), id: \.offset) { _, line in
         Text(line.text.isEmpty ? " " : line.text)
           .font(TranscriptMetrics.toolFont)
           .foregroundStyle(line.kind.foreground)
@@ -103,49 +103,5 @@ private struct DiffPreview: View {
       }
     }
     .clipShape(.rect(cornerRadius: TranscriptMetrics.controlCornerRadius))
-  }
-
-  struct Line: Equatable {
-    enum Kind: Equatable {
-      case added, removed, context, hunk
-      var foreground: AnyShapeStyle {
-        switch self {
-        case .added: AnyShapeStyle(ThemePalette.diffAddedText)
-        case .removed: AnyShapeStyle(ThemePalette.diffRemovedText)
-        case .context: AnyShapeStyle(ThemePalette.text)
-        case .hunk: AnyShapeStyle(ThemePalette.secondaryText)
-        }
-      }
-      var fill: Color {
-        switch self {
-        case .added: ThemePalette.diffAddedFill
-        case .removed: ThemePalette.diffRemovedFill
-        case .context, .hunk: .clear
-        }
-      }
-      var spoken: String {
-        switch self {
-        case .added: "Added: "
-        case .removed: "Removed: "
-        case .context, .hunk: ""
-        }
-      }
-    }
-    var kind: Kind
-    var text: String
-  }
-
-  static func lines(_ patch: String, limit: Int = 60) -> [Line] {
-    var result: [Line] = []
-    for raw in patch.split(separator: "\n", omittingEmptySubsequences: false) {
-      let line = String(raw)
-      if line.hasPrefix("Index:") || line.hasPrefix("===") || line.hasPrefix("---") || line.hasPrefix("+++") || line.hasPrefix("\\") { continue }
-      let kind: Line.Kind = line.hasPrefix("@@") ? .hunk : line.hasPrefix("+") ? .added : line.hasPrefix("-") ? .removed : .context
-      if kind == .context, line.isEmpty, result.isEmpty { continue }
-      result.append(Line(kind: kind, text: line))
-      if result.count == limit { break }
-    }
-    while result.last?.kind == .context && result.last?.text.isEmpty == true { result.removeLast() }
-    return result
   }
 }
