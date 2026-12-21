@@ -47,7 +47,11 @@ fun ToolImageMosaic(images: List<OpenCodeImageAttachment>, modifier: Modifier = 
     val decoded by produceState(visible.map { CachedImage.cachedThumbnail(it.id, it.mediaHash, mosaic) }, images) {
         value = withContext(Dispatchers.Default) { visible.map { MediaReferenceResolver.thumbnail(it, mosaic) } }
     }
-    val aspects = ToolImageMosaic.aspects(visible, decoded.map { it?.let { image -> IntSize(image.width, image.height) } }, loadedAspects)
+    val sizes = visible.mapIndexed { index, attachment ->
+        decoded.getOrNull(index)?.let { IntSize(it.width, it.height) }
+            ?: MediaReferenceResolver.cachedSize(attachment.mediaHash)?.let { IntSize(it.width.roundToInt(), it.height.roundToInt()) }
+    }
+    val aspects = ToolImageMosaic.aspects(visible, sizes, loadedAspects)
     AgentImageRowAnchor.Placement(row)
     JustifiedImagesLayout(aspects, modifier.semantics { testTag = "tool-image-mosaic" }) {
         visible.forEachIndexed { index, attachment ->
