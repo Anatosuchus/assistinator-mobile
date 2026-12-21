@@ -28,6 +28,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -248,6 +249,9 @@ class ClientCoreParityTest {
             if (ktId != rsId) {
                 mismatches += "  - $label | server=(url=${server.url}, user='${server.username}', alts=${server.alternateURLs}) | Kotlin=$ktId | Rust=$rsId"
             }
+            if (server.persistenceID != rsId) {
+                mismatches += "  - $label | production=${server.persistenceID} | Rust=$rsId"
+            }
         }
         assertNoMismatches("OpenCodeServer.persistenceID vs serverPersistenceId", profiles.size, mismatches)
 
@@ -267,6 +271,24 @@ class ClientCoreParityTest {
                 ),
             ),
         )
+
+        val savedNoncanonical = OpenCodeServer(
+            url = "https://Box.Example:443/",
+            username = "opencode",
+            password = "secret",
+            alternateURLs = listOf("http://192.168.1.5:80/"),
+        )
+        val savedRawId = savedNoncanonical.persistenceIDKotlin
+        val savedRustId = ClientCoreBridge.serverPersistenceId(
+            CoreServerProfile(
+                url = savedNoncanonical.url,
+                username = savedNoncanonical.username,
+                alternateUrls = savedNoncanonical.alternateURLs,
+            ),
+        )
+        assertEquals("opencode|http://192.168.1.5|https://box.example", savedRustId)
+        assertNotEquals("fixture must differ from its canonical form", savedRawId, savedRustId)
+        assertEquals("saved profile storage key must stay raw when noncanonical", savedRawId, savedNoncanonical.persistenceID)
     }
 
     @Test

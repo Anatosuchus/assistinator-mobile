@@ -12,6 +12,7 @@ import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+import java.io.File
 
 /** Shared Android/Kotlin settings for every module. */
 object OpenCodeBuild {
@@ -79,7 +80,7 @@ private fun Project.configureNativeTests() {
         if (nativeLibDir != null) {
             systemProperty(
                 "java.library.path",
-                if (explicitLibraryPath != null) "$nativeLibDir:$explicitLibraryPath" else nativeLibDir,
+                if (explicitLibraryPath != null) "$nativeLibDir${File.pathSeparator}$explicitLibraryPath" else nativeLibDir,
             )
         } else if (explicitLibraryPath != null) {
             systemProperty("java.library.path", explicitLibraryPath)

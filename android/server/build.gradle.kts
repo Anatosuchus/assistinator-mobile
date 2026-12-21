@@ -1,9 +1,13 @@
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
 import java.io.File
@@ -20,6 +24,10 @@ abstract class RustClientCoreLibsTask : DefaultTask() {
     @get:Input
     @get:Optional
     abstract val clientCoreDir: Property<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sourceInputs: ConfigurableFileCollection
 
     @get:Input
     abstract val devMode: Property<Boolean>
@@ -38,22 +46,18 @@ abstract class RustClientCoreLibsTask : DefaultTask() {
         if (!repoDir.isDirectory) return
 
         val isDev = devMode.get()
-        val sourceDir = File(repoDir, if (isDev) "target/android/jniLibs-dev" else "target/android/jniLibs")
-        val requiredLib = File(sourceDir, "arm64-v8a/libopencode_core.so")
-
-        if (!requiredLib.isFile) {
-            val buildScript = File(repoDir, "scripts/build-android-libs.sh")
-            if (!buildScript.isFile) return
-            execOperations.exec {
-                workingDir = repoDir
-                if (isDev) {
-                    commandLine("bash", buildScript.absolutePath, "--dev")
-                } else {
-                    commandLine("bash", buildScript.absolutePath)
-                }
+        val buildScript = File(repoDir, "scripts/build-android-libs.sh")
+        if (!buildScript.isFile) return
+        execOperations.exec {
+            workingDir = repoDir
+            if (isDev) {
+                commandLine("bash", buildScript.absolutePath, "--dev")
+            } else {
+                commandLine("bash", buildScript.absolutePath)
             }
         }
 
+        val sourceDir = File(repoDir, if (isDev) "target/android/jniLibs-dev" else "target/android/jniLibs")
         if (sourceDir.isDirectory) {
             sourceDir.copyRecursively(outDir, overwrite = true)
         }
@@ -68,14 +72,32 @@ val resolvedClientCoreDir = providers.environmentVariable("CLIENT_CORE_RS_DIR")
         },
     )
 
+val clientCoreSourceInputs = providers.provider {
+    val path = resolvedClientCoreDir.orNull?.takeIf { it.isNotBlank() } ?: return@provider emptyList<File>()
+    val root = File(path)
+    if (!root.isDirectory) return@provider emptyList<File>()
+    buildList {
+        for (name in listOf("Cargo.toml", "Cargo.lock", "rust-toolchain.toml")) {
+            val file = File(root, name)
+            if (file.isFile) add(file)
+        }
+        for (dirName in listOf("scripts", "crates", "include", ".cargo")) {
+            val dir = File(root, dirName)
+            if (dir.isDirectory) dir.walkTopDown().filter { it.isFile }.forEach { add(it) }
+        }
+    }
+}
+
 val rustClientCoreLibsDev = tasks.register<RustClientCoreLibsTask>("rustClientCoreLibsDev") {
     clientCoreDir.set(resolvedClientCoreDir)
+    sourceInputs.from(clientCoreSourceInputs)
     devMode.set(true)
     outputDir.set(layout.buildDirectory.dir("generated/rustJniLibs/debug"))
 }
 
 val rustClientCoreLibsRelease = tasks.register<RustClientCoreLibsTask>("rustClientCoreLibsRelease") {
     clientCoreDir.set(resolvedClientCoreDir)
+    sourceInputs.from(clientCoreSourceInputs)
     devMode.set(false)
     outputDir.set(layout.buildDirectory.dir("generated/rustJniLibs/release"))
 }
@@ -103,28 +125,6 @@ androidComponents {
     }
 }
 
-tasks.withType<Test>().configureEach {
-    val nativeLibDir = providers.gradleProperty("opencode.nativeLibDir")
-        .orElse(providers.systemProperty("opencode.nativeLibDir"))
-        .orNull
-        ?.takeIf { it.isNotBlank() }
-    val explicitLibraryPath = providers.systemProperty("java.library.path")
-        .orNull
-        ?.takeIf { it.isNotBlank() }
-    if (nativeLibDir != null) {
-        systemProperty(
-            "java.library.path",
-            if (explicitLibraryPath != null) "$nativeLibDir:$explicitLibraryPath" else nativeLibDir,
-        )
-    } else if (explicitLibraryPath != null) {
-        systemProperty("java.library.path", explicitLibraryPath)
-    }
-    providers.gradleProperty("opencode.requireNativeCore")
-        .orElse(providers.systemProperty("opencode.requireNativeCore"))
-        .orNull
-        ?.takeIf { it.isNotBlank() }
-        ?.let { systemProperty("opencode.requireNativeCore", it) }
-}
 
 dependencies {
     api(project(":core"))

@@ -69,17 +69,11 @@ data class OpenCodeServer(
 
     /** Stable across whichever LAN/tailnet address won the latest connection. */
     val persistenceID: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        ClientCoreBridge.serverPersistenceId(
-            CoreServerProfile(
-                url = url,
-                username = username,
-                password = password.ifEmpty { null },
-                alternateUrls = alternateURLs,
-                preferredUrls = preferredURLs,
-                name = name,
-                headers = headers.map { CoreCustomHeader(it.name, it.value) },
-            ),
-        ) ?: persistenceIDKotlin
+        val raw = persistenceIDKotlin
+        val canonical = ClientCoreBridge.serverPersistenceId(
+            CoreServerProfile(url = url, username = username, alternateUrls = alternateURLs),
+        )
+        canonical?.takeIf { it == raw } ?: raw
     }
 
     internal val persistenceIDKotlin: String get() = (listOf(username) + candidateURLs.sorted()).joinToString("|")
