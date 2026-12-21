@@ -4,40 +4,33 @@ package ai.opencode.core.native
  * Low-level JNI bridge to `libopencode_core.so`.
  *
  * Call [tryLoad] (or check [isAvailable]) before invoking native methods in environments
- * where the Android shared library may be absent (such as host JVM unit tests).
+ * where the shared library may be absent (such as host JVM unit tests).
  */
 object Native {
-    const val ABI: Int = 2
+    const val ABI: Int = 3
 
-    @Volatile
-    private var loadAttempted: Boolean = false
-
-    @Volatile
-    private var loaded: Boolean = false
-
-    val isAvailable: Boolean
-        get() = tryLoad()
-
-    fun tryLoad(): Boolean {
-        if (loadAttempted) return loaded
-        synchronized(this) {
-            if (loadAttempted) return loaded
-            loadAttempted = true
-            loaded = try {
-                System.loadLibrary("opencode_core")
-                abiVersion() == ABI
-            } catch (_: UnsatisfiedLinkError) {
-                false
-            } catch (_: SecurityException) {
-                false
-            }
-            return loaded
+    // Synchronized lazy initialization publishes only a fully verified library.
+    // Exceptions from the ABI check are never cached as "unavailable".
+    val isAvailable: Boolean by lazy {
+        try {
+            System.loadLibrary("opencode_core")
+        } catch (_: UnsatisfiedLinkError) {
+            return@lazy false
         }
+        val actual = abiVersion()
+        check(actual == ABI) {
+            "opencode_core ABI mismatch: expected $ABI, got $actual"
+        }
+        true
     }
+
+    fun tryLoad(): Boolean = isAvailable
 
     fun load() {
         if (!tryLoad()) {
-            throw UnsatisfiedLinkError("opencode_core native library unavailable or ABI mismatch (expected $ABI)")
+            throw UnsatisfiedLinkError(
+                "opencode_core native library unavailable (expected ABI $ABI)"
+            )
         }
     }
 
@@ -66,6 +59,13 @@ object Native {
     external fun classifyRunError(requestJson: String): String?
     external fun parseMachinePath(input: String): String?
     external fun pickModels(requestJson: String): String?
+    external fun decodeCopied(input: String): String?
+    external fun redeemOrigins(requestJson: String): String?
+    external fun unwrapErrorMessage(input: String): String?
+    external fun repairMermaid(input: String): String?
+    external fun parsePushMessage(requestJson: String): String?
+    external fun pushLedgerStep(requestJson: String): String?
+    external fun replyWatchStep(requestJson: String): String?
     external fun rankModels(requestJson: String): String?
     external fun fuzzySearch(requestJson: String): String?
     external fun detectAutocomplete(requestJson: String): String?

@@ -3,6 +3,7 @@ package ai.opencode.feature.media
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.log.AppLog
+import ai.opencode.server.ClientCoreBridge
 import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
 import android.content.res.Configuration
@@ -223,6 +224,16 @@ class MermaidRenderer private constructor() {
     private suspend fun prepare(webView: WebView, source: String): PreparedDiagram {
         val hash = MermaidSyntax.hash(source)
         prepared[hash]?.let { return it.getOrThrow() }
+        var outcome = runPrepare(webView, source)
+        if (outcome.exceptionOrNull() == MermaidRenderError.InvalidDiagram) {
+            val repaired = ClientCoreBridge.repairMermaid(source)?.takeIf { it.isNotBlank() && it != source }
+            if (repaired != null) outcome = runPrepare(webView, repaired)
+        }
+        rememberPrepared(outcome, hash)
+        return outcome.getOrThrow()
+    }
+
+    private suspend fun runPrepare(webView: WebView, source: String): Result<PreparedDiagram> {
         val call = "(() => { try { return window.__renderPele(${JSONObject.quote(source)}); } " +
             "catch (e) { return { failed: true }; } })()"
         val job = evaluateJSON(webView, call)
@@ -230,13 +241,11 @@ class MermaidRenderer private constructor() {
         val width = job.optDouble("width", 0.0)
         val height = job.optDouble("height", 0.0)
         if (job.optBoolean("failed") || svg.isEmpty() || !(width > 0) || !(height > 0)) {
-            rememberPrepared(Result.failure(MermaidRenderError.InvalidDiagram), hash)
-            throw MermaidRenderError.InvalidDiagram
+            return Result.failure(MermaidRenderError.InvalidDiagram)
         }
         val fit = min(1.0, min(4000.0 / width, 4000.0 / height))
         val diagram = PreparedDiagram(svg, ceil(width * fit + 32).toFloat(), ceil(height * fit + 32).toFloat())
-        rememberPrepared(Result.success(diagram), hash)
-        return diagram
+        return Result.success(diagram)
     }
 
     private fun rememberPrepared(result: Result<PreparedDiagram>, hash: String) {

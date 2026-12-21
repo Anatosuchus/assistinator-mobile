@@ -1,5 +1,8 @@
 package ai.opencode.core.native
 
+import java.lang.ref.Cleaner
+import java.lang.ref.Reference
+
 /**
  * Status codes matching `CoreStatus` in `opencode_core.h`.
  */
@@ -122,6 +125,27 @@ object OpenCodeCore {
     fun pickModels(requestJson: String): String =
         requireResult { Native.pickModels(requestJson) }
 
+    fun decodeCopied(input: String): String =
+        requireResult { Native.decodeCopied(input) }
+
+    fun redeemOrigins(requestJson: String): String =
+        requireResult { Native.redeemOrigins(requestJson) }
+
+    fun unwrapErrorMessage(input: String): String =
+        requireResult { Native.unwrapErrorMessage(input) }
+
+    fun repairMermaid(input: String): String =
+        requireResult { Native.repairMermaid(input) }
+
+    fun parsePushMessage(requestJson: String): String =
+        requireResult { Native.parsePushMessage(requestJson) }
+
+    fun pushLedgerStep(requestJson: String): String =
+        requireResult { Native.pushLedgerStep(requestJson) }
+
+    fun replyWatchStep(requestJson: String): String =
+        requireResult { Native.replyWatchStep(requestJson) }
+
     fun rankModels(requestJson: String): String =
         requireResult { Native.rankModels(requestJson) }
 
@@ -135,6 +159,52 @@ object OpenCodeCore {
         requireResult { Native.selectCacheEvictions(requestJson) }
 }
 
+private val coreCleaner: Cleaner = Cleaner.create()
+
+private enum class HandleKind(val label: String) {
+    SSE("SseDecoder"),
+    BATCHER("EventBatcher"),
+    MARKDOWN("MarkdownStream"),
+    OUTBOX("PromptOutbox"),
+    SERVER_LINK("ServerLink"),
+}
+
+private class HandleState(
+    private val kind: HandleKind,
+    private var handle: Long,
+) : Runnable {
+    private val lock = Any()
+
+    fun <T> withOpen(block: (Long) -> T): T = synchronized(lock) {
+        val current = handle
+        if (current == 0L) {
+            throw OpenCodeCoreException(CoreStatus.INVALID_ARGUMENT, "${kind.label} has been closed")
+        }
+        block(current)
+    }
+
+    fun <T> withHandleOrClosed(closedValue: T, block: (Long) -> T): T = synchronized(lock) {
+        val current = handle
+        if (current == 0L) closedValue else block(current)
+    }
+
+    override fun run() {
+        synchronized(lock) {
+            val current = handle
+            if (current != 0L) {
+                handle = 0L
+                when (kind) {
+                    HandleKind.SSE -> Native.sseFree(current)
+                    HandleKind.BATCHER -> Native.batcherFree(current)
+                    HandleKind.MARKDOWN -> Native.markdownStreamFree(current)
+                    HandleKind.OUTBOX -> Native.outboxFree(current)
+                    HandleKind.SERVER_LINK -> Native.serverLinkFree(current)
+                }
+            }
+        }
+    }
+}
+
 /**
  * Stateful Server-Sent Events decoder handle. Must be closed when no longer needed.
  */
@@ -142,38 +212,35 @@ class SseDecoder(
     maxFrameBytes: Long = 1_048_576L,
     requireConnectedFirst: Boolean = false,
 ) : AutoCloseable {
-    private val lock = Any()
-    @Volatile
-    private var handle: Long
+    private val state: HandleState
+    private val cleanable: Cleaner.Cleanable
 
     init {
         Native.load()
         val ptr = Native.sseNew(maxFrameBytes, requireConnectedFirst)
         if (ptr == 0L) throwLastError()
-        handle = ptr
+        state = HandleState(HandleKind.SSE, ptr)
+        cleanable = coreCleaner.register(this, state)
     }
 
-    fun push(chunk: ByteArray): String = synchronized(lock) {
-        val h = requireOpen()
-        Native.ssePush(h, chunk) ?: throwLastError()
+    fun push(chunk: ByteArray): String {
+        try {
+            return state.withOpen { handle ->
+                Native.ssePush(handle, chunk) ?: throwLastError()
+            }
+        } finally {
+            Reference.reachabilityFence(this)
+        }
     }
 
     fun push(chunk: String): String = push(chunk.toByteArray(Charsets.UTF_8))
 
-    override fun close() = synchronized(lock) {
-        val h = handle
-        if (h != 0L) {
-            handle = 0L
-            Native.sseFree(h)
+    override fun close() {
+        try {
+            cleanable.clean()
+        } finally {
+            Reference.reachabilityFence(this)
         }
-    }
-
-    private fun requireOpen(): Long {
-        val h = handle
-        if (h == 0L) {
-            throw OpenCodeCoreException(CoreStatus.INVALID_ARGUMENT, "SseDecoder has been closed")
-        }
-        return h
     }
 }
 
@@ -185,55 +252,65 @@ class EventBatcher(
     maxBatchEvents: Int,
     bufferCapacity: Int,
 ) : AutoCloseable {
-    private val lock = Any()
-    @Volatile
-    private var handle: Long
+    private val state: HandleState
+    private val cleanable: Cleaner.Cleanable
 
     init {
         Native.load()
         val ptr = Native.batcherNew(flushIntervalMs, maxBatchEvents, bufferCapacity)
         if (ptr == 0L) throwLastError()
-        handle = ptr
+        state = HandleState(HandleKind.BATCHER, ptr)
+        cleanable = coreCleaner.register(this, state)
     }
 
-    fun setActiveSession(sessionId: String?) = synchronized(lock) {
-        val h = requireOpen()
-        val status = Native.batcherSetActiveSession(h, sessionId)
-        checkStatusCode(status)
-    }
-
-    fun push(eventJson: String, nowMs: Long): Int = synchronized(lock) {
-        val h = requireOpen()
-        val outcome = Native.batcherPush(h, eventJson, nowMs)
-        if (outcome < 0) throwLastError()
-        outcome
-    }
-
-    fun shouldFlush(nowMs: Long): Boolean = synchronized(lock) {
-        val h = handle
-        if (h == 0L) return@synchronized false
-        Native.batcherShouldFlush(h, nowMs)
-    }
-
-    fun drain(nowMs: Long): String = synchronized(lock) {
-        val h = requireOpen()
-        Native.batcherDrain(h, nowMs) ?: throwLastError()
-    }
-
-    override fun close() = synchronized(lock) {
-        val h = handle
-        if (h != 0L) {
-            handle = 0L
-            Native.batcherFree(h)
+    fun setActiveSession(sessionId: String?) {
+        try {
+            state.withOpen { handle ->
+                checkStatusCode(Native.batcherSetActiveSession(handle, sessionId))
+            }
+        } finally {
+            Reference.reachabilityFence(this)
         }
     }
 
-    private fun requireOpen(): Long {
-        val h = handle
-        if (h == 0L) {
-            throw OpenCodeCoreException(CoreStatus.INVALID_ARGUMENT, "EventBatcher has been closed")
+    fun push(eventJson: String, nowMs: Long): Int {
+        try {
+            return state.withOpen { handle ->
+                val outcome = Native.batcherPush(handle, eventJson, nowMs)
+                if (outcome < 0) throwLastError()
+                outcome
+            }
+        } finally {
+            Reference.reachabilityFence(this)
         }
-        return h
+    }
+
+    fun shouldFlush(nowMs: Long): Boolean {
+        try {
+            return state.withHandleOrClosed(false) { handle ->
+                Native.batcherShouldFlush(handle, nowMs)
+            }
+        } finally {
+            Reference.reachabilityFence(this)
+        }
+    }
+
+    fun drain(nowMs: Long): String {
+        try {
+            return state.withOpen { handle ->
+                Native.batcherDrain(handle, nowMs) ?: throwLastError()
+            }
+        } finally {
+            Reference.reachabilityFence(this)
+        }
+    }
+
+    override fun close() {
+        try {
+            cleanable.clean()
+        } finally {
+            Reference.reachabilityFence(this)
+        }
     }
 }
 
@@ -241,36 +318,33 @@ class EventBatcher(
  * Incremental streaming Markdown parser handle. Must be closed when no longer needed.
  */
 class MarkdownStream : AutoCloseable {
-    private val lock = Any()
-    @Volatile
-    private var handle: Long
+    private val state: HandleState
+    private val cleanable: Cleaner.Cleanable
 
     init {
         Native.load()
         val ptr = Native.markdownStreamNew()
         if (ptr == 0L) throwLastError()
-        handle = ptr
+        state = HandleState(HandleKind.MARKDOWN, ptr)
+        cleanable = coreCleaner.register(this, state)
     }
 
-    fun update(text: String, streaming: Boolean): String = synchronized(lock) {
-        val h = requireOpen()
-        Native.markdownStreamUpdate(h, text, streaming) ?: throwLastError()
-    }
-
-    override fun close() = synchronized(lock) {
-        val h = handle
-        if (h != 0L) {
-            handle = 0L
-            Native.markdownStreamFree(h)
+    fun update(text: String, streaming: Boolean): String {
+        try {
+            return state.withOpen { handle ->
+                Native.markdownStreamUpdate(handle, text, streaming) ?: throwLastError()
+            }
+        } finally {
+            Reference.reachabilityFence(this)
         }
     }
 
-    private fun requireOpen(): Long {
-        val h = handle
-        if (h == 0L) {
-            throw OpenCodeCoreException(CoreStatus.INVALID_ARGUMENT, "MarkdownStream has been closed")
+    override fun close() {
+        try {
+            cleanable.clean()
+        } finally {
+            Reference.reachabilityFence(this)
         }
-        return h
     }
 }
 
@@ -278,36 +352,33 @@ class MarkdownStream : AutoCloseable {
  * Stateful prompt outbox state machine handle. Must be closed when no longer needed.
  */
 class PromptOutbox : AutoCloseable {
-    private val lock = Any()
-    @Volatile
-    private var handle: Long
+    private val state: HandleState
+    private val cleanable: Cleaner.Cleanable
 
     init {
         Native.load()
         val ptr = Native.outboxNew()
         if (ptr == 0L) throwLastError()
-        handle = ptr
+        state = HandleState(HandleKind.OUTBOX, ptr)
+        cleanable = coreCleaner.register(this, state)
     }
 
-    fun dispatch(commandJson: String): String = synchronized(lock) {
-        val h = requireOpen()
-        Native.outboxDispatch(h, commandJson) ?: throwLastError()
-    }
-
-    override fun close() = synchronized(lock) {
-        val h = handle
-        if (h != 0L) {
-            handle = 0L
-            Native.outboxFree(h)
+    fun dispatch(commandJson: String): String {
+        try {
+            return state.withOpen { handle ->
+                Native.outboxDispatch(handle, commandJson) ?: throwLastError()
+            }
+        } finally {
+            Reference.reachabilityFence(this)
         }
     }
 
-    private fun requireOpen(): Long {
-        val h = handle
-        if (h == 0L) {
-            throw OpenCodeCoreException(CoreStatus.INVALID_ARGUMENT, "PromptOutbox has been closed")
+    override fun close() {
+        try {
+            cleanable.clean()
+        } finally {
+            Reference.reachabilityFence(this)
         }
-        return h
     }
 }
 
@@ -315,35 +386,32 @@ class PromptOutbox : AutoCloseable {
  * Stateful server link state machine handle. Must be closed when no longer needed.
  */
 class ServerLink : AutoCloseable {
-    private val lock = Any()
-    @Volatile
-    private var handle: Long
+    private val state: HandleState
+    private val cleanable: Cleaner.Cleanable
 
     init {
         Native.load()
         val ptr = Native.serverLinkNew()
         if (ptr == 0L) throwLastError()
-        handle = ptr
+        state = HandleState(HandleKind.SERVER_LINK, ptr)
+        cleanable = coreCleaner.register(this, state)
     }
 
-    fun dispatch(commandJson: String): String = synchronized(lock) {
-        val h = requireOpen()
-        Native.serverLinkDispatch(h, commandJson) ?: throwLastError()
-    }
-
-    override fun close() = synchronized(lock) {
-        val h = handle
-        if (h != 0L) {
-            handle = 0L
-            Native.serverLinkFree(h)
+    fun dispatch(commandJson: String): String {
+        try {
+            return state.withOpen { handle ->
+                Native.serverLinkDispatch(handle, commandJson) ?: throwLastError()
+            }
+        } finally {
+            Reference.reachabilityFence(this)
         }
     }
 
-    private fun requireOpen(): Long {
-        val h = handle
-        if (h == 0L) {
-            throw OpenCodeCoreException(CoreStatus.INVALID_ARGUMENT, "ServerLink has been closed")
+    override fun close() {
+        try {
+            cleanable.clean()
+        } finally {
+            Reference.reachabilityFence(this)
         }
-        return h
     }
 }

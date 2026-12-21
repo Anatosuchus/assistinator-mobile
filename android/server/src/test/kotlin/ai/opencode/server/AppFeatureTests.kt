@@ -82,6 +82,8 @@ class AppFeatureTests {
             "hello",
             "see https://example.com/docs.",
             "https://box.example/auth/connect/code?next=/",
+            "https://box.example/auth/connect/code/",
+            "https://box.example/auth/connect/code/.",
             "https://evil.example/?u=https://box.example/auth/connect/code",
         )) {
             assertNull(text, OpenCodePairingLink.decodeCopied(text))
@@ -181,6 +183,7 @@ class AppFeatureTests {
             "opencode://pair?code=Ab3_x-9Q",
             "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q#frag",
             "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q?extra=1",
+            "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q/",
             "https://opencode.abc123.opentunnel.xyz/auth/connect/bad!code",
         )) {
             assertNull(link, OpenCodePairingLink.decode(link))

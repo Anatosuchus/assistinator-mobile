@@ -50,7 +50,7 @@ scripts/check.sh                 # assemble, lint and unit tests for every modul
 
 Needs JDK 17 and the Android SDK with platform 37.
 
-`:server` packages `libopencode_core.so` from [`client-core-rs`](https://github.com/anomalyco/client-core-rs) at the revision pinned in `gradle.properties` (`opencode.clientCoreRev`, currently `4796870fd0f803f738211e79245be70d8017389d`). When a sibling `client-core-rs` checkout is present (or `CLIENT_CORE_RS_DIR` is set), the native tasks rebuild from it and verify its `HEAD` matches that pin.
+`:server` packages `libopencode_core.so` from [`client-core-rs`](https://github.com/anomalyco/client-core-rs) at the revision pinned in `gradle.properties` (`opencode.clientCoreRev`, currently `72eacd3bbc7b33b8520b584ebe70364c0f774835`). When a sibling `client-core-rs` checkout is present (or `CLIENT_CORE_RS_DIR` is set), the native tasks rebuild from it and verify its `HEAD` matches that pin.
 
 ## License
 

@@ -15,6 +15,7 @@ import ai.opencode.server.model.ModelSearch
 import ai.opencode.server.model.OpenCodeModel
 import ai.opencode.server.model.OpenCodeRunError
 import ai.opencode.server.model.trimmedWhitespace
+import ai.opencode.server.model.unwrapErrorMessageKotlin
 import ai.opencode.server.retry.RequestIdempotency
 import ai.opencode.server.retry.RetryBackoff
 import ai.opencode.server.retry.RetryPolicy
@@ -1156,4 +1157,49 @@ class ClientCoreParityTest {
         )
         assertTrue("compact:true missing from picker request: $encoded", encoded.contains("\"compact\":true"))
     }
+    @Test
+    fun parityAbi3PairingCopiedOriginsMermaidAndErrorHelpers() {
+        requireNative()
+        val errorCases = listOf(
+            "plain text",
+            "Error: {\"error\":{\"type\":\"rate_limit\",\"message\":\"Slow down\"}}",
+            "{\"error\":{\"message\":\"bad\"}}",
+            "{\"error\":\"plain\"}",
+            "{\"message\":\"top\"}",
+            "{\"error\":{\"code\":\"E123\"}}",
+            "prefix {\"error\":{\"type\":\"t\",\"message\":\"m\"}} suffix",
+            "\"{\\\"message\\\":\\\"inner\\\"}\"",
+        )
+        for (input in errorCases) {
+            assertEquals("unwrapErrorMessage($input)", unwrapErrorMessageKotlin(input), ClientCoreBridge.unwrapErrorMessage(input))
+        }
+
+        val copied = "Pair with: https://box.example/auth/connect/Ab3_x-9Q."
+        assertEquals(
+            OpenCodePairingLink(origin = "https://box.example", code = "Ab3_x-9Q"),
+            OpenCodePairingLink.decodeCopied(copied),
+        )
+        assertEquals(
+            ClientCoreBridge.parsePairingLink("https://box.example/auth/connect/Ab3_x-9Q"),
+            ClientCoreBridge.decodeCopied("https://box.example/auth/connect/Ab3_x-9Q"),
+        )
+        assertNull(OpenCodePairingLink.decodeCopied("https://box.example/auth/connect/Ab3_x-9Q/"))
+
+        assertEquals(
+            listOf("HTTP://Box.Example:80", "https://box.example"),
+            ClientCoreBridge.redeemOrigins(
+                listOf("HTTP://Box.Example:80", "http://box.example", "http://127.0.0.1:4096", "https://box.example"),
+            ),
+        )
+        assertEquals(
+            listOf("http://127.0.0.1:4096"),
+            ClientCoreBridge.redeemOrigins(listOf("http://127.0.0.1:4096", "http://127.0.0.1:4096/")),
+        )
+        assertEquals("flowchart TD\nA-->B", ClientCoreBridge.repairMermaid("flowchart TD\nA-->B"))
+        assertEquals(
+            "flowchart TD\n  A -->|\"5#quot; bolt\"| B -->|\"6#quot; nut\"| C",
+            ClientCoreBridge.repairMermaid("flowchart TD\n  A -->|5\" bolt| B -->|6\" nut| C"),
+        )
+    }
+
 }

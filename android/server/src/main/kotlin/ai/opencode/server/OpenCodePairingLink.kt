@@ -45,6 +45,9 @@ data class OpenCodePairingLink(
      * a non-loopback one is present. Deduplicated by (scheme, host, effective port).
      */
     val redeemOrigins: List<String>
+        get() = ClientCoreBridge.redeemOrigins(candidateOrigins) ?: redeemOriginsKotlin
+
+    private val redeemOriginsKotlin: List<String>
         get() {
             val reachable = candidateOrigins.filter { !OpenCodeServer.isLoopback(it) }
             val candidates = reachable.ifEmpty { candidateOrigins }
@@ -88,21 +91,24 @@ data class OpenCodePairingLink(
 
     companion object {
         fun decode(text: String): OpenCodePairingLink? {
-            ClientCoreBridge.parsePairingLink(text)?.let { parsed ->
-                val first = parsed.urls.firstOrNull() ?: return null
-                return OpenCodePairingLink(
-                    origin = first,
-                    code = parsed.code,
-                    alternateOrigins = parsed.urls.drop(1),
-                    name = parsed.name?.trimmedWhitespace()?.ifEmpty { null },
-                )
+            if (ClientCoreBridge.isNativeAvailable) {
+                return ClientCoreBridge.parsePairingLink(text)?.toPairingLink()
             }
-            if (ClientCoreBridge.isNativeAvailable) return null
             val trimmed = text.trimmedWhitespace()
             if (trimmed.startsWith("{")) return decodePayload(trimmed)?.let(::validatedLink)
             return decodeDeepLink(trimmed)?.let(::validatedLink)
                 ?: decodePairPage(trimmed)?.let(::validatedLink)
                 ?: decodeLink(trimmed)
+        }
+
+        private fun CorePairingLink.toPairingLink(): OpenCodePairingLink? {
+            val first = urls.firstOrNull() ?: return null
+            return OpenCodePairingLink(
+                origin = first,
+                code = code,
+                alternateOrigins = urls.drop(1),
+                name = name?.trimmedWhitespace()?.ifEmpty { null },
+            )
         }
 
         /**
@@ -142,6 +148,9 @@ data class OpenCodePairingLink(
          * pasted, scanned and typed text; opened URLs are exact ([decode]).
          */
         fun decodeCopied(text: String): OpenCodePairingLink? {
+            if (ClientCoreBridge.isNativeAvailable) {
+                return ClientCoreBridge.decodeCopied(text)?.toPairingLink()
+            }
             decode(text)?.let { return it }
             // A wrapped link goes on after the line break and the next line's indent; a blank line
             // or a line starting another link ends it. Taken first, so a code cut by the wrap isn't
@@ -292,15 +301,15 @@ data class OpenCodePairingLink(
 
         private fun decodeLink(text: String): OpenCodePairingLink? {
             val link = UrlParts.parse(text) ?: return null
-            val parts = link.path.split("/")
-            if (parts.size != 4 || parts[0].isNotEmpty() || parts[1] != "auth" || parts[2] != "connect" || !isCode(parts[3])) return null
+            if (link.rawQuery != null || link.rawFragment != null) return null
+            val path = link.path
+            if (!path.startsWith("/auth/connect/") || path.endsWith("/")) return null
+            val code = path.removePrefix("/auth/connect/")
+            if (code.isEmpty() || code.contains('/') || !isCode(code)) return null
             val scheme = link.scheme ?: return null
             val authority = link.rawAuthority ?: return null
-            var origin = "$scheme://$authority"
-            link.rawQuery?.let { origin += "?$it" }
-            link.rawFragment?.let { origin += "#$it" }
-            val address = normalizedOrigin(origin) ?: return null
-            return OpenCodePairingLink(address, parts[3])
+            val address = normalizedOrigin("$scheme://$authority") ?: return null
+            return OpenCodePairingLink(address, code)
         }
 
         /** A server base URL normalized to its origin: HTTP(S), a host, no credentials, query, fragment or path. */

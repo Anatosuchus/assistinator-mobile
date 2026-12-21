@@ -44,6 +44,14 @@ class ClientCoreBridgeTest {
             val parsed = ClientCoreBridge.parsePairingLink("opencode://pair?code=abc123&url=http://127.0.0.1:4096")
             assertNotNull(parsed)
             assertEquals("abc123", parsed?.code)
+            val copied = ClientCoreBridge.decodeCopied("Pair: opencode://pair?code=abc123&url=http://127.0.0.1:4096.")
+            assertEquals(parsed, copied)
+            assertEquals(
+                listOf("HTTP://Box.Example:80", "https://box.example"),
+                ClientCoreBridge.redeemOrigins(listOf("HTTP://Box.Example:80", "http://box.example", "http://127.0.0.1:4096", "https://box.example")),
+            )
+            assertEquals("plain text", ClientCoreBridge.unwrapErrorMessage("plain text"))
+            assertEquals("flowchart TD\nA-->B", ClientCoreBridge.repairMermaid("flowchart TD\nA-->B"))
             assertEquals(
                 "opencode|http://127.0.0.1:4096",
                 ClientCoreBridge.serverPersistenceId(CoreServerProfile(url = "http://127.0.0.1:4096")),
@@ -78,6 +86,10 @@ class ClientCoreBridgeTest {
             assertNull(ClientCoreBridge.classifyRoute("http://127.0.0.1:4096"))
             assertNull(ClientCoreBridge.allowsInsecureHttp("http://127.0.0.1:4096"))
             assertNull(ClientCoreBridge.parsePairingLink("opencode://pair?code=abc123&url=http://127.0.0.1:4096"))
+            assertNull(ClientCoreBridge.decodeCopied("Pair: opencode://pair?code=abc123&url=http://127.0.0.1:4096."))
+            assertNull(ClientCoreBridge.redeemOrigins(listOf("http://box.example")))
+            assertNull(ClientCoreBridge.unwrapErrorMessage("plain text"))
+            assertNull(ClientCoreBridge.repairMermaid("flowchart TD\nA-->B"))
             assertNull(ClientCoreBridge.serverPersistenceId(CoreServerProfile(url = "http://127.0.0.1:4096")))
             assertNull(ClientCoreBridge.evaluateRetry(retryRequest))
             assertNull(ClientCoreBridge.parseMarkdown("# Hello"))

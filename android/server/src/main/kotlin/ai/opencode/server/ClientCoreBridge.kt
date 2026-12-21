@@ -6,6 +6,7 @@ import ai.opencode.core.native.OpenCodeCoreException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -49,6 +50,15 @@ object ClientCoreBridge {
         json.decodeFromString(CorePairingLink.serializer(), OpenCodeCore.parsePairingLink(input))
     }
 
+    fun decodeCopied(input: String): CorePairingLink? = withNative {
+        json.decodeFromString(CorePairingLink.serializer(), OpenCodeCore.decodeCopied(input))
+    }
+
+    fun redeemOrigins(origins: List<String>): List<String>? = withNative {
+        val payload = json.encodeToString(ListSerializer(String.serializer()), origins)
+        json.decodeFromString(ListSerializer(String.serializer()), OpenCodeCore.redeemOrigins(payload))
+    }
+
     fun normalizeOrigin(input: String): CoreParsedOrigin? = withNative {
         json.decodeFromString(CoreParsedOrigin.serializer(), OpenCodeCore.normalizeOrigin(input))
     }
@@ -88,6 +98,10 @@ object ClientCoreBridge {
         OpenCodeCore.healMarkdownTail(input)
     }
 
+    fun repairMermaid(input: String): String? = withNative {
+        OpenCodeCore.repairMermaid(input)
+    }
+
     fun highlightCode(code: String, language: String? = null): CoreHighlightResult? = withNative {
         json.decodeFromString(CoreHighlightResult.serializer(), OpenCodeCore.highlightCode(code, language))
     }
@@ -108,6 +122,10 @@ object ClientCoreBridge {
     fun classifyRunError(request: CoreRunErrorRequest): CoreRunErrorClassification? = withNative {
         val payload = json.encodeToString(CoreRunErrorRequest.serializer(), request)
         json.decodeFromString(CoreRunErrorClassification.serializer(), OpenCodeCore.classifyRunError(payload))
+    }
+
+    fun unwrapErrorMessage(input: String): String? = withNative {
+        OpenCodeCore.unwrapErrorMessage(input)
     }
 
     fun pickModels(request: CorePickModelsRequest): CorePickModelsResult? = withNative {

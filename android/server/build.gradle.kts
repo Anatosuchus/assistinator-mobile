@@ -5,6 +5,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
@@ -37,6 +38,15 @@ abstract class RustClientCoreLibsTask : DefaultTask() {
     @get:Input
     abstract val devMode: Property<Boolean>
 
+    @get:Input
+    abstract val requireNativeCore: Property<Boolean>
+
+    @get:Input
+    abstract val explicitClientCoreDir: Property<Boolean>
+
+    @get:Internal
+    abstract val cargoTargetDir: DirectoryProperty
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -46,9 +56,20 @@ abstract class RustClientCoreLibsTask : DefaultTask() {
         outDir.deleteRecursively()
         outDir.mkdirs()
 
-        val repoPath = clientCoreDir.orNull?.takeIf { it.isNotBlank() } ?: return
-        val repoDir = File(repoPath)
-        if (!repoDir.isDirectory) return
+        val strict = explicitClientCoreDir.get() || requireNativeCore.get()
+        val repoPath = clientCoreDir.orNull?.trim().orEmpty()
+        val repoDir = repoPath.takeIf { it.isNotEmpty() }?.let(::File)
+        if (repoDir == null || !repoDir.isDirectory) {
+            if (strict) {
+                val reason = if (repoPath.isEmpty()) {
+                    "CLIENT_CORE_RS_DIR is not set and the sibling client-core-rs checkout is missing"
+                } else {
+                    "client-core-rs directory does not exist: $repoPath"
+                }
+                throw GradleException("Cannot package native client core: $reason")
+            }
+            return
+        }
 
         val expectedRev = clientCoreRev.get()
         if (expectedRev.isNotBlank() && File(repoDir, ".git").exists()) {
@@ -66,9 +87,20 @@ abstract class RustClientCoreLibsTask : DefaultTask() {
 
         val isDev = devMode.get()
         val buildScript = File(repoDir, "scripts/build-android-libs.sh")
-        if (!buildScript.isFile) return
+        if (!buildScript.isFile) {
+            if (strict) {
+                throw GradleException("Cannot package native client core: missing build script ${buildScript.absolutePath}")
+            }
+            return
+        }
+
+        val targetDir = cargoTargetDir.get().asFile
+        val sourceDir = File(targetDir, if (isDev) "android/jniLibs-dev" else "android/jniLibs")
+        sourceDir.deleteRecursively()
+        targetDir.mkdirs()
         execOperations.exec {
             workingDir = repoDir
+            environment("CARGO_TARGET_DIR", targetDir.absolutePath)
             if (isDev) {
                 commandLine("bash", buildScript.absolutePath, "--dev")
             } else {
@@ -76,23 +108,34 @@ abstract class RustClientCoreLibsTask : DefaultTask() {
             }
         }
 
-        val sourceDir = File(repoDir, if (isDev) "target/android/jniLibs-dev" else "target/android/jniLibs")
-        if (sourceDir.isDirectory) {
-            sourceDir.copyRecursively(outDir, overwrite = true)
+        val requiredAbis = listOf("arm64-v8a", "x86_64")
+        val missing = requiredAbis.filterNot { File(sourceDir, "$it/libopencode_core.so").isFile }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "client-core-rs build did not produce libopencode_core.so for ${missing.joinToString()} in $sourceDir",
+            )
+        }
+        for (abi in requiredAbis) {
+            val destination = File(outDir, abi)
+            destination.mkdirs()
+            File(sourceDir, "$abi/libopencode_core.so").copyTo(File(destination, "libopencode_core.so"), overwrite = true)
         }
     }
 }
 
-val resolvedClientCoreDir = providers.environmentVariable("CLIENT_CORE_RS_DIR")
-    .orElse(
-        providers.provider {
-            val sibling = project.projectDir.resolve("../../../client-core-rs").canonicalFile
-            if (sibling.isDirectory) sibling.absolutePath else ""
-        },
-    )
+val explicitClientCoreDirEnv = providers.environmentVariable("CLIENT_CORE_RS_DIR")
+val requireNativePackaging = providers.gradleProperty("opencode.requireNativeCore")
+    .map { it.equals("true", ignoreCase = true) }
+    .orElse(false)
+val resolvedClientCoreDir = explicitClientCoreDirEnv.orElse(
+    providers.provider {
+        val sibling = project.projectDir.resolve("../../../client-core-rs").canonicalFile
+        if (sibling.isDirectory) sibling.absolutePath else ""
+    },
+)
 
 val pinnedClientCoreRev = providers.gradleProperty("opencode.clientCoreRev")
-    .orElse("4796870fd0f803f738211e79245be70d8017389d")
+    .orElse("72eacd3bbc7b33b8520b584ebe70364c0f774835")
 
 val clientCoreSourceInputs = providers.provider {
     val path = resolvedClientCoreDir.orNull?.takeIf { it.isNotBlank() } ?: return@provider emptyList<File>()
@@ -115,6 +158,9 @@ val rustClientCoreLibsDev = tasks.register<RustClientCoreLibsTask>("rustClientCo
     sourceInputs.from(clientCoreSourceInputs)
     clientCoreRev.set(pinnedClientCoreRev)
     devMode.set(true)
+    requireNativeCore.set(requireNativePackaging)
+    explicitClientCoreDir.set(explicitClientCoreDirEnv.isPresent)
+    cargoTargetDir.set(layout.buildDirectory.dir("cargo/client-core-debug"))
     outputDir.set(layout.buildDirectory.dir("generated/rustJniLibs/debug"))
 }
 
@@ -123,6 +169,9 @@ val rustClientCoreLibsRelease = tasks.register<RustClientCoreLibsTask>("rustClie
     sourceInputs.from(clientCoreSourceInputs)
     clientCoreRev.set(pinnedClientCoreRev)
     devMode.set(false)
+    requireNativeCore.set(requireNativePackaging)
+    explicitClientCoreDir.set(explicitClientCoreDirEnv.isPresent)
+    cargoTargetDir.set(layout.buildDirectory.dir("cargo/client-core-release"))
     outputDir.set(layout.buildDirectory.dir("generated/rustJniLibs/release"))
 }
 

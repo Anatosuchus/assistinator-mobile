@@ -232,7 +232,10 @@ private fun runErrorAction(raw: String): OpenCodeRunError.Action? = when (raw) {
 }
 
 /** A provider's JSON error body as the words inside it (desktop `unwrapErrorMessage`). */
-internal fun unwrapErrorMessage(message: String): String {
+internal fun unwrapErrorMessage(message: String): String =
+    ClientCoreBridge.unwrapErrorMessage(message) ?: unwrapErrorMessageKotlin(message)
+
+internal fun unwrapErrorMessageKotlin(message: String): String {
     val text = message.replace(Regex("^Error:\\s*"), "").trim()
     var json = parsedJson(text)
     if (json == null) {

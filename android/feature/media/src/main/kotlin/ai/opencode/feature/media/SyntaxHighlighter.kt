@@ -34,6 +34,28 @@ object SyntaxHighlighter {
     /** Overall byte budget per highlight call, shared by code blocks and the file viewer. */
     const val maxHighlightedUTF8Bytes = 128 * 1024
 
+    /** Fence info-string tags representing plain text or prose rather than code. */
+    val plainTextLanguages: Set<String> = setOf(
+        "text", "txt", "plaintext", "plain", "none", "nohighlight", "no-highlight",
+        "raw", "ascii", "output", "log", "md", "markdown", "mdx", "csv", "tsv", "rtf",
+    )
+
+    /** True when a fence or file carries plain text (unlabelled, whitespace-only or a plain tag). */
+    fun isPlainText(language: String?): Boolean {
+        val name = normalizedLanguage(language) ?: return true
+        return name in plainTextLanguages
+    }
+
+    private fun normalizedLanguage(hint: String?): String? {
+        val text = hint ?: return null
+        var start = 0
+        while (start < text.length && text[start].isWhitespace()) start += 1
+        if (start == text.length) return null
+        var end = start
+        while (end < text.length && !text[end].isWhitespace()) end += 1
+        return text.substring(start, end).lowercase()
+    }
+
     enum class TokenKind { Keyword, String, Number, Comment, Type }
 
     /** One coloured run, `[start, end)` in UTF-16 offsets of the highlighted source. */
@@ -110,15 +132,14 @@ object SyntaxHighlighter {
         language: String?,
         onToken: (start: Int, end: Int, kind: TokenKind) -> Unit,
     ) {
-        if (source.isEmpty() || maxUTF8Bytes <= 0) return
-        if (maxUTF8Bytes == maxHighlightedUTF8Bytes) {
-            nativeTokens(source, language)?.let { tokens ->
-                for (token in tokens) if (token.end > token.start) onToken(token.start, token.end, token.kind)
-                return
-            }
-        }
+        if (source.isEmpty() || maxUTF8Bytes <= 0 || isPlainText(language)) return
         val endIndex = highlightEndIndex(source, maxUTF8Bytes)
         if (endIndex <= 0) return
+        val prefix = source.substring(0, endIndex)
+        nativeTokens(prefix, language)?.let { tokens ->
+            for (token in tokens) if (token.end > token.start) onToken(token.start, token.end, token.kind)
+            return
+        }
         scanTokens(source, endIndex, Language(language), onToken = { start, end, kind -> if (end > start) onToken(start, end, kind) }, onSafeNewline = {})
     }
 
@@ -129,10 +150,8 @@ object SyntaxHighlighter {
         maxUTF8Bytes: Int = maxHighlightedUTF8Bytes,
         previous: Previous?,
     ): Result {
-        if (previous != null && maxUTF8Bytes == maxHighlightedUTF8Bytes) {
-            nativeResult(code, language, computeSafePrefix = true)?.let { return it }
-        }
-        if (previous != null && previous.safePrefixUTF8Count > 0) {
+        if (isPlainText(language)) return Result(emptyList(), 0, emptyList())
+        if (previous != null && previous.safePrefixUTF8Count > 0 && previous.safePrefixUTF8Count <= maxUTF8Bytes) {
             val split = utf16Offset(code, previous.safePrefixUTF8Count)
             val previousSplit = utf16Offset(previous.source, previous.safePrefixUTF8Count)
             if (split != null && previousSplit != null && split == previousSplit && code.regionMatches(0, previous.source, 0, split)) {
@@ -157,11 +176,13 @@ object SyntaxHighlighter {
         maxUTF8Bytes: Int = maxHighlightedUTF8Bytes,
         computeSafePrefix: Boolean = true,
     ): Result {
-        if (code.isEmpty() || maxUTF8Bytes <= 0) return Result(emptyList(), 0, emptyList())
-        if (maxUTF8Bytes == maxHighlightedUTF8Bytes) {
-            nativeResult(code, language, computeSafePrefix)?.let { return it }
-        }
+        if (code.isEmpty() || maxUTF8Bytes <= 0 || isPlainText(language)) return Result(emptyList(), 0, emptyList())
         val endLimit = highlightEndIndex(code, maxUTF8Bytes)
+        val prefix = code.substring(0, endLimit)
+        nativeTokens(prefix, language)?.let { tokens ->
+            if (!computeSafePrefix) return Result(tokens, 0, emptyList())
+            return resultWithSafePrefix(code, endLimit, tokens)
+        }
         val tokens = ArrayList<Token>()
         var lastSafeNewlineEnd = -1
         scanTokens(
@@ -179,19 +200,16 @@ object SyntaxHighlighter {
     }
 
     private fun nativeTokens(code: String, language: String?): List<Token>? {
-        if (code.isEmpty() || code.length > maxHighlightedUTF8Bytes) return null
+        if (code.isEmpty()) return null
         val result = ClientCoreBridge.highlightCode(code, language) ?: return null
-        if (result.truncatedAt != null) return null
         return convertNativeTokens(code, result.tokens)
     }
 
-    private fun nativeResult(code: String, language: String?, computeSafePrefix: Boolean): Result? {
-        val tokens = nativeTokens(code, language) ?: return null
-        if (!computeSafePrefix) return Result(tokens, 0, emptyList())
+    private fun resultWithSafePrefix(code: String, prefixEnd: Int, tokens: List<Token>): Result {
         var lastSafeNewlineEnd = -1
         var tokenIndex = 0
         var newline = code.indexOf('\n')
-        while (newline >= 0) {
+        while (newline >= 0 && newline < prefixEnd) {
             while (tokenIndex < tokens.size && tokens[tokenIndex].end <= newline) tokenIndex += 1
             val covered = tokenIndex < tokens.size && tokens[tokenIndex].start <= newline && newline < tokens[tokenIndex].end
             if (!covered) lastSafeNewlineEnd = newline + 1
@@ -495,7 +513,7 @@ object SyntaxHighlighter {
         val singleQuoteStrings: Boolean
 
         init {
-            when (hint?.lowercase()) {
+            when (normalizedLanguage(hint)) {
                 "swift" -> {
                     keywords = swiftKeywords; slashComments = true; hashComments = false; singleQuoteStrings = false
                 }
