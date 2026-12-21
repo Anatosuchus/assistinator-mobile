@@ -5,6 +5,10 @@ import ai.opencode.core.dependencies.DependencyValues
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.log.AppLog
 import ai.opencode.core.log.logSummary
+import ai.opencode.server.ClientCoreBridge
+import ai.opencode.server.CoreEvaluateRetryRequest
+import ai.opencode.server.CoreRetryDecision
+import ai.opencode.server.CoreRetryOutcome
 import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.TaskLocal
 import ai.opencode.server.UrlErrorCode
@@ -169,6 +173,17 @@ data class RetryPolicy(
     }
 }
 
+private val RetryPolicy.corePolicyName: String?
+    get() = when (this) {
+        RetryPolicy.request -> "request"
+        RetryPolicy.send -> "send"
+        RetryPolicy.once -> "once"
+        RetryPolicy.stream -> "stream"
+        RetryPolicy.streamOverflow -> "stream_overflow"
+        RetryPolicy.sessionWait -> "session_wait"
+        else -> null
+    }
+
 /** Whether a failed attempt should be sent again, and how soon at the earliest. */
 sealed interface RetryVerdict {
     data class Transient(val retryAfter: Duration?) : RetryVerdict
@@ -190,6 +205,31 @@ sealed interface RetryVerdict {
 fun OpenCodeClientError.retryVerdict(idempotency: RequestIdempotency): RetryVerdict {
     if (isUnsupported) return RetryVerdict.Permanent
     val after = retryAfter?.let { Math.round(it * 1000).milliseconds }
+    if (after != null && after > 30.seconds) return retryVerdictKotlin(idempotency)
+    val outcome = when {
+        transport != null -> CoreRetryOutcome.Transport(transport.coreRetryValue())
+        statusCode != null && statusCode in 0..65535 -> CoreRetryOutcome.HttpStatus(status = statusCode, retryAfterMs = after?.inWholeMilliseconds)
+        else -> null
+    } ?: return retryVerdictKotlin(idempotency)
+    val native = ClientCoreBridge.evaluateRetry(
+        CoreEvaluateRetryRequest(
+            policy = "request",
+            idempotency = if (idempotency == RequestIdempotency.Idempotent) "idempotent" else "unsafe",
+            attempt = 1,
+            elapsedMs = 0L,
+            outcome = outcome,
+            jitterUnit = 0.5,
+        ),
+    ) ?: return retryVerdictKotlin(idempotency)
+    return when (native) {
+        is CoreRetryDecision.Retry -> RetryVerdict.Transient(after)
+        is CoreRetryDecision.GiveUp -> RetryVerdict.Permanent
+    }
+}
+
+internal fun OpenCodeClientError.retryVerdictKotlin(idempotency: RequestIdempotency): RetryVerdict {
+    if (isUnsupported) return RetryVerdict.Permanent
+    val after = retryAfter?.let { Math.round(it * 1000).milliseconds }
     transport?.let {
         return if (it == TransportFailure.NotSent || idempotency == RequestIdempotency.Idempotent) {
             RetryVerdict.Transient(after)
@@ -202,6 +242,12 @@ fun OpenCodeClientError.retryVerdict(idempotency: RequestIdempotency): RetryVerd
             if (idempotency == RequestIdempotency.Idempotent) RetryVerdict.Transient(after) else RetryVerdict.Permanent
         else -> RetryVerdict.Permanent
     }
+}
+
+private fun TransportFailure.coreRetryValue(): String = when (this) {
+    TransportFailure.NotSent -> "not_sent"
+    TransportFailure.Interrupted -> "interrupted"
+    TransportFailure.TimedOut -> "timed_out"
 }
 
 /** The pure decision of one retry loop. Holds no clock and no randomness. */
@@ -219,7 +265,45 @@ class RetryBackoff(val policy: RetryPolicy) {
     private var slowFailures = 0
 
     /** [elapsed] is the time since the first failure; [unit] a random value in 0..<1. */
-    fun decide(verdict: RetryVerdict, elapsed: Duration, offline: Boolean, unit: Double): Decision {
+    fun decide(verdict: RetryVerdict, elapsed: Duration, offline: Boolean, unit: Double): Decision =
+        decideNative(verdict, elapsed, offline, unit) ?: decideKotlin(verdict, elapsed, offline, unit)
+
+    private fun decideNative(verdict: RetryVerdict, elapsed: Duration, offline: Boolean, unit: Double): Decision? {
+        if (verdict !is RetryVerdict.Transient) return null
+        val policyName = policy.corePolicyName ?: return null
+        val remaining = policy.retryWindow?.let { it - elapsed }
+        if (remaining != null && remaining <= Duration.ZERO) return null
+        if (offline && policy.waitsForNetwork) return null
+        if (elapsed.isNegative()) return null
+        val elapsedMs = elapsed.inWholeMilliseconds
+        if (elapsedMs < 0 || elapsed != elapsedMs.milliseconds) return null
+        val retryAfter = verdict.retryAfter
+        if (retryAfter != null && (retryAfter.isNegative() || retryAfter != retryAfter.inWholeMilliseconds.milliseconds)) return null
+        val nextAttempt = failures + 1
+        val fastWindow = policy.fastWindow
+        val slowWindow = fastWindow != null && elapsed > fastWindow
+        val hitsMaxAttempts = policy.maxAttempts?.let { nextAttempt >= it } == true
+        val decision = ClientCoreBridge.evaluateRetry(
+            CoreEvaluateRetryRequest(
+                policy = policyName,
+                idempotency = "idempotent",
+                attempt = nextAttempt,
+                slowAttempt = if (slowWindow) slowFailures + 1 else null,
+                elapsedMs = elapsedMs,
+                offline = false,
+                outcome = CoreRetryOutcome.HttpStatus(status = 503, retryAfterMs = retryAfter?.inWholeMilliseconds),
+                jitterUnit = unit,
+            ),
+        ) ?: return null
+        failures += 1
+        if (slowWindow && !hitsMaxAttempts) slowFailures += 1
+        return when (decision) {
+            is CoreRetryDecision.Retry -> Decision.Retry(decision.delayMs.milliseconds)
+            is CoreRetryDecision.GiveUp -> Decision.GiveUp
+        }
+    }
+
+    internal fun decideKotlin(verdict: RetryVerdict, elapsed: Duration, offline: Boolean, unit: Double): Decision {
         if (verdict !is RetryVerdict.Transient) return Decision.GiveUp
         val remaining = policy.retryWindow?.let { it - elapsed }
         if (remaining != null && remaining <= Duration.ZERO) return Decision.GiveUp

@@ -1,6 +1,8 @@
 package ai.opencode.feature.media
 
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.server.ClientCoreBridge
+import ai.opencode.server.CoreHighlightToken
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -109,6 +111,12 @@ object SyntaxHighlighter {
         onToken: (start: Int, end: Int, kind: TokenKind) -> Unit,
     ) {
         if (source.isEmpty() || maxUTF8Bytes <= 0) return
+        if (maxUTF8Bytes == maxHighlightedUTF8Bytes) {
+            nativeTokens(source, language)?.let { tokens ->
+                for (token in tokens) if (token.end > token.start) onToken(token.start, token.end, token.kind)
+                return
+            }
+        }
         val endIndex = highlightEndIndex(source, maxUTF8Bytes)
         if (endIndex <= 0) return
         scanTokens(source, endIndex, Language(language), onToken = { start, end, kind -> if (end > start) onToken(start, end, kind) }, onSafeNewline = {})
@@ -121,6 +129,9 @@ object SyntaxHighlighter {
         maxUTF8Bytes: Int = maxHighlightedUTF8Bytes,
         previous: Previous?,
     ): Result {
+        if (previous != null && maxUTF8Bytes == maxHighlightedUTF8Bytes) {
+            nativeResult(code, language, computeSafePrefix = true)?.let { return it }
+        }
         if (previous != null && previous.safePrefixUTF8Count > 0) {
             val split = utf16Offset(code, previous.safePrefixUTF8Count)
             val previousSplit = utf16Offset(previous.source, previous.safePrefixUTF8Count)
@@ -147,6 +158,9 @@ object SyntaxHighlighter {
         computeSafePrefix: Boolean = true,
     ): Result {
         if (code.isEmpty() || maxUTF8Bytes <= 0) return Result(emptyList(), 0, emptyList())
+        if (maxUTF8Bytes == maxHighlightedUTF8Bytes) {
+            nativeResult(code, language, computeSafePrefix)?.let { return it }
+        }
         val endLimit = highlightEndIndex(code, maxUTF8Bytes)
         val tokens = ArrayList<Token>()
         var lastSafeNewlineEnd = -1
@@ -162,6 +176,71 @@ object SyntaxHighlighter {
             return Result(tokens, utf8Count, safeTokens)
         }
         return Result(tokens, 0, emptyList())
+    }
+
+    private fun nativeTokens(code: String, language: String?): List<Token>? {
+        if (code.isEmpty() || code.length > maxHighlightedUTF8Bytes) return null
+        val result = ClientCoreBridge.highlightCode(code, language) ?: return null
+        if (result.truncatedAt != null) return null
+        return convertNativeTokens(code, result.tokens)
+    }
+
+    private fun nativeResult(code: String, language: String?, computeSafePrefix: Boolean): Result? {
+        val tokens = nativeTokens(code, language) ?: return null
+        if (!computeSafePrefix) return Result(tokens, 0, emptyList())
+        var lastSafeNewlineEnd = -1
+        var tokenIndex = 0
+        var newline = code.indexOf('\n')
+        while (newline >= 0) {
+            while (tokenIndex < tokens.size && tokens[tokenIndex].end <= newline) tokenIndex += 1
+            val covered = tokenIndex < tokens.size && tokens[tokenIndex].start <= newline && newline < tokens[tokenIndex].end
+            if (!covered) lastSafeNewlineEnd = newline + 1
+            newline = code.indexOf('\n', newline + 1)
+        }
+        if (lastSafeNewlineEnd < 0) return Result(tokens, 0, emptyList())
+        val utf8Count = utf8Length(code, 0, lastSafeNewlineEnd)
+        val safeTokens = if (lastSafeNewlineEnd == code.length) tokens else tokens.filter { it.start < lastSafeNewlineEnd }
+        return Result(tokens, utf8Count, safeTokens)
+    }
+
+    private fun convertNativeTokens(code: String, tokens: List<CoreHighlightToken>): List<Token>? {
+        val result = ArrayList<Token>(tokens.size)
+        var charIndex = 0
+        var bytePos = 0
+        var utf16Pos = 0
+        fun advanceTo(target: Int): Int? {
+            if (target < bytePos) return null
+            while (bytePos < target) {
+                if (charIndex >= code.length) return null
+                val cp = code.codePointAt(charIndex)
+                val chars = Character.charCount(cp)
+                val bytes = when {
+                    cp < 0x80 -> 1
+                    cp < 0x800 -> 2
+                    cp < 0x10000 -> 3
+                    else -> 4
+                }
+                if (bytePos + bytes > target) return null
+                bytePos += bytes
+                utf16Pos += chars
+                charIndex += chars
+            }
+            return utf16Pos
+        }
+        for (token in tokens) {
+            val start = advanceTo(token.start) ?: return null
+            val end = advanceTo(token.end) ?: return null
+            val kind = when (token.kind) {
+                "Keyword" -> TokenKind.Keyword
+                "String" -> TokenKind.String
+                "Number" -> TokenKind.Number
+                "Comment" -> TokenKind.Comment
+                "Type" -> TokenKind.Type
+                else -> return null
+            }
+            if (end > start) result += Token(start, end, kind)
+        }
+        return result
     }
 
     // region Budgets (UTF-8 bytes over UTF-16 offsets)

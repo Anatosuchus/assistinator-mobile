@@ -1,5 +1,7 @@
 package ai.opencode.server.model
 
+import ai.opencode.server.ClientCoreBridge
+
 /**
  * A file on one of the machines paired with the server, or in one of its workspaces, as the agent names it:
  * `lnx:/home/kit/a.mp4`, `win:C:\Users\kit\a.png`, `mac:~/a.png`, `wrk_01JQ7Z:/workspace/a.txt`. Same rules as
@@ -35,6 +37,11 @@ data class MachinePath(val machine: String, val path: String) {
 
         /** The machine path [text] names, or null for a local path, a Windows drive (`C:` is too short a name), a share, or a URL. */
         fun parse(text: String): MachinePath? {
+            if (!ClientCoreBridge.isNativeAvailable) return parseKotlin(text)
+            return ClientCoreBridge.parseMachinePath(text)?.let { MachinePath(it.machine, it.path) }
+        }
+
+        internal fun parseKotlin(text: String): MachinePath? {
             val colon = text.indexOf(':')
             if (colon <= 1) return null
             val machine = text.substring(0, colon)

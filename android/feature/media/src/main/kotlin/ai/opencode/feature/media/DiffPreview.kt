@@ -3,6 +3,7 @@ package ai.opencode.feature.media
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.server.ClientCoreBridge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,8 +58,26 @@ object DiffPreviewLines {
     data class Line(val kind: Kind, val text: String)
 
     fun lines(patch: String, limit: Int = 60): List<Line> {
+        val native = ClientCoreBridge.diffPreviewLines(patch, limit)?.map { line ->
+            val kind = when (line.kind) {
+                "Added" -> Kind.Added
+                "Removed" -> Kind.Removed
+                "Hunk" -> Kind.Hunk
+                "Context" -> Kind.Context
+                else -> return@map null
+            }
+            Line(kind, line.text)
+        }
+        if (native != null && native.all { it != null }) return native.filterNotNull()
+        return linesKotlin(patch, limit)
+    }
+
+    internal fun linesKotlin(patch: String, limit: Int = 60): List<Line> {
+        if (limit <= 0) return emptyList()
+        val trimmed = if (patch.endsWith("\n")) patch.dropLast(1) else patch
         val result = mutableListOf<Line>()
-        for (line in patch.split("\n")) {
+        for (raw in trimmed.split("\n")) {
+            val line = if (raw.endsWith("\r")) raw.dropLast(1) else raw
             if (line.startsWith("Index:") || line.startsWith("===") || line.startsWith("---") || line.startsWith("+++") || line.startsWith("\\")) continue
             val kind = when {
                 line.startsWith("@@") -> Kind.Hunk
@@ -66,11 +85,11 @@ object DiffPreviewLines {
                 line.startsWith("-") -> Kind.Removed
                 else -> Kind.Context
             }
-            if (kind == Kind.Context && line.isEmpty() && result.isEmpty()) continue
+            if (kind == Kind.Context && line.trim().isEmpty() && result.isEmpty()) continue
             result += Line(kind, line)
-            if (result.size == limit) break
+            if (result.size >= limit) break
         }
-        while (result.lastOrNull()?.let { it.kind == Kind.Context && it.text.isEmpty() } == true) result.removeAt(result.lastIndex)
+        while (result.lastOrNull()?.let { it.kind == Kind.Context && it.text.trim().isEmpty() } == true) result.removeAt(result.lastIndex)
         return result
     }
 

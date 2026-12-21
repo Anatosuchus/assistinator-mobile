@@ -7,7 +7,7 @@ package ai.opencode.core.native
  * where the Android shared library may be absent (such as host JVM unit tests).
  */
 object Native {
-    const val ABI: Int = 1
+    const val ABI: Int = 2
 
     @Volatile
     private var loadAttempted: Boolean = false
@@ -61,6 +61,11 @@ object Native {
     external fun highlightCode(code: String, language: String?): String?
     external fun parseUnifiedDiff(patch: String): String?
     external fun diffPreviewLines(patch: String, limit: Int): String?
+    external fun projectInbox(requestJson: String): String?
+    external fun contextUsage(requestJson: String): String?
+    external fun classifyRunError(requestJson: String): String?
+    external fun parseMachinePath(input: String): String?
+    external fun pickModels(requestJson: String): String?
     external fun rankModels(requestJson: String): String?
     external fun fuzzySearch(requestJson: String): String?
     external fun detectAutocomplete(requestJson: String): String?

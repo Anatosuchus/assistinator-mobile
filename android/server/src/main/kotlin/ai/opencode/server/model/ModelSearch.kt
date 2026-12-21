@@ -1,5 +1,8 @@
 package ai.opencode.server.model
 
+import ai.opencode.server.ClientCoreBridge
+import ai.opencode.server.CorePickModelsRequest
+import ai.opencode.server.CorePickerModel
 import java.text.Normalizer
 
 /**
@@ -82,7 +85,24 @@ object ModelSearch {
         favorites: Set<String> = emptySet(),
         recents: List<String> = emptyList(),
     ): ResolvedPick? {
-        val top = rank(models, query, favorites, recents, parseLevel = true).firstOrNull() ?: return null
+        val native = ClientCoreBridge.pickModels(
+            pickerRequest(models, query, favorites, recents, parseLevel = true),
+        )
+        if (native != null) {
+            val pick = native.pick ?: return null
+            if (pick.modelIndex !in models.indices) return resolvePickKotlin(models, query, favorites, recents)
+            return ResolvedPick(models[pick.modelIndex], pick.variant, pick.hasExplicitLevel)
+        }
+        return resolvePickKotlin(models, query, favorites, recents)
+    }
+
+    internal fun resolvePickKotlin(
+        models: List<OpenCodeModel>,
+        query: String,
+        favorites: Set<String> = emptySet(),
+        recents: List<String> = emptyList(),
+    ): ResolvedPick? {
+        val top = rankKotlin(models, query, favorites, recents, parseLevel = true).firstOrNull() ?: return null
         val requested = parseLevelQuery(query).level
         if (requested != null) return ResolvedPick(top, resolveVariant(requested, top), true)
         return ResolvedPick(top, null, false)
@@ -98,6 +118,41 @@ object ModelSearch {
 
     /** [parseLevel] (One Picker only) also scores the query without a level word, favouring models that offer that level. */
     fun rank(
+        models: List<OpenCodeModel>,
+        query: String,
+        favorites: Set<String> = emptySet(),
+        recents: List<String> = emptyList(),
+        parseLevel: Boolean = false,
+    ): List<OpenCodeModel> {
+        val native = ClientCoreBridge.pickModels(pickerRequest(models, query, favorites, recents, parseLevel))
+        if (native != null && native.ranked.all { it in models.indices }) return native.ranked.map { models[it] }
+        return rankKotlin(models, query, favorites, recents, parseLevel)
+    }
+
+    private fun pickerRequest(
+        models: List<OpenCodeModel>,
+        query: String,
+        favorites: Set<String>,
+        recents: List<String>,
+        parseLevel: Boolean,
+    ): CorePickModelsRequest = CorePickModelsRequest(
+        query = query,
+        models = models.map { CorePickerModel(
+            modelId = it.modelID,
+            providerId = it.providerID,
+            name = it.name,
+            variants = it.variants,
+            catalogId = it.catalogID,
+            canonicalProviderId = it.canonicalProviderID,
+            providerName = it.providerName,
+        ) },
+        favorites = favorites.toList(),
+        recents = recents,
+        parseLevel = parseLevel,
+        compact = true,
+    )
+
+    internal fun rankKotlin(
         models: List<OpenCodeModel>,
         query: String,
         favorites: Set<String> = emptySet(),

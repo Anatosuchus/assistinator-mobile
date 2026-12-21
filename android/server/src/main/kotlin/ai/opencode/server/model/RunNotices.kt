@@ -4,6 +4,8 @@ import ai.opencode.core.R as CoreR
 import ai.opencode.core.sharing.InstantSerializer
 import ai.opencode.core.strings.localized
 import ai.opencode.core.strings.localizedPlural
+import ai.opencode.server.ClientCoreBridge
+import ai.opencode.server.CoreRunErrorRequest
 import ai.opencode.server.R
 import androidx.annotation.StringRes
 import kotlinx.serialization.SerialName
@@ -185,6 +187,15 @@ data class OpenCodeRunError(
     /** Every action that could help, the line's own first. */
     val actions: List<Action>
         get() {
+            val native = ClientCoreBridge.classifyRunError(CoreRunErrorRequest(type, message, status))?.let { result ->
+                val mapped = result.actions.mapNotNull(::runErrorAction)
+                mapped.takeIf { it.size == result.actions.size }
+            }
+            return native ?: actionsKotlin
+        }
+
+    internal val actionsKotlin: List<Action>
+        get() {
             if (isStop) return emptyList()
             val all = listOfNotNull(action).toMutableList()
             for (other in listOf(Action.TryAgain, Action.Edit, Action.SwitchModel)) if (other !in all) all += other
@@ -210,6 +221,14 @@ data class OpenCodeRunError(
         }
 
     private val isOverloaded: Boolean get() = status == 529 || message.lowercase().contains("overloaded")
+}
+
+private fun runErrorAction(raw: String): OpenCodeRunError.Action? = when (raw) {
+    "tryAgain" -> OpenCodeRunError.Action.TryAgain
+    "edit" -> OpenCodeRunError.Action.Edit
+    "compact" -> OpenCodeRunError.Action.Compact
+    "switchModel" -> OpenCodeRunError.Action.SwitchModel
+    else -> null
 }
 
 /** A provider's JSON error body as the words inside it (desktop `unwrapErrorMessage`). */

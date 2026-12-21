@@ -100,6 +100,21 @@ object ClientCoreBridge {
         json.decodeFromString(ListSerializer(CoreDiffLine.serializer()), OpenCodeCore.diffPreviewLines(patch, limit))
     }
 
+    fun parseMachinePath(input: String): CoreMachinePath? = withNative {
+        val element = json.parseToJsonElement(OpenCodeCore.parseMachinePath(input))
+        if (element is JsonNull) null else json.decodeFromJsonElement(CoreMachinePath.serializer(), element)
+    }
+
+    fun classifyRunError(request: CoreRunErrorRequest): CoreRunErrorClassification? = withNative {
+        val payload = json.encodeToString(CoreRunErrorRequest.serializer(), request)
+        json.decodeFromString(CoreRunErrorClassification.serializer(), OpenCodeCore.classifyRunError(payload))
+    }
+
+    fun pickModels(request: CorePickModelsRequest): CorePickModelsResult? = withNative {
+        val payload = json.encodeToString(CorePickModelsRequest.serializer(), request)
+        json.decodeFromString(CorePickModelsResult.serializer(), OpenCodeCore.pickModels(payload))
+    }
+
     fun rankModels(request: CoreRankModelsRequest): List<CoreRankedModel>? = withNative {
         val payload = json.encodeToString(CoreRankModelsRequest.serializer(), request)
         decodeRankedModels(OpenCodeCore.rankModels(payload))
@@ -309,4 +324,79 @@ data class CoreDetectedTrigger(
     val replaceStart: Int,
     @SerialName("replace_end")
     val replaceEnd: Int,
+)
+
+@Serializable
+data class CoreMachinePath(
+    val machine: String,
+    val path: String,
+)
+
+@Serializable
+data class CoreRunErrorRequest(
+    val type: String,
+    val message: String,
+    val status: Int? = null,
+)
+
+@Serializable
+data class CoreRunErrorClassification(
+    val category: String,
+    val actions: List<String> = emptyList(),
+)
+
+@Serializable
+data class CorePickerModel(
+    @SerialName("modelId")
+    val modelId: String,
+    @SerialName("providerId")
+    val providerId: String,
+    val name: String,
+    val variants: List<String> = emptyList(),
+    @SerialName("catalogId")
+    val catalogId: String? = null,
+    @SerialName("canonicalProviderId")
+    val canonicalProviderId: String? = null,
+    @SerialName("providerName")
+    val providerName: String? = null,
+)
+
+@Serializable
+data class CorePickModelsRequest(
+    val query: String,
+    val models: List<CorePickerModel>,
+    val favorites: List<String> = emptyList(),
+    val recents: List<String> = emptyList(),
+    @SerialName("currentModelId")
+    val currentModelId: String? = null,
+    @SerialName("currentVariant")
+    val currentVariant: String? = null,
+    @SerialName("modelVariants")
+    val modelVariants: Map<String, String> = emptyMap(),
+    @SerialName("recentLimit")
+    val recentLimit: Int = 3,
+    @SerialName("showsAllModels")
+    val showsAllModels: Boolean = true,
+    @SerialName("parseLevel")
+    val parseLevel: Boolean = false,
+    val compact: Boolean? = null,
+)
+
+@Serializable
+data class CoreModelPick(
+    @SerialName("modelIndex")
+    val modelIndex: Int,
+    val variant: String? = null,
+    @SerialName("hasExplicitLevel")
+    val hasExplicitLevel: Boolean = false,
+)
+
+@Serializable
+data class CorePickModelsResult(
+    val ranked: List<Int> = emptyList(),
+    val pick: CoreModelPick? = null,
+    @SerialName("parsedLevel")
+    val parsedLevel: String? = null,
+    @SerialName("parsedTerms")
+    val parsedTerms: List<String> = emptyList(),
 )

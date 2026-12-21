@@ -9,16 +9,18 @@ import ai.opencode.server.OpenCodeLiveContentEvent.ReasoningStarted
 import ai.opencode.server.OpenCodeLiveContentEvent.TextDelta
 import ai.opencode.server.OpenCodeLiveContentEvent.TextStarted
 import ai.opencode.server.OpenCodeLiveContentEvent.ToolInputDelta
+import ai.opencode.server.model.MachinePath
 import ai.opencode.server.model.ModelProviderGroup
 import ai.opencode.server.model.ModelSearch
 import ai.opencode.server.model.OpenCodeModel
+import ai.opencode.server.model.OpenCodeRunError
 import ai.opencode.server.model.trimmedWhitespace
 import ai.opencode.server.retry.RequestIdempotency
 import ai.opencode.server.retry.RetryBackoff
 import ai.opencode.server.retry.RetryPolicy
 import ai.opencode.server.retry.RetryVerdict
 import ai.opencode.server.retry.TransportFailure
-import ai.opencode.server.retry.retryVerdict
+import ai.opencode.server.retry.retryVerdictKotlin
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -231,7 +233,7 @@ class ClientCoreParityTest {
 
         val mismatches = mutableListOf<String>()
         for ((label, server) in profiles) {
-            val ktId = server.persistenceID
+            val ktId = server.persistenceIDKotlin
             val rsId = ClientCoreBridge.serverPersistenceId(
                 CoreServerProfile(
                     url = server.url,
@@ -388,11 +390,14 @@ class ClientCoreParityTest {
 
         val mismatches = mutableListOf<String>()
         for (host in hosts) {
-            val ktAllowed = TransportSecurity.allowsInsecureHTTP(host)
+            val ktAllowed = TransportSecurity.allowsInsecureHTTPKotlin(host)
             val httpUrl = "http://$host:4096"
             val rsAllowed = ClientCoreBridge.allowsInsecureHttp(httpUrl)
             if (ktAllowed != rsAllowed) {
                 mismatches += "  - host=$host (url=$httpUrl) | Kotlin(TransportSecurity)=$ktAllowed | Rust(allowsInsecureHttp)=$rsAllowed"
+            }
+            if (TransportSecurity.allowsInsecureHTTP(host) != rsAllowed) {
+                mismatches += "  - host=$host production path=${TransportSecurity.allowsInsecureHTTP(host)} | Rust=$rsAllowed"
             }
         }
         assertNoMismatches("TransportSecurity.allowsInsecureHTTP vs allowsInsecureHttp", hosts.size, mismatches)
@@ -435,7 +440,7 @@ class ClientCoreParityTest {
         for (method in listOf("DELETE", "TRACE")) {
             val idem = RequestIdempotency.forMethod(method)
             assertEquals(RequestIdempotency.Unsafe, idem)
-            val kt502 = OpenCodeClientError("err", statusCode = 502).retryVerdict(idem)
+            val kt502 = OpenCodeClientError("err", statusCode = 502).retryVerdictKotlin(idem)
             val rs502 = ClientCoreBridge.evaluateRetry(
                 CoreEvaluateRetryRequest(
                     policy = "request",
@@ -448,7 +453,7 @@ class ClientCoreParityTest {
             assertTrue("Kotlin should treat $method 502 as Permanent", kt502 is RetryVerdict.Permanent)
             assertTrue("Rust should GiveUp on $method 502", rs502 is CoreRetryDecision.GiveUp)
 
-            val ktInterrupted = OpenCodeClientError.unreachable(TransportFailure.Interrupted).retryVerdict(idem)
+            val ktInterrupted = OpenCodeClientError.unreachable(TransportFailure.Interrupted).retryVerdictKotlin(idem)
             val rsInterrupted = ClientCoreBridge.evaluateRetry(
                 CoreEvaluateRetryRequest(
                     policy = "request",
@@ -467,7 +472,7 @@ class ClientCoreParityTest {
         for (status in statuses) {
             for (idem in listOf(RequestIdempotency.Idempotent, RequestIdempotency.Unsafe)) {
                 checked++
-                val ktVerdict = OpenCodeClientError("err", statusCode = status).retryVerdict(idem)
+                val ktVerdict = OpenCodeClientError("err", statusCode = status).retryVerdictKotlin(idem)
                 val ktRetryable = ktVerdict is RetryVerdict.Transient
                 val rsDecision = ClientCoreBridge.evaluateRetry(
                     CoreEvaluateRetryRequest(
@@ -495,7 +500,7 @@ class ClientCoreParityTest {
         for ((ktFailure, rsFailure) in transports) {
             for (idem in listOf(RequestIdempotency.Idempotent, RequestIdempotency.Unsafe)) {
                 checked++
-                val ktVerdict = OpenCodeClientError.unreachable(ktFailure).retryVerdict(idem)
+                val ktVerdict = OpenCodeClientError.unreachable(ktFailure).retryVerdictKotlin(idem)
                 val ktRetryable = ktVerdict is RetryVerdict.Transient
                 val rsDecision = ClientCoreBridge.evaluateRetry(
                     CoreEvaluateRetryRequest(
@@ -554,9 +559,9 @@ class ClientCoreParityTest {
             checked++
             val ktBackoff = RetryBackoff(c.ktPolicy)
             for (prevElapsed in c.priorElapsedMs) {
-                ktBackoff.decide(RetryVerdict.Transient(null), prevElapsed.milliseconds, offline = false, unit = 0.5)
+                ktBackoff.decideKotlin(RetryVerdict.Transient(null), prevElapsed.milliseconds, offline = false, unit = 0.5)
             }
-            val ktDecision = ktBackoff.decide(
+            val ktDecision = ktBackoff.decideKotlin(
                 RetryVerdict.Transient(c.retryAfterMs?.milliseconds),
                 c.elapsedMs.milliseconds,
                 offline = c.offline,
@@ -644,7 +649,7 @@ class ClientCoreParityTest {
 
         val mismatches = mutableListOf<String>()
         for (q in parityQueries) {
-            val ktRankedIds = ModelSearch.rank(ktModels, q).map { it.id }
+            val ktRankedIds = ModelSearch.rankKotlin(ktModels, q).map { it.id }
             val rsRanked = ClientCoreBridge.rankModels(CoreRankModelsRequest(query = q, models = rsModels, limit = 50))
             val rsRankedIds = rsRanked?.map { ktModels[it.index].id }
             if (ktRankedIds != rsRankedIds) {
@@ -676,7 +681,7 @@ class ClientCoreParityTest {
         }
         assertEquals(
             listOf("anthropic/claude-sonnet-4-5"),
-            ModelSearch.rank(digitBoundaryKt, "5").map { it.id },
+            ModelSearch.rankKotlin(digitBoundaryKt, "5").map { it.id },
         )
         assertEquals(
             listOf("anthropic/claude-sonnet-4-5"),
@@ -692,7 +697,7 @@ class ClientCoreParityTest {
         val tieRs = tieKt.map { m ->
             CoreModelInfo(id = m.modelID, catalogId = m.key, name = m.name, providerId = m.providerID)
         }
-        val ktTieOrder = ModelSearch.rank(tieKt, "alpha").map { it.id }
+        val ktTieOrder = ModelSearch.rankKotlin(tieKt, "alpha").map { it.id }
         val rsTieOrder = ClientCoreBridge.rankModels(CoreRankModelsRequest(query = "alpha", models = tieRs, limit = 50))!!
             .map { tieKt[it.index].id }
         assertEquals(listOf("provider-a/alpha-long-suffix", "provider-b/alpha-b"), ktTieOrder)
@@ -961,5 +966,169 @@ class ClientCoreParityTest {
         assertTrue("Expected string token", highlighted.tokens.any { it.kind == "String" })
 
         assertNoMismatches("DiffPreviewLines & Content JNI", checked, mismatches)
+    }
+
+    @Test
+    fun parityMachinePathSharedFixtures() {
+        requireNative()
+        val table = json.parseToJsonElement(requireNotNull(javaClass.getResource("/machine-paths.json")).readText())
+        val cases = table.jsonObject.getValue("cases").jsonArray.map { it.jsonObject }
+        val mismatches = mutableListOf<String>()
+        for (case in cases) {
+            val text = case.getValue("text").jsonPrimitive.content
+            val expected = if (case["valid"]?.jsonPrimitive?.content == "false") {
+                null
+            } else {
+                MachinePath(
+                    case.getValue("machine").jsonPrimitive.content,
+                    case.getValue("path").jsonPrimitive.content,
+                )
+            }
+            val kt = MachinePath.parseKotlin(text)
+            val rs = ClientCoreBridge.parseMachinePath(text)?.let { MachinePath(it.machine, it.path) }
+            val production = MachinePath.parse(text)
+            if (kt != expected) mismatches += "  - $text | pure=$kt | expected=$expected"
+            if (rs != expected) mismatches += "  - $text | Rust=$rs | expected=$expected"
+            if (production != expected) mismatches += "  - $text | production=$production | expected=$expected"
+        }
+        assertNoMismatches("MachinePath.parse vs parseMachinePath", cases.size, mismatches)
+        assertEquals(MachinePath("lnx", "/tmp/a\\b.txt"), MachinePath.parse("lnx:/tmp/a\\b.txt"))
+    }
+
+    @Test
+    fun parityRunErrorActions() {
+        requireNative()
+        val cases = listOf(
+            OpenCodeRunError("aborted", "stopped"),
+            OpenCodeRunError("permission.rejected", "denied"),
+            OpenCodeRunError("provider.invalid-request", "context length exceeded", status = 400),
+            OpenCodeRunError("provider.invalid-request", "bad schema", status = 400),
+            OpenCodeRunError("provider.quota", "quota", status = 429),
+            OpenCodeRunError("provider.rate-limit", "slow down", status = 429),
+            OpenCodeRunError("provider.content-filter", "filtered", status = 400),
+            OpenCodeRunError("provider.auth", "bad key", status = 401),
+            OpenCodeRunError("provider.free-limit", "limit", status = 429),
+            OpenCodeRunError("provider.go-limit", "limit", status = 429),
+            OpenCodeRunError("provider.budget-limit", "limit", status = 429),
+            OpenCodeRunError("provider.model-budget-limit", "limit", status = 429),
+            OpenCodeRunError("provider.chatgpt-limit", "limit", status = 429),
+            OpenCodeRunError("provider.chatgpt-workspace-limit", "limit", status = 429),
+            OpenCodeRunError("provider.no-route", "no route", status = 503),
+            OpenCodeRunError("provider.unknown", "unknown", status = 500),
+            OpenCodeRunError("provider.unsupported-operation", "unsupported", status = 400),
+            OpenCodeRunError("provider.internal", "overloaded", status = 529),
+            OpenCodeRunError("provider.internal", "internal", status = 500),
+            OpenCodeRunError("tool.execution", "failed", status = 500),
+        )
+        val mismatches = mutableListOf<String>()
+        for (error in cases) {
+            val kt = error.actionsKotlin
+            val production = error.actions
+            val classification = ClientCoreBridge.classifyRunError(CoreRunErrorRequest(error.type, error.message, error.status))
+            val nativeActions = classification?.actions?.mapNotNull { raw ->
+                when (raw) {
+                    "tryAgain" -> OpenCodeRunError.Action.TryAgain
+                    "edit" -> OpenCodeRunError.Action.Edit
+                    "compact" -> OpenCodeRunError.Action.Compact
+                    "switchModel" -> OpenCodeRunError.Action.SwitchModel
+                    else -> null
+                }
+            }
+            if (kt != production) mismatches += "  - ${error.type} | Kotlin=$kt | production=$production"
+            if (classification == null) {
+                mismatches += "  - ${error.type} | classifyRunError returned null"
+            } else if (nativeActions != kt) {
+                mismatches += "  - ${error.type} | Kotlin=$kt | Rust=$nativeActions (category=${classification.category})"
+            }
+        }
+        assertNoMismatches("OpenCodeRunError.actions vs classifyRunError", cases.size, mismatches)
+        assertTrue(OpenCodeRunError("aborted", "stopped").actions.isEmpty())
+        assertTrue(OpenCodeRunError("permission.rejected", "denied").actions.isEmpty())
+        assertEquals(
+            listOf(OpenCodeRunError.Action.Compact, OpenCodeRunError.Action.TryAgain, OpenCodeRunError.Action.Edit, OpenCodeRunError.Action.SwitchModel),
+            OpenCodeRunError("provider.invalid-request", "context length exceeded", status = 400).actions,
+        )
+        assertEquals(
+            listOf(OpenCodeRunError.Action.SwitchModel, OpenCodeRunError.Action.TryAgain, OpenCodeRunError.Action.Edit),
+            OpenCodeRunError("provider.quota", "quota", status = 429).actions,
+        )
+    }
+
+    @Test
+    fun parityModelPickerRankAndPick() {
+        requireNative()
+        val models = listOf(
+            OpenCodeModel("gemini-4-argon", "google", "Gemini 4 Argon", variants = listOf("low", "high"), canonicalProviderID = "google"),
+            OpenCodeModel("gemini-4-astra", "google", "Gemini 4 Astra", variants = listOf("low", "high", "max"), canonicalProviderID = "google"),
+            OpenCodeModel("claude-sonnet-4-5", "anthropic", "Claude Sonnet 4.5", variants = listOf("low", "high"), canonicalProviderID = "anthropic"),
+            OpenCodeModel("claude-opus-4-1", "anthropic", "Claude Opus 4.1", variants = listOf("high", "max"), canonicalProviderID = "anthropic"),
+        )
+        val favorites = setOf("google/gemini-4-argon", "anthropic/claude-opus-4-1")
+        val recents = listOf("anthropic/claude-sonnet-4-5", "google/gemini-4-argon")
+        val queries = listOf(
+            "argon high" to true,
+            "astra extra high" to true,
+            "sonnet high" to true,
+            "opus max" to true,
+            "claude" to false,
+            "gemini" to false,
+            "anthropic" to false,
+            "" to false,
+        )
+        val mismatches = mutableListOf<String>()
+        for ((query, parseLevel) in queries) {
+            val ktRanked = ModelSearch.rankKotlin(models, query, favorites, recents, parseLevel).map { it.id }
+            val productionRanked = ModelSearch.rank(models, query, favorites, recents, parseLevel).map { it.id }
+            val rsRanked = ClientCoreBridge.pickModels(
+                CorePickModelsRequest(
+                    query = query,
+                    models = models.map { m ->
+                        CorePickerModel(
+                            modelId = m.modelID,
+                            providerId = m.providerID,
+                            name = m.name,
+                            variants = m.variants,
+                            catalogId = m.catalogID,
+                            canonicalProviderId = m.canonicalProviderID,
+                            providerName = m.providerName,
+                        )
+                    },
+                    favorites = favorites.toList(),
+                    recents = recents,
+                    parseLevel = parseLevel,
+                    compact = true,
+                ),
+            )?.ranked?.map { models[it].id }
+            if (ktRanked != rsRanked) mismatches += "  - rank query='$query' parseLevel=$parseLevel | Kotlin=$ktRanked | Rust=$rsRanked"
+            if (ktRanked != productionRanked) mismatches += "  - rank query='$query' parseLevel=$parseLevel | Kotlin=$ktRanked | production=$productionRanked"
+
+            val ktPick = ModelSearch.resolvePickKotlin(models, query, favorites, recents)
+            val productionPick = ModelSearch.resolvePick(models, query, favorites, recents)
+            if (ktPick != productionPick) mismatches += "  - pick query='$query' | Kotlin=$ktPick | production=$productionPick"
+        }
+        assertNoMismatches("ModelSearch.rank/resolvePick vs pickModels", queries.size, mismatches)
+
+        val parsed = ClientCoreBridge.pickModels(
+            CorePickModelsRequest(
+                query = "argon high",
+                models = models.map { m ->
+                    CorePickerModel(m.modelID, m.providerID, m.name, m.variants, m.catalogID, m.canonicalProviderID, m.providerName)
+                },
+                favorites = favorites.toList(),
+                recents = recents,
+                parseLevel = true,
+                compact = true,
+            ),
+        )
+        assertNotNull("pickModels returned null", parsed)
+        assertEquals("high", parsed!!.parsedLevel)
+        assertEquals(listOf("argon"), parsed.parsedTerms)
+        val resolved = ModelSearch.resolvePick(models, "argon high", favorites, recents)
+        assertEquals(ModelSearch.ResolvedPick(models[0], "high", true), resolved)
+        val encoded = ClientCoreBridge.json.encodeToString(
+            CorePickModelsRequest.serializer(),
+            CorePickModelsRequest(query = "argon high", models = listOf(CorePickerModel("m", "p", "M")), parseLevel = true, compact = true),
+        )
+        assertTrue("compact:true missing from picker request: $encoded", encoded.contains("\"compact\":true"))
     }
 }

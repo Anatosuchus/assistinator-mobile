@@ -5,9 +5,11 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
@@ -65,6 +67,31 @@ private fun Project.addCommonDependencies() {
     }
 }
 
+private fun Project.configureNativeTests() {
+    tasks.withType<Test>().configureEach {
+        val nativeLibDir = providers.gradleProperty("opencode.nativeLibDir")
+            .orElse(providers.systemProperty("opencode.nativeLibDir"))
+            .orNull
+            ?.takeIf { it.isNotBlank() }
+        val explicitLibraryPath = providers.systemProperty("java.library.path")
+            .orNull
+            ?.takeIf { it.isNotBlank() }
+        if (nativeLibDir != null) {
+            systemProperty(
+                "java.library.path",
+                if (explicitLibraryPath != null) "$nativeLibDir:$explicitLibraryPath" else nativeLibDir,
+            )
+        } else if (explicitLibraryPath != null) {
+            systemProperty("java.library.path", explicitLibraryPath)
+        }
+        providers.gradleProperty("opencode.requireNativeCore")
+            .orElse(providers.systemProperty("opencode.requireNativeCore"))
+            .orNull
+            ?.takeIf { it.isNotBlank() }
+            ?.let { systemProperty("opencode.requireNativeCore", it) }
+    }
+}
+
 /** `opencode.android.library`: an Android library with Compose enabled (`:core`, `:server`, `:devtools`). */
 class OpenCodeLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
@@ -77,6 +104,7 @@ class OpenCodeLibraryPlugin : Plugin<Project> {
         }
         configureKotlin()
         addCommonDependencies()
+        configureNativeTests()
     }
 }
 
@@ -112,5 +140,6 @@ class OpenCodeApplicationPlugin : Plugin<Project> {
         }
         configureKotlin()
         addCommonDependencies()
+        configureNativeTests()
     }
 }

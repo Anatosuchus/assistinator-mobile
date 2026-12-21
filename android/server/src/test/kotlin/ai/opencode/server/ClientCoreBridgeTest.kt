@@ -56,6 +56,23 @@ class ClientCoreBridgeTest {
             assertNotNull(ClientCoreBridge.diffPreviewLines(diffPatch, 5))
             assertNotNull(ClientCoreBridge.rankModels(CoreRankModelsRequest(query = "claude", models = emptyList())))
             assertNotNull(ClientCoreBridge.detectAutocomplete(CoreDetectAutocompleteRequest(text = "/help", cursorByte = 5)))
+            assertEquals(CoreMachinePath("lnx", "/tmp/a"), ClientCoreBridge.parseMachinePath("lnx:/tmp/a"))
+            assertNull(ClientCoreBridge.parseMachinePath("local:/tmp/a"))
+            assertEquals(
+                CoreRunErrorClassification("context_length", listOf("compact", "tryAgain", "edit", "switchModel")),
+                ClientCoreBridge.classifyRunError(CoreRunErrorRequest("provider.invalid-request", "context length", 400)),
+            )
+            val picked = ClientCoreBridge.pickModels(
+                CorePickModelsRequest(
+                    query = "argon high",
+                    models = listOf(CorePickerModel("gemini-4-argon", "google", "Gemini 4 Argon", listOf("low", "high"))),
+                    parseLevel = true,
+                    compact = true,
+                ),
+            )
+            assertNotNull(picked)
+            assertEquals(listOf(0), picked?.ranked)
+            assertEquals(CoreModelPick(0, "high", true), picked?.pick)
         } else {
             assertNull(ClientCoreBridge.normalizeOrigin("http://127.0.0.1:4096"))
             assertNull(ClientCoreBridge.classifyRoute("http://127.0.0.1:4096"))
@@ -70,6 +87,18 @@ class ClientCoreBridgeTest {
             assertNull(ClientCoreBridge.diffPreviewLines(diffPatch, 5))
             assertNull(ClientCoreBridge.rankModels(CoreRankModelsRequest(query = "claude", models = emptyList())))
             assertNull(ClientCoreBridge.detectAutocomplete(CoreDetectAutocompleteRequest(text = "/help", cursorByte = 5)))
+            assertNull(ClientCoreBridge.parseMachinePath("lnx:/tmp/a"))
+            assertNull(ClientCoreBridge.classifyRunError(CoreRunErrorRequest("provider.invalid-request", "context length", 400)))
+            assertNull(
+                ClientCoreBridge.pickModels(
+                    CorePickModelsRequest(
+                        query = "argon high",
+                        models = listOf(CorePickerModel("gemini-4-argon", "google", "Gemini 4 Argon", listOf("low", "high"))),
+                        parseLevel = true,
+                        compact = true,
+                    ),
+                ),
+            )
         }
     }
 

@@ -107,6 +107,21 @@ object OpenCodeCore {
     fun diffPreviewLines(patch: String, limit: Int): String =
         requireResult { Native.diffPreviewLines(patch, limit) }
 
+    fun projectInbox(requestJson: String): String =
+        requireResult { Native.projectInbox(requestJson) }
+
+    fun contextUsage(requestJson: String): String =
+        requireResult { Native.contextUsage(requestJson) }
+
+    fun classifyRunError(requestJson: String): String =
+        requireResult { Native.classifyRunError(requestJson) }
+
+    fun parseMachinePath(input: String): String =
+        requireResult { Native.parseMachinePath(input) }
+
+    fun pickModels(requestJson: String): String =
+        requireResult { Native.pickModels(requestJson) }
+
     fun rankModels(requestJson: String): String =
         requireResult { Native.rankModels(requestJson) }
 

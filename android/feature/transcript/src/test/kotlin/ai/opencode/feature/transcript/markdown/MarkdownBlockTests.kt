@@ -19,6 +19,7 @@ import ai.opencode.feature.transcript.markdown.ui.MarkdownPresentation
 import ai.opencode.feature.transcript.markdown.ui.MarkdownStyle
 import ai.opencode.feature.transcript.markdown.ui.PresentationOptions
 import ai.opencode.feature.transcript.markdown.ui.TranscriptTextReveal
+import ai.opencode.server.ClientCoreBridge
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -38,6 +39,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -57,6 +59,59 @@ import org.junit.Test
  */
 class MarkdownBlockTests {
     @get:Rule val isolation = TestIsolationRule()
+
+    @Test fun tailHealMatchesNativeCore() {
+        val required = System.getProperty("opencode.requireNativeCore")?.equals("true", ignoreCase = true) == true
+        if (required) assertTrue("opencode.requireNativeCore=true but native core is unavailable", ClientCoreBridge.isNativeAvailable)
+        else assumeTrue("Native libopencode_core.so not loaded; skipping tail heal parity", ClientCoreBridge.isNativeAvailable)
+        val cases = listOf(
+            "**bold** and `code` and [a](b)",
+            "hello **world",
+            "hello **world ",
+            "hello **world   ",
+            "Paragraph **",
+            "hello **",
+            "hello `code",
+            "hello `",
+            "hello ``code",
+            "hello ~~strike",
+            "hello ~~",
+            "hello _ital",
+            "hello _",
+            "hello __bold",
+            "hello __",
+            "snake_case_name",
+            "snake__case__name",
+            "hello *world",
+            "*foo*bar",
+            "foo*bar",
+            "*foo*bar*baz",
+            "5 * 3 = 15",
+            "***both",
+            "***both ",
+            "\\(P(x_{t+1})\\)",
+            "\\(w^{*}\\) and *next",
+            "math \$x*y\$ and _it",
+            "costs \$5 and **x",
+            "`a` and `b`",
+            "Café **naïve",
+            "**Bold heading:** details",
+            "see [docs](https://example",
+            "see ![img](https://example",
+            "- **",
+            "text **",
+            "a ![alt](",
+        )
+        val mismatches = mutableListOf<String>()
+        for (text in cases) {
+            val kt = MarkdownTailHeal.healKotlin(text)
+            val rust = ClientCoreBridge.healMarkdownTail(text)
+            val production = MarkdownTailHeal.heal(text)
+            if (kt != rust) mismatches += "  - $text | Kotlin=$kt | Rust=$rust"
+            if (kt != production) mismatches += "  - $text | Kotlin=$kt | production=$production"
+        }
+        assertTrue("Tail heal parity mismatches:\n" + mismatches.joinToString("\n"), mismatches.isEmpty())
+    }
 
     /** Streamed word by word, a block's marker waits for its first word, so each block keeps its kind as it grows. */
     @Test fun streamingTextHoldsABlockMarkerUntilItsFirstWord() {

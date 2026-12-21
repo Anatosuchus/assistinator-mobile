@@ -68,7 +68,21 @@ data class OpenCodeServer(
     val id: String get() = url
 
     /** Stable across whichever LAN/tailnet address won the latest connection. */
-    val persistenceID: String get() = (listOf(username) + candidateURLs.sorted()).joinToString("|")
+    val persistenceID: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        ClientCoreBridge.serverPersistenceId(
+            CoreServerProfile(
+                url = url,
+                username = username,
+                password = password.ifEmpty { null },
+                alternateUrls = alternateURLs,
+                preferredUrls = preferredURLs,
+                name = name,
+                headers = headers.map { CoreCustomHeader(it.name, it.value) },
+            ),
+        ) ?: persistenceIDKotlin
+    }
+
+    internal val persistenceIDKotlin: String get() = (listOf(username) + candidateURLs.sorted()).joinToString("|")
 
     /** The same server under a changed address set or username still replaces its old entry. */
     fun supersedes(saved: OpenCodeServer): Boolean = saved.persistenceID == persistenceID || saved.url == url

@@ -14,6 +14,11 @@ object TransportSecurity {
 
     /** Whether a plain-HTTP load to [host] is allowed. */
     fun allowsInsecureHTTP(host: String): Boolean {
+        val urlHost = if (host.contains(':') && !host.startsWith("[")) "[$host]" else host
+        return ClientCoreBridge.allowsInsecureHttp("http://$urlHost") ?: allowsInsecureHTTPKotlin(host)
+    }
+
+    internal fun allowsInsecureHTTPKotlin(host: String): Boolean {
         val address = HostAddress.of(host) ?: return false
         return when (val kind = address.kind) {
             is HostAddress.Kind.IPv4 -> {

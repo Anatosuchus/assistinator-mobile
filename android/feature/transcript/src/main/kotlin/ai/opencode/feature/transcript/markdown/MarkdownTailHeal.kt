@@ -1,5 +1,7 @@
 package ai.opencode.feature.transcript.markdown
 
+import ai.opencode.server.ClientCoreBridge
+
 /**
  * Heals the end of the block that's still streaming, so a half-written marker never draws as
  * literal text and then flips into formatting: `**bold` shows as bold, `` `code `` as code,
@@ -94,7 +96,9 @@ object MarkdownTailHeal {
     }
 
     /** Repairs incomplete inline markers at the end of [text] without touching closed spans. */
-    fun heal(text: String): String {
+    fun heal(text: String): String = ClientCoreBridge.healMarkdownTail(text) ?: healKotlin(text)
+
+    internal fun healKotlin(text: String): String {
         val edit = edit(text)
         if (edit.strip == 0 && edit.append.isEmpty()) return text
         val end = rtrimLength(text)
