@@ -34,8 +34,10 @@ also reproduce on an unmodified upstream build.
     call
   - phone-local tools over OpenCode client-MCP, with approval cards for sensitive actions
 - Verification so far: debug APK assembles and the Android JVM unit-test suite passes locally
-  (see [DEVELOPMENT.md](DEVELOPMENT.md)). Physical-phone role capture is the next gate; follow
-  [ASSISTANT_ROLE_TEST.md](ASSISTANT_ROLE_TEST.md).
+  (see [DEVELOPMENT.md](DEVELOPMENT.md)). A debug APK also captured Android's assistant role and
+  bound its `VoiceInteractionService` on an Android 17 (SDK 37) emulator; see the recorded
+  evidence in [ASSISTANT_ROLE_TEST.md](ASSISTANT_ROLE_TEST.md). Physical-phone role capture and
+  side-button/voice testing is the next gate.
 
 ## What exists now vs. future work
 

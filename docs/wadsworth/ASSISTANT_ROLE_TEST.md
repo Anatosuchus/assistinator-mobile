@@ -79,6 +79,36 @@ adb shell dumpsys voiceinteraction | head -80
 adb logcat | grep -iE 'assistant|voiceinteraction|opencode'
 ```
 
+## Local emulator verification (23 December 2026)
+
+Verified on the local Android 17 / SDK 37 emulator (`sdk_gphone16k_x86_64`) with the debug build of
+commit `d622968d`:
+
+- `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` installed
+  `ai.opencode.mobilecode.debug`.
+- `adb shell cmd role get-role-holders --user 0 android.app.role.ASSISTANT` initially reported
+  Google (`com.google.android.googlequicksearchbox`). After
+  `adb shell cmd role add-role-holder --user 0 android.app.role.ASSISTANT ai.opencode.mobilecode.debug`,
+  the holder became `ai.opencode.mobilecode.debug`.
+- `dumpsys voiceinteraction` then showed:
+  - `mComponent=ai.opencode.mobilecode.debug/ai.opencode.app.assistant.OpenCodeAssistantService`
+  - `Session service=ai.opencode.app.assistant.OpenCodeAssistantSessionService`
+  - `Recognition service=ai.opencode.app.assistant.OpenCodeRecognitionService`
+  - `Supports assist=true`, `mBound=true`
+- Logcat showed `OpenCode/app: Assistant service ready` when the system bound the service.
+- Triggering with `adb shell input keyevent --longpress KEYCODE_ASSIST` produced
+  `VoiceInteractionManager: showSessionForActiveService()`, `OpenCode/app: Assistant opened`, and a
+  `VoiceInteractionSession` window. The preview build then logged `Assistant is off` because the
+  experimental **Assistant** toggle is off by default. `MainActivity` launched without a crash.
+- The emulator was run read-only and shut down afterwards; its temporary role grant did not touch
+  any physical device.
+
+This proves the manifest/service declarations qualify for and capture the assistant role on
+current Android and that the system binds the `VoiceInteractionService`. It does **not** replace the
+physical-phone test below: the emulator used an adb role grant rather than the Settings picker, and
+side-button behavior, a configured server/voice model, lock-screen behavior and OEM skins remain
+to be exercised on the phone.
+
 ## Expected failure modes and notes
 
 - **OpenCode not listed in the Digital assistant picker:** the app's assistant services/XML may
