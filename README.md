@@ -1,5 +1,11 @@
 # OpenCode Mobile
 
+> **Wadsworth fork:** This is the unofficial public fork of OpenCode Mobile used to make
+> OpenCode the owner's Android assistant for Assistinator. Fork-specific scope, architecture,
+> build and testing notes live in [`docs/wadsworth/`](docs/wadsworth/README.md). The upstream
+> project and documentation below remain the source for the apps, relay and releases; this fork
+> is not an official OpenCode release and is MIT-licensed.
+
 The OpenCode apps for iOS and Android, the notification relay, and the packages they share.
 
 | Folder | What | Stack |
