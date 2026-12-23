@@ -70,5 +70,7 @@ Fork work still to do:
   and fork rules.
 - [ASSISTANT_ROLE_TEST.md](ASSISTANT_ROLE_TEST.md) — initial no-root phone test for capturing the
   Digital assistant role, evidence to collect, and how to restore Gemini.
+- [PUBLISHING.md](PUBLISHING.md) — publishing the debug APK to the Assistinator download endpoint
+  for browser install without USB.
 
 Upstream Android rules still apply for Android code: [`android/AGENTS.md`](../../android/AGENTS.md).
