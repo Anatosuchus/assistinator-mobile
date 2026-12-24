@@ -256,6 +256,23 @@
     <string name="settings_app_version">ཐོན་རིམ་ %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ཐོན་རིམ་ %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">དུས་མཐུན་ཚུ་ཞིབ་དཔྱད་འབད།</string>
+    <string name="settings_update_checking">ཞིབ་དཔྱད་འབད་དོ།</string>
+    <string name="settings_update_available">དུས་མཐུན་འཐོབ་ཚུགས།</string>
+    <string name="settings_update_check_title">དུས་མཐུན་ཞིབ་དཔྱད།</string>
+    <string name="settings_update_version">ཐོན་རིམ་ %1$s (%2$d)</string>
+    <string name="settings_update_later">ཤུལ་ལས།</string>
+    <string name="settings_update_update">དུས་མཐུན་བཟོ།</string>
+    <string name="settings_update_install">གཞི་བཙུགས།</string>
+    <string name="settings_update_downloading">ཕབ་ལེན་འབད་དོ།</string>
+    <string name="settings_update_downloaded">ཕབ་ལེན་བདེན་དཔྱད་འབད་ཡོདཔ། མཇུག་བསྡུ་ནིའི་དོན་ལུ་ གཞི་བཙུགས་ལུ་ཨེབ།</string>
+    <string name="settings_update_permission">Android གི་སྒྲིག་སྟངས་ནང་ OpenCode ལུ་ དུས་མཐུན་ཚུ་གཞི་བཙུགས་འབད་བཅུག་ཞིནམ་ལས་ གཞི་བཙུགས་ལུ་ཨེབ།</string>
+    <string name="settings_update_up_to_date">ཁྱོད་ད་ལྟོ་དུས་མཐུན་ཡོདཔ་ཨིན།</string>
+    <string name="settings_update_check_failed">དུས་མཐུན་ཚུ་ཞིབ་དཔྱད་འབད་མ་ཚུགས།</string>
+    <string name="settings_update_download_failed">དུས་མཐུན་ཕབ་ལེན་འབད་མ་ཚུགས།</string>
+    <string name="settings_update_install_failed">གཞི་བཙུགས་མི་ཁ་ཕྱེ་མ་ཚུགས།</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">སར་བར་སྟོན།</string>
     <string name="settings_connection_milliseconds">%1$d མི་ལི་སྐར་ཆ།</string>

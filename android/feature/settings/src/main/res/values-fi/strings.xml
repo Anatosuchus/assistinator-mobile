@@ -260,6 +260,23 @@
     <string name="settings_app_version">Versio %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versio %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Tarkista päivitykset</string>
+    <string name="settings_update_checking">Tarkistetaan…</string>
+    <string name="settings_update_available">Päivitys saatavilla</string>
+    <string name="settings_update_check_title">Päivitysten tarkistus</string>
+    <string name="settings_update_version">Versio %1$s (%2$d)</string>
+    <string name="settings_update_later">Myöhemmin</string>
+    <string name="settings_update_update">Päivitä</string>
+    <string name="settings_update_install">Asenna</string>
+    <string name="settings_update_downloading">Ladataan…</string>
+    <string name="settings_update_downloaded">Lataus vahvistettu. Napauta Asenna viimeistelläksesi.</string>
+    <string name="settings_update_permission">Salli OpenCoden asentaa päivityksiä Androidin asetuksissa ja napauta sitten Asenna.</string>
+    <string name="settings_update_up_to_date">Olet ajan tasalla.</string>
+    <string name="settings_update_check_failed">Päivitysten tarkistus epäonnistui.</string>
+    <string name="settings_update_download_failed">Päivityksen lataus epäonnistui.</string>
+    <string name="settings_update_install_failed">Asennusohjelmaa ei voitu avata.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Näytä palvelin</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

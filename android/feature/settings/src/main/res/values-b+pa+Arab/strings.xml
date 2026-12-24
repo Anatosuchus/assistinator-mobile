@@ -260,6 +260,23 @@
     <string name="settings_app_version">ورژن %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ورژن %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">اپ ڈیٹس لئی چیک کرو</string>
+    <string name="settings_update_checking">چیک ہو رہیا اے…</string>
+    <string name="settings_update_available">اپ ڈیٹ دستیاب اے</string>
+    <string name="settings_update_check_title">اپ ڈیٹ چیک</string>
+    <string name="settings_update_version">ورژن %1$s (%2$d)</string>
+    <string name="settings_update_later">پچھوں</string>
+    <string name="settings_update_update">اپ ڈیٹ کرو</string>
+    <string name="settings_update_install">انسٹال کرو</string>
+    <string name="settings_update_downloading">ڈاؤن لوڈ کر رہیا اے…</string>
+    <string name="settings_update_downloaded">ڈاؤن لوڈ دی تصدیق ہو گئی۔ مکمل کرن لئی ”انسٹال کرو“ تے ٹیپ کرو۔</string>
+    <string name="settings_update_permission">Android دیاں ترتیبات وچ OpenCode نوں اپ ڈیٹاں انسٹال کرن دی اجازت دیو، فیر ”انسٹال کرو“ تے ٹیپ کرو۔</string>
+    <string name="settings_update_up_to_date">تہاڈا ورژن اپ ڈیٹ اے۔</string>
+    <string name="settings_update_check_failed">اپ ڈیٹاں دی پڑتال نئیں ہو سکی۔</string>
+    <string name="settings_update_download_failed">اپ ڈیٹ ڈاؤن لوڈ نئیں ہو سکی۔</string>
+    <string name="settings_update_install_failed">انسٹالر نئیں کھل سکیا۔</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">سرور وکھاؤ</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

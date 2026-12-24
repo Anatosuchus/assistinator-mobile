@@ -260,6 +260,23 @@
     <string name="settings_app_version">Верзија %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Верзија %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Провери дали има ажурирања</string>
+    <string name="settings_update_checking">Се проверува…</string>
+    <string name="settings_update_available">Достапно ажурирање</string>
+    <string name="settings_update_check_title">Проверка за ажурирање</string>
+    <string name="settings_update_version">Верзија %1$s (%2$d)</string>
+    <string name="settings_update_later">Подоцна</string>
+    <string name="settings_update_update">Ажурирај</string>
+    <string name="settings_update_install">Инсталирај</string>
+    <string name="settings_update_downloading">Се презема…</string>
+    <string name="settings_update_downloaded">Преземеното е проверено. Допрете „Инсталирај“ за да завршите.</string>
+    <string name="settings_update_permission">Дозволете му на OpenCode да инсталира ажурирања во поставките на Android, а потоа допрете „Инсталирај“.</string>
+    <string name="settings_update_up_to_date">Имате најновата верзија.</string>
+    <string name="settings_update_check_failed">Проверката за ажурирања не успеа.</string>
+    <string name="settings_update_download_failed">Не успеа преземањето на ажурирањето.</string>
+    <string name="settings_update_install_failed">Не успеа отворањето на инсталаторот.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Прикажи го серверот</string>
     <string name="settings_connection_milliseconds">%1$d мс</string>

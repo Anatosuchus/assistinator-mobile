@@ -276,6 +276,23 @@
     <string name="settings_app_version">الإصدار %1$s (%2$s)</string>
     <string name="settings_app_version_commit">الإصدار %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">التحقق من وجود تحديثات</string>
+    <string name="settings_update_checking">جارٍ التحقق…</string>
+    <string name="settings_update_available">تحديث متاح</string>
+    <string name="settings_update_check_title">التحقق من التحديثات</string>
+    <string name="settings_update_version">الإصدار %1$s (%2$d)</string>
+    <string name="settings_update_later">لاحقًا</string>
+    <string name="settings_update_update">تحديث</string>
+    <string name="settings_update_install">تثبيت</string>
+    <string name="settings_update_downloading">جارٍ التنزيل…</string>
+    <string name="settings_update_downloaded">تم التحقق من التنزيل. انقر على «تثبيت» للإنهاء.</string>
+    <string name="settings_update_permission">اسمح لـ OpenCode بتثبيت التحديثات من إعدادات Android، ثم انقر على «تثبيت».</string>
+    <string name="settings_update_up_to_date">لديك أحدث إصدار.</string>
+    <string name="settings_update_check_failed">تعذّر التحقق من وجود تحديثات.</string>
+    <string name="settings_update_download_failed">تعذّر تنزيل التحديث.</string>
+    <string name="settings_update_install_failed">تعذّر فتح المثبّت.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">إظهار الخادم</string>
     <string name="settings_connection_milliseconds">%1$d مللي ثانية</string>

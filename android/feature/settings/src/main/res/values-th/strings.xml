@@ -256,6 +256,23 @@
     <string name="settings_app_version">เวอร์ชัน %1$s (%2$s)</string>
     <string name="settings_app_version_commit">เวอร์ชัน %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">ตรวจสอบการอัปเดต</string>
+    <string name="settings_update_checking">กำลังตรวจสอบ…</string>
+    <string name="settings_update_available">มีอัปเดต</string>
+    <string name="settings_update_check_title">ตรวจสอบการอัปเดต</string>
+    <string name="settings_update_version">เวอร์ชัน %1$s (%2$d)</string>
+    <string name="settings_update_later">ภายหลัง</string>
+    <string name="settings_update_update">อัปเดต</string>
+    <string name="settings_update_install">ติดตั้ง</string>
+    <string name="settings_update_downloading">กำลังดาวน์โหลด…</string>
+    <string name="settings_update_downloaded">ตรวจสอบการดาวน์โหลดแล้ว แตะติดตั้งเพื่อเสร็จสิ้น</string>
+    <string name="settings_update_permission">อนุญาตให้ OpenCode ติดตั้งการอัปเดตในการตั้งค่า Android แล้วแตะติดตั้ง</string>
+    <string name="settings_update_up_to_date">คุณใช้เวอร์ชันล่าสุดแล้ว</string>
+    <string name="settings_update_check_failed">ตรวจสอบการอัปเดตไม่ได้</string>
+    <string name="settings_update_download_failed">ดาวน์โหลดการอัปเดตไม่ได้</string>
+    <string name="settings_update_install_failed">เปิดตัวติดตั้งไม่ได้</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">แสดงเซิร์ฟเวอร์</string>
     <string name="settings_connection_milliseconds">%1$d มิลลิวินาที</string>

@@ -260,6 +260,23 @@
     <string name="settings_app_version">Wersiýa %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Wersiýa %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Täzelenmeleri barlaň</string>
+    <string name="settings_update_checking">Barlamak …</string>
+    <string name="settings_update_available">Täzelenme bar</string>
+    <string name="settings_update_check_title">Täzelenme barlagy</string>
+    <string name="settings_update_version">Wersiýa %1$s (%2$d)</string>
+    <string name="settings_update_later">Soňrak</string>
+    <string name="settings_update_update">Täzelen</string>
+    <string name="settings_update_install">Gurna</string>
+    <string name="settings_update_downloading">Ýüklenýär…</string>
+    <string name="settings_update_downloaded">Ýükleme barlandy. Gutarmak üçin Gurna düwmesine basyň.</string>
+    <string name="settings_update_permission">Android sazlamalarynda OpenCode-a täzelenmeleri gurmaga rugsat beriň, soňra Gurna düwmesine basyň.</string>
+    <string name="settings_update_up_to_date">Sizde iň soňky wersiýa bar.</string>
+    <string name="settings_update_check_failed">Täzelenmeleri barlap bolmady.</string>
+    <string name="settings_update_download_failed">Täzelenmäni ýükläp bolmady.</string>
+    <string name="settings_update_install_failed">Gurma programmasyny açyp bolmady.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Serweri görkez</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

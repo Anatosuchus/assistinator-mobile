@@ -260,6 +260,23 @@
     <string name="settings_app_version">Versjon %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versjon %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Se etter oppdateringer</string>
+    <string name="settings_update_checking">Sjekker…</string>
+    <string name="settings_update_available">Oppdatering tilgjengelig</string>
+    <string name="settings_update_check_title">Oppdateringssjekk</string>
+    <string name="settings_update_version">Versjon %1$s (%2$d)</string>
+    <string name="settings_update_later">Senere</string>
+    <string name="settings_update_update">Oppdater</string>
+    <string name="settings_update_install">Installer</string>
+    <string name="settings_update_downloading">Laster ned…</string>
+    <string name="settings_update_downloaded">Nedlastingen er verifisert. Trykk på Installer for å fullføre.</string>
+    <string name="settings_update_permission">Tillat OpenCode å installere oppdateringer i Android-innstillingene, og trykk deretter på Installer.</string>
+    <string name="settings_update_up_to_date">Du er oppdatert.</string>
+    <string name="settings_update_check_failed">Kunne ikke se etter oppdateringer.</string>
+    <string name="settings_update_download_failed">Kunne ikke laste ned oppdateringen.</string>
+    <string name="settings_update_install_failed">Kunne ikke åpne installasjonsprogrammet.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Vis serveren</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

@@ -260,6 +260,23 @@
     <string name="settings_app_version">Տարբերակ %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Տարբերակ %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Ստուգել թարմացումները</string>
+    <string name="settings_update_checking">Ստուգում…</string>
+    <string name="settings_update_available">Առկա է թարմացում</string>
+    <string name="settings_update_check_title">Թարմացումների ստուգում</string>
+    <string name="settings_update_version">Տարբերակ %1$s (%2$d)</string>
+    <string name="settings_update_later">Հետագայում</string>
+    <string name="settings_update_update">Թարմացնել</string>
+    <string name="settings_update_install">Տեղադրել</string>
+    <string name="settings_update_downloading">Ներբեռնվում է…</string>
+    <string name="settings_update_downloaded">Ներբեռնումը ստուգված է։ Ավարտելու համար հպեք «Տեղադրել»։</string>
+    <string name="settings_update_permission">Թույլատրեք OpenCode-ին տեղադրել թարմացումները Android-ի կարգավորումներում, ապա հպեք «Տեղադրել»։</string>
+    <string name="settings_update_up_to_date">Օգտագործում եք ամենավերջին տարբերակը։</string>
+    <string name="settings_update_check_failed">Չհաջողվեց ստուգել թարմացումները։</string>
+    <string name="settings_update_download_failed">Չհաջողվեց ներբեռնել թարմացումը։</string>
+    <string name="settings_update_install_failed">Չհաջողվեց բացել տեղադրիչը։</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Ցույց տալ սերվերը</string>
     <string name="settings_connection_milliseconds">%1$d մվ</string>

@@ -268,6 +268,23 @@
     <string name="settings_app_version">Verzia %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Verzia %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Skontrolovať aktualizácie</string>
+    <string name="settings_update_checking">Kontroluje sa…</string>
+    <string name="settings_update_available">Dostupná aktualizácia</string>
+    <string name="settings_update_check_title">Kontrola aktualizácií</string>
+    <string name="settings_update_version">Verzia %1$s (%2$d)</string>
+    <string name="settings_update_later">Neskôr</string>
+    <string name="settings_update_update">Aktualizovať</string>
+    <string name="settings_update_install">Nainštalovať</string>
+    <string name="settings_update_downloading">Sťahuje sa…</string>
+    <string name="settings_update_downloaded">Stiahnutie overené. Dokončite ťuknutím na Nainštalovať.</string>
+    <string name="settings_update_permission">Povoľte OpenCode inštalovať aktualizácie v nastaveniach Androidu a potom ťuknite na Nainštalovať.</string>
+    <string name="settings_update_up_to_date">Máte najnovšiu verziu.</string>
+    <string name="settings_update_check_failed">Aktualizácie sa nepodarilo skontrolovať.</string>
+    <string name="settings_update_download_failed">Aktualizáciu sa nepodarilo stiahnuť.</string>
+    <string name="settings_update_install_failed">Inštalátor sa nepodarilo otvoriť.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Zobraziť server</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

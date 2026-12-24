@@ -260,6 +260,23 @@
     <string name="settings_app_version">ვერსია %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ვერსია %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">შეამოწმეთ განახლებები</string>
+    <string name="settings_update_checking">შემოწმება…</string>
+    <string name="settings_update_available">განახლება ხელმისაწვდომია</string>
+    <string name="settings_update_check_title">განახლების შემოწმება</string>
+    <string name="settings_update_version">ვერსია %1$s (%2$d)</string>
+    <string name="settings_update_later">მოგვიანებით</string>
+    <string name="settings_update_update">განახლება</string>
+    <string name="settings_update_install">დაყენება</string>
+    <string name="settings_update_downloading">იტვირთება…</string>
+    <string name="settings_update_downloaded">ჩამოტვირთვა შემოწმებულია. დასასრულებლად შეეხეთ „დაყენებას“.</string>
+    <string name="settings_update_permission">Android-ის პარამეტრებში მისცით OpenCode-ს განახლებების დაყენების უფლება, შემდეგ შეეხეთ „დაყენებას“.</string>
+    <string name="settings_update_up_to_date">თქვენ გაქვთ უახლესი ვერსია.</string>
+    <string name="settings_update_check_failed">განახლებების შემოწმება ვერ მოხერხდა.</string>
+    <string name="settings_update_download_failed">განახლების ჩამოტვირთვა ვერ მოხერხდა.</string>
+    <string name="settings_update_install_failed">ინსტალატორის გახსნა ვერ მოხერხდა.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">სერვერის ჩვენება</string>
     <string name="settings_connection_milliseconds">%1$d მწმ</string>

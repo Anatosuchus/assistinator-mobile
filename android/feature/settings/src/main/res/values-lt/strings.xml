@@ -268,6 +268,23 @@
     <string name="settings_app_version">Versija %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versija %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Tikrinti atnaujinimus</string>
+    <string name="settings_update_checking">Tikrinama…</string>
+    <string name="settings_update_available">Galimas atnaujinimas</string>
+    <string name="settings_update_check_title">Atnaujinimų patikra</string>
+    <string name="settings_update_version">Versija %1$s (%2$d)</string>
+    <string name="settings_update_later">Vėliau</string>
+    <string name="settings_update_update">Atnaujinti</string>
+    <string name="settings_update_install">Įdiegti</string>
+    <string name="settings_update_downloading">Atsiunčiama…</string>
+    <string name="settings_update_downloaded">Atsisiuntimas patvirtintas. Palieskite „Įdiegti“, kad užbaigtumėte.</string>
+    <string name="settings_update_permission">Leiskite OpenCode diegti atnaujinimus Android nustatymuose, tada palieskite „Įdiegti“.</string>
+    <string name="settings_update_up_to_date">Naudojate naujausią versiją.</string>
+    <string name="settings_update_check_failed">Nepavyko patikrinti atnaujinimų.</string>
+    <string name="settings_update_download_failed">Nepavyko atsisiųsti atnaujinimo.</string>
+    <string name="settings_update_install_failed">Nepavyko atidaryti diegimo programos.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Rodyti serverį</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

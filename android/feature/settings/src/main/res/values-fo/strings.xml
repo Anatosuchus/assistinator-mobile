@@ -260,6 +260,23 @@
     <string name="settings_app_version">Útgáva %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Útgáva %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Kanna fyri dagføringum</string>
+    <string name="settings_update_checking">Kanna…</string>
+    <string name="settings_update_available">Dagføring tøk</string>
+    <string name="settings_update_check_title">Dagføringarkanning</string>
+    <string name="settings_update_version">Útgáva %1$s (%2$d)</string>
+    <string name="settings_update_later">Seinni</string>
+    <string name="settings_update_update">Dagfør</string>
+    <string name="settings_update_install">Set upp</string>
+    <string name="settings_update_downloading">Tekur niður…</string>
+    <string name="settings_update_downloaded">Niðurtøkan er staðfest. Trýst á Set upp at fullføra.</string>
+    <string name="settings_update_permission">Loyva OpenCode at seta upp dagføringar í Android-innstillingum, trýst so á Set upp.</string>
+    <string name="settings_update_up_to_date">Alt er dagført.</string>
+    <string name="settings_update_check_failed">Kundi ikki kanna fyri dagføringum.</string>
+    <string name="settings_update_download_failed">Kundi ikki taka dagføringina niður.</string>
+    <string name="settings_update_install_failed">Kundi ikki opna uppsetaran.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Vís ambætaran</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

@@ -260,6 +260,23 @@
     <string name="settings_app_version">Нусхаи %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Нусхаи %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Барои навсозиҳо санҷед</string>
+    <string name="settings_update_checking">Санҷиш…</string>
+    <string name="settings_update_available">Навсозӣ дастрас аст</string>
+    <string name="settings_update_check_title">Санҷиши навсозӣ</string>
+    <string name="settings_update_version">Версияи %1$s (%2$d)</string>
+    <string name="settings_update_later">Баъдтар</string>
+    <string name="settings_update_update">Навсозӣ</string>
+    <string name="settings_update_install">Насб кардан</string>
+    <string name="settings_update_downloading">Боргирӣ мешавад…</string>
+    <string name="settings_update_downloaded">Боргирӣ санҷида шуд. Барои анҷом «Насб кардан»-ро ламс кунед.</string>
+    <string name="settings_update_permission">Ба OpenCode иҷозат диҳед, ки навсозиҳоро дар Танзимоти Android насб кунад, баъд «Насб кардан»-ро ламс кунед.</string>
+    <string name="settings_update_up_to_date">Шумо навсозии охирин доред.</string>
+    <string name="settings_update_check_failed">Навсозиҳоро санҷида натавонист.</string>
+    <string name="settings_update_download_failed">Навсозиро боргирӣ карда натавонист.</string>
+    <string name="settings_update_install_failed">Насбкунандаро кушода натавонист.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Серверро нишон диҳед</string>
     <string name="settings_connection_milliseconds">%1$d мс</string>

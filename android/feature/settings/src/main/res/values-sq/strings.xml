@@ -260,6 +260,23 @@
     <string name="settings_app_version">Versioni %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versioni %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Kontrollo për përditësime</string>
+    <string name="settings_update_checking">Po kontrollon…</string>
+    <string name="settings_update_available">Përditësim i disponueshëm</string>
+    <string name="settings_update_check_title">Kontrolli i përditësimit</string>
+    <string name="settings_update_version">Versioni %1$s (%2$d)</string>
+    <string name="settings_update_later">Më vonë</string>
+    <string name="settings_update_update">Përditëso</string>
+    <string name="settings_update_install">Instalo</string>
+    <string name="settings_update_downloading">Po shkarkohet…</string>
+    <string name="settings_update_downloaded">Shkarkimi u verifikua. Prek Instalo për të përfunduar.</string>
+    <string name="settings_update_permission">Lejo OpenCode të instalojë përditësime në Cilësimet e Android, pastaj prek Instalo.</string>
+    <string name="settings_update_up_to_date">Je në versionin më të fundit.</string>
+    <string name="settings_update_check_failed">Nuk u kontrollua dot për përditësime.</string>
+    <string name="settings_update_download_failed">Nuk u shkarkua dot përditësimi.</string>
+    <string name="settings_update_install_failed">Instaluesi nuk u hap dot.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Trego serverin</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

@@ -260,6 +260,23 @@
     <string name="settings_app_version">Versiya %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versiya %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Yeniləmələri yoxla</string>
+    <string name="settings_update_checking">Yoxlanılır…</string>
+    <string name="settings_update_available">Yeniləmə mövcuddur</string>
+    <string name="settings_update_check_title">Yeniləmə yoxlaması</string>
+    <string name="settings_update_version">Versiya %1$s (%2$d)</string>
+    <string name="settings_update_later">Daha sonra</string>
+    <string name="settings_update_update">Yenilə</string>
+    <string name="settings_update_install">Quraşdır</string>
+    <string name="settings_update_downloading">Endirilir…</string>
+    <string name="settings_update_downloaded">Endirilən fayl yoxlanılıb. Bitirmək üçün Quraşdır düyməsinə toxunun.</string>
+    <string name="settings_update_permission">Android Tənzimləmələrində OpenCode-a yeniləmələri quraşdırmaq icazəsi verin, sonra Quraşdır düyməsinə toxunun.</string>
+    <string name="settings_update_up_to_date">Sizdə ən son versiya var.</string>
+    <string name="settings_update_check_failed">Yeniləmələri yoxlamaq mümkün olmadı.</string>
+    <string name="settings_update_download_failed">Yeniləməni endirmək mümkün olmadı.</string>
+    <string name="settings_update_install_failed">Quraşdırıcını açmaq mümkün olmadı.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Serveri göstər</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

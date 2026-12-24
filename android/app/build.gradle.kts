@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("opencode.android.application")
 }
@@ -17,10 +19,20 @@ android {
         applicationId = "ai.opencode.mobilecode"
         // CI stamps builds so testers can tell them apart: the version code (each build installs
         // over the last), the release's version (OC_VERSION_NAME) for releases, else the short
-        // commit SHA in the name.
-        versionCode = providers.environmentVariable("OC_VERSION_CODE").orNull?.toIntOrNull() ?: 1
-        versionName = providers.environmentVariable("OC_VERSION_NAME").orNull
-            ?: ("0.1.0" + (providers.environmentVariable("OC_VERSION_SUFFIX").orNull?.let { "-$it" } ?: ""))
+        // commit SHA in the name. Local fork builds read android/version.properties so the
+        // published debug APK can update itself.
+        val versionProperties = Properties().apply {
+            val file = rootProject.file("version.properties")
+            check(file.exists()) { "android/version.properties is missing; it defines versionCode." }
+            file.inputStream().use { load(it) }
+        }
+        versionCode = providers.gradleProperty("opencode.versionCode").orNull?.toIntOrNull()
+            ?: providers.environmentVariable("OC_VERSION_CODE").orNull?.toIntOrNull()
+            ?: versionProperties.getProperty("versionCode").trim().toInt()
+        versionName = providers.gradleProperty("opencode.versionName").orNull
+            ?: providers.environmentVariable("OC_VERSION_NAME").orNull
+            ?: (versionProperties.getProperty("versionName").trim() +
+                (providers.environmentVariable("OC_VERSION_SUFFIX").orNull?.let { "-$it" } ?: ""))
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // The release bundle is built unsigned; android-release.yml signs it with the Play upload key.

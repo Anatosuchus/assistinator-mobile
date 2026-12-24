@@ -42,6 +42,8 @@ import ai.opencode.feature.drawer.HomeView
 import ai.opencode.feature.drawer.notices.AccessibilityAnnouncer
 import ai.opencode.feature.media.MediaView
 import ai.opencode.feature.settings.servers.PairingScannerView
+import ai.opencode.feature.settings.update.UpdateController
+import ai.opencode.feature.settings.update.UpdateDialog
 import ai.opencode.feature.system.clienttools.ClientToolsFeature
 import ai.opencode.feature.transcript.TranscriptMediaProviders
 import ai.opencode.server.OpenCodeServer
@@ -97,6 +99,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
@@ -106,6 +109,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -137,6 +141,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -172,6 +177,11 @@ fun AppView(store: StoreOf<AppFeature.State, AppFeature.Action>) {
     val isScanning by store.observe { it.isScanningPairingCode }
     val showsResonance by store.observe { it.showsResonance }
     val reduceMotion = rememberReduceMotion()
+    val updateController = remember { dependency(UpdateController) }
+    val updateState by updateController.state.collectAsState()
+    val updateScope = rememberCoroutineScope()
+    val updateContext = LocalContext.current
+    LaunchedEffect(updateController) { updateController.checkOnLaunch() }
     val shareScreenWithAgents by remember { shared(ExperimentalFeature.shareScreenWithAgents.key).flow }.collectAsState()
     val clientTools = clientTools(shareScreenWithAgents)
     LaunchedEffect(store, clientTools) {
@@ -217,6 +227,14 @@ fun AppView(store: StoreOf<AppFeature.State, AppFeature.Action>) {
             // The onboarding draws its own scanner, pairing prompt and pairing errors.
             if (isScanning && !showsResonance) PairingScannerPresenter(store)
             AppAlerts(store, showsResonance)
+            UpdateDialog(
+                state = updateState,
+                onLater = { updateController.dismiss() },
+                onUpdate = { updateScope.launch { updateController.downloadAndInstall(updateContext) } },
+                onInstall = {
+                    updateScope.launch { updateController.install(updateContext) }
+                },
+            )
         }
         }
     }
