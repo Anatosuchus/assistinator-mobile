@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Ταχύτητα αναπαραγωγής</string>
     <string name="voice_replay_empty">Πατήστε αναπαραγωγή για να ακούσετε ξανά την κλήση.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Απαντήσεις βοηθού</string>
+    <string name="voice_deferred_channel_description">Φωνητικές απαντήσεις από κλήσεις του βοηθού που τερματίστηκαν όσο η εργασία συνεχιζόταν</string>
+    <string name="voice_deferred_public_text">Μια απάντηση είναι έτοιμη</string>
+    <string name="voice_deferred_finished">Η εργασία ολοκληρώθηκε.</string>
+    <string name="voice_deferred_needs_input">Ο Wadsworth χρειάζεται τη συμβολή σας.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Κλήσεις</string>
     <string name="voice_notification_channel_description">Κλήσεις OpenCode σε εξέλιξη</string>

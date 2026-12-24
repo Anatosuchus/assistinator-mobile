@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Rýchlosť prehrávania</string>
     <string name="voice_replay_empty">Stlačením tlačidla Prehrať si znova prehráte hovor.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Odpovede asistenta</string>
+    <string name="voice_deferred_channel_description">Hlasové odpovede z hovorov s asistentom, ktoré sa skončili, kým práca pokračovala</string>
+    <string name="voice_deferred_public_text">Odpoveď je pripravená</string>
+    <string name="voice_deferred_finished">Úloha sa skončila.</string>
+    <string name="voice_deferred_needs_input">Wadsworth potrebuje váš vstup.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Hovory</string>
     <string name="voice_notification_channel_description">Prebiehajúce hovory OpenCode</string>

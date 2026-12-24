@@ -5,6 +5,7 @@ import ai.opencode.server.model.VoiceViewingPage
 import ai.opencode.core.dependencies.DateClient
 import ai.opencode.core.dependencies.UuidClient
 import ai.opencode.core.dependencies.dependency
+import ai.opencode.core.experiments.AssistantExperiment
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
 import ai.opencode.core.log.AppLog
@@ -188,6 +189,10 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
         val callLogID: UUID? = null,
         /** The delegator asked to hang up once its goodbye is spoken. */
         val endsAfterDelegation: Boolean = false,
+        /** An assistant reply finished playing; quiet counts toward hanging up. Cleared by speech. */
+        val assistantIdleAfterReply: Boolean = false,
+        /** The assistant's last reply was a question, so quiet waits for the user's answer. */
+        val assistantAskedQuestion: Boolean = false,
         /**
          * Raise to Talk's live value for the call's start: one box shared by every copy of this
          * state; equal to any other box.
@@ -403,6 +408,28 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
         val isWorking: Boolean
             get() = pendingWork.isNotEmpty() || delegatorWork.isNotEmpty() || sessionDelegator.hasActiveTurns
         val hasAdmittedWork: Boolean get() = pendingWork.any { it.promptID != null && isHere(it) }
+
+        /** Pending browser calls have enough identity to be watched after this call hangs up. */
+        val canDeferPendingWork: Boolean
+            get() = pendingWork.all { it.promptID != null && (it.target ?: target).sessionID != null }
+
+        /**
+         * Whether this side-button call may hang up after the configured quiet period. Waiting on
+         * an approval, a card or a user answer pauses it; no timeout is active when disabled.
+         */
+        fun assistantIdleHangupActive(): Boolean =
+            isAssistantCall &&
+                phase == Phase.Live &&
+                assistantIdleAfterReply &&
+                !isAssistantSpeaking &&
+                !assistantAskedQuestion &&
+                !isReconnecting &&
+                !isAudioInterrupted &&
+                !targetNeedsInput &&
+                !holdsClientToolCard &&
+                !shared(AssistantExperiment.confirmationPending).value &&
+                canDeferPendingWork &&
+                shared(AssistantExperiment.idleHangupSeconds).value > 0
 
         /**
          * Prompts the target admitted for this call and has not answered yet:
@@ -642,6 +669,8 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
         data object ReconnectingShown : Action
         data class CallEvent(val event: VoiceCallEvent) : Action
         data class CallEnded(val errorMessage: String?) : Action
+        /** The assistant call's configured quiet period elapsed. */
+        data object IdleElapsed : Action
         data class WorkAdmitted(val callID: String, val promptID: String) : Action
 
         /** The session screen saw a finished compaction in the call's session. */
@@ -785,6 +814,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
     sealed interface CancelID {
         data object Call : CancelID
         data object Goodbye : CancelID
+        data object Idle : CancelID
         data object Instructions : CancelID
         data object ScreenInstructions : CancelID
         data object Reconnecting : CancelID
@@ -823,7 +853,62 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
         val core = Reduced(reduced.state, Effect.merge(scoped.effect, reduced.effect))
         val logged = logCall(core.state, action)
         val presence = presenceEffect(state, logged)
-        return Reduced(logged, Effect.merge(core.effect, presence))
+        val idle = idleEffect(state, logged)
+        return Reduced(logged, Effect.merge(core.effect, presence, idle))
+    }
+
+    /** Starts, restarts or cancels the side-button call's idle countdown. */
+    private fun idleEffect(old: State, new: State): Effect<Action> {
+        val before = old.assistantIdleHangupActive()
+        val after = new.assistantIdleHangupActive()
+        if (after && !before) {
+            val seconds = shared(AssistantExperiment.idleHangupSeconds).value
+            val clock = dependency(Clock)
+            return Effect.run<Action> { send ->
+                clock.sleep(seconds.seconds)
+                send(Action.IdleElapsed)
+            }.cancellable(CancelID.Idle, cancelInFlight = true)
+        }
+        if (!after && before) return Effect.cancel(CancelID.Idle)
+        return Effect.none()
+    }
+
+    /** The quiet period elapsed: hang up, handing pending server work to the deferred watcher. */
+    private fun idleElapsed(state: State): Reduced<State, Action> {
+        if (!state.assistantIdleHangupActive()) return Reduced(state)
+        val replies = state.pendingWork.filterNot { it.superseded }.mapNotNull { work ->
+            val promptID = work.promptID ?: return@mapNotNull null
+            val target = work.target ?: state.target
+            val sessionID = target.sessionID ?: return@mapNotNull null
+            DeferredVoiceReply(
+                server = target.server,
+                sessionID = sessionID,
+                promptID = promptID,
+                title = state.sessionTitle,
+                directory = target.directory,
+            )
+        }
+        AppLog.voice.notice("Assistant call idle timeout deferred=${replies.size}")
+        val scheduling = if (replies.isEmpty()) {
+            Effect.none()
+        } else {
+            val client = dependency(DeferredReplyClient)
+            Effect.run<Action> {
+                for (reply in replies) {
+                    try {
+                        client.schedule(reply)
+                    } catch (cancel: kotlinx.coroutines.CancellationException) {
+                        throw cancel
+                    } catch (error: Exception) {
+                        AppLog.voice.error { "Deferred reply schedule failed: ${error::class.java.simpleName}" }
+                    }
+                }
+            }
+        }
+        return Reduced(
+            state.copy(assistantIdleAfterReply = false),
+            Effect.merge(scheduling, Effect.send(Action.EndTapped)),
+        )
     }
 
     /** The floating stage, the screen request, the open link, the call audio. */
@@ -931,6 +1016,8 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
             }
 
             is Action.CallEvent -> reduceCallEvent(state, action.event)
+
+            Action.IdleElapsed -> idleElapsed(state)
 
             Action.ReconnectingShown -> {
                 if (state.phase.isTerminal) Reduced(state) else Reduced(state.copy(isReconnecting = true))
@@ -1217,14 +1304,25 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
                 Reduced(next, Effect.merge(retarget, flush))
             }
 
-            VoiceCallEvent.UserSpeechStarted -> Reduced(state.copy(isAssistantSpeaking = false))
+            VoiceCallEvent.UserSpeechStarted ->
+                Reduced(
+                    state.copy(
+                        isAssistantSpeaking = false,
+                        assistantIdleAfterReply = false,
+                        assistantAskedQuestion = false,
+                    ),
+                )
 
             is VoiceCallEvent.UserTranscript -> {
                 if (!event.final) return Reduced(state)
                 // Words that land after a delegation wait for the next one: the voice
                 // agent delegates again when they change the work.
                 val recorded = state.tail.record(VoiceTranscriptTail.Role.user, event.text, id = event.itemID)
-                var next = state.copy(tail = recorded.tail)
+                var next = state.copy(
+                    tail = recorded.tail,
+                    assistantIdleAfterReply = false,
+                    assistantAskedQuestion = false,
+                )
                 val outcome = recorded.outcome
                 if (outcome == VoiceTranscriptTail.RecordOutcome.empty || outcome == VoiceTranscriptTail.RecordOutcome.duplicate) return Reduced(next)
                 if (outcome == VoiceTranscriptTail.RecordOutcome.added) next = next.copy(replyWatch = next.replyWatch.noteUserActed())
@@ -1232,7 +1330,11 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
             }
 
             is VoiceCallEvent.AssistantDelta -> {
-                var next = state.copy(isAssistantSpeaking = true)
+                var next = state.copy(
+                    isAssistantSpeaking = true,
+                    assistantIdleAfterReply = false,
+                    assistantAskedQuestion = false,
+                )
                 if (next.liveAssistantItemID != event.itemID) next = next.copy(liveAssistantItemID = event.itemID, liveAssistantText = "")
                 Reduced(next.copy(liveAssistantText = next.liveAssistantText + event.delta))
             }
@@ -1242,7 +1344,11 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
                 var next = state.clearLiveReply()
                 if (next.phase == State.Phase.EndingAfterGoodbye(spoken = false)) next = next.withPhase(State.Phase.EndingAfterGoodbye(spoken = true))
                 val recorded = next.tail.record(VoiceTranscriptTail.Role.assistant, spoken)
-                next = next.copy(tail = recorded.tail)
+                val trimmed = spoken.trimEnd()
+                next = next.copy(
+                    tail = recorded.tail,
+                    assistantAskedQuestion = trimmed.endsWith("?") || trimmed.endsWith("？") || trimmed.endsWith("؟"),
+                )
                 if (recorded.outcome != VoiceTranscriptTail.RecordOutcome.added) return Reduced(next)
                 val id = "assistant-${event.itemID ?: dependency(UuidClient).next().toString().uppercase()}"
                 Reduced(upsertCaption(next, id = id, role = VoiceTranscriptTail.Role.assistant, text = spoken))
@@ -1250,8 +1356,13 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
 
             VoiceCallEvent.AssistantPlaybackFinished -> {
                 val next = state.copy(isAssistantSpeaking = false)
-                if (next.phase == State.Phase.EndingAfterGoodbye(spoken = true)) Reduced(next, Effect.send(Action.EndTapped))
-                else Reduced(next)
+                if (next.phase == State.Phase.EndingAfterGoodbye(spoken = true)) {
+                    Reduced(next, Effect.send(Action.EndTapped))
+                } else if (!next.phase.isTerminal) {
+                    Reduced(next.copy(assistantIdleAfterReply = true))
+                } else {
+                    Reduced(next)
+                }
             }
 
             is VoiceCallEvent.ServerDelegation -> {
@@ -1282,7 +1393,11 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
 
             VoiceCallEvent.Reconnecting -> {
                 // The reply in progress was cut off with the connection.
-                val next = state.copy(isAssistantSpeaking = false).clearLiveReply()
+                val next = state.copy(
+                    isAssistantSpeaking = false,
+                    assistantIdleAfterReply = false,
+                    assistantAskedQuestion = false,
+                ).clearLiveReply()
                 // A quick swap stays invisible; only a slow one says so.
                 val clock = dependency(Clock)
                 Reduced(
@@ -1385,7 +1500,13 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
         next = next.copy(sessionDelegator = resetDelegator)
         for (capture in unreleased) next = next.copy(tail = next.tail.release(capture))
         next.persistTranscript(endedAt = dependency(DateClient).now())
-        next = next.copy(isAssistantSpeaking = false, isReconnecting = false, isAudioInterrupted = false)
+        next = next.copy(
+            isAssistantSpeaking = false,
+            isReconnecting = false,
+            isAudioInterrupted = false,
+            assistantIdleAfterReply = false,
+            assistantAskedQuestion = false,
+        )
             .clearLiveReply()
             .copy(pendingWork = emptyList(), abandonedCallIDs = emptyList())
             .withPhase(phase)
@@ -1401,7 +1522,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
                 listOf<Any>(CancelID.Call, CancelID.Goodbye, CancelID.CallScope) +
                     inFlightCallIDs.map { CancelID.WorkAdmission(it) } +
                     inFlightCallIDs.map { CancelID.WorkCall(it) } +
-                    listOf(CancelID.Reconnecting, CancelID.Instructions, CancelID.ScreenInstructions, CancelID.ReplyActiveRefresh),
+                    listOf(CancelID.Reconnecting, CancelID.Idle, CancelID.Instructions, CancelID.ScreenInstructions, CancelID.ReplyActiveRefresh),
             ),
             runReplyWatch(watchEffects, next),
         )

@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Brzina reprodukcije</string>
     <string name="voice_replay_empty">Pritisni Reproduciraj da ponovo preslušaš poziv.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Odgovori asistenta</string>
+    <string name="voice_deferred_channel_description">Glasovni odgovori iz poziva asistenta koji su završeni dok je posao i dalje trajao</string>
+    <string name="voice_deferred_public_text">Odgovor je spreman</string>
+    <string name="voice_deferred_finished">Zadatak je završen.</string>
+    <string name="voice_deferred_needs_input">Wadsworthu je potreban tvoj unos.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Pozivi</string>
     <string name="voice_notification_channel_description">OpenCode pozivi u toku</string>

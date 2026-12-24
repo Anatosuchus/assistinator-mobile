@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">播放速度</string>
     <string name="voice_replay_empty">点按播放即可回放通话。</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">助手回复</string>
+    <string name="voice_deferred_channel_description">通话结束时工作仍在继续，助手随后用语音播报回复</string>
+    <string name="voice_deferred_public_text">回复已就绪</string>
+    <string name="voice_deferred_finished">任务已完成。</string>
+    <string name="voice_deferred_needs_input">Wadsworth 需要你回应。</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">通话</string>
     <string name="voice_notification_channel_description">正在进行的 OpenCode 通话</string>

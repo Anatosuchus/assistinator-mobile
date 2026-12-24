@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Afspeelsnelheid</string>
     <string name="voice_replay_empty">Druk op afspelen om de oproep terug te luisteren.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Antwoorden van assistent</string>
+    <string name="voice_deferred_channel_description">Gesproken antwoorden van oproepen met de assistent die eindigden terwijl het werk doorging</string>
+    <string name="voice_deferred_public_text">Een reactie is klaar</string>
+    <string name="voice_deferred_finished">De taak is voltooid.</string>
+    <string name="voice_deferred_needs_input">Wadsworth heeft je invoer nodig.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Oproepen</string>
     <string name="voice_notification_channel_description">Lopende OpenCode-oproepen</string>

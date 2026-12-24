@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Playback speed</string>
     <string name="voice_replay_empty">Press play to replay the call.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Assistant replies</string>
+    <string name="voice_deferred_channel_description">Spoken replies from assistant calls that ended while the work continued</string>
+    <string name="voice_deferred_public_text">A reply is ready</string>
+    <string name="voice_deferred_finished">The task finished.</string>
+    <string name="voice_deferred_needs_input">Wadsworth needs your input.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Calls</string>
     <string name="voice_notification_channel_description">Ongoing OpenCode calls</string>

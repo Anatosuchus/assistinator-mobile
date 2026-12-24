@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">سرعة التشغيل</string>
     <string name="voice_replay_empty">اضغط على تشغيل لإعادة تشغيل المكالمة.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">ردود المساعد</string>
+    <string name="voice_deferred_channel_description">ردود منطوقة من مكالمات المساعد التي انتهت بينما استمر العمل</string>
+    <string name="voice_deferred_public_text">الرد جاهز</string>
+    <string name="voice_deferred_finished">انتهت المهمة.</string>
+    <string name="voice_deferred_needs_input">يحتاج Wadsworth إلى إدخالك.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">المكالمات</string>
     <string name="voice_notification_channel_description">مكالمات OpenCode الجارية</string>

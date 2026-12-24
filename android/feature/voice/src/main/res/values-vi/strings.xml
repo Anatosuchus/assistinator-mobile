@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Tốc độ phát</string>
     <string name="voice_replay_empty">Nhấn phát để nghe lại cuộc gọi.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Phản hồi của trợ lý</string>
+    <string name="voice_deferred_channel_description">Phản hồi bằng giọng nói từ các cuộc gọi với trợ lý đã kết thúc trong khi công việc vẫn tiếp tục</string>
+    <string name="voice_deferred_public_text">Đã có phản hồi</string>
+    <string name="voice_deferred_finished">Nhiệm vụ đã hoàn tất.</string>
+    <string name="voice_deferred_needs_input">Wadsworth cần bạn phản hồi.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Cuộc gọi</string>
     <string name="voice_notification_channel_description">Cuộc gọi OpenCode đang diễn ra</string>

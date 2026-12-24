@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Oynatma sürəti</string>
     <string name="voice_replay_empty">Zəngi yenidən dinləmək üçün oynat düyməsinə basın.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Köməkçi cavabları</string>
+    <string name="voice_deferred_channel_description">İş davam edərkən bitən köməkçi zənglərindən səsləndirilən cavablar</string>
+    <string name="voice_deferred_public_text">Cavab hazırdır</string>
+    <string name="voice_deferred_finished">Tapşırıq bitdi.</string>
+    <string name="voice_deferred_needs_input">Wadsworth sizdən cavab gözləyir.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Zənglər</string>
     <string name="voice_notification_channel_description">Davam edən OpenCode zəngləri</string>

@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Oynatma hızı</string>
     <string name="voice_replay_empty">Aramayı tekrar dinlemek için oynat\'a basın.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Asistan yanıtları</string>
+    <string name="voice_deferred_channel_description">Çalışma sürerken sona eren asistan aramalarından sesli yanıtlar</string>
+    <string name="voice_deferred_public_text">Bir yanıt hazır</string>
+    <string name="voice_deferred_finished">Görev tamamlandı.</string>
+    <string name="voice_deferred_needs_input">Wadsworth yanıtınızı bekliyor.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Aramalar</string>
     <string name="voice_notification_channel_description">Devam eden OpenCode aramaları</string>

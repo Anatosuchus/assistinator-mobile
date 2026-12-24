@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Lejátszási sebesség</string>
     <string name="voice_replay_empty">A hívás visszajátszásához nyomja meg a lejátszás gombot.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Asszisztens válaszai</string>
+    <string name="voice_deferred_channel_description">Hangos válaszok asszisztenshívásokból, amelyek a munka folytatása közben értek véget</string>
+    <string name="voice_deferred_public_text">Válasz kész</string>
+    <string name="voice_deferred_finished">A feladat befejeződött.</string>
+    <string name="voice_deferred_needs_input">Wadsworth az Ön bemenetére vár.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Hívások</string>
     <string name="voice_notification_channel_description">Folyamatban lévő OpenCode-hívások</string>

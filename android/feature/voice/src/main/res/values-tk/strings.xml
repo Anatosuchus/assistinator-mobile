@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Aýtdyryş tizligi</string>
     <string name="voice_replay_empty">Jaňy gaýtadan diňlemek üçin Aýtdyr düwmesine basyň.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Kömekçi jogaplary</string>
+    <string name="voice_deferred_channel_description">Iş dowam edýärkä gutaran kömekçi jaňlaryndan sesli jogaplar</string>
+    <string name="voice_deferred_public_text">Jogap taýýar</string>
+    <string name="voice_deferred_finished">Wezipe tamamlandy.</string>
+    <string name="voice_deferred_needs_input">Wadsworth-a jogabyňyz gerek.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Jaňlar</string>
     <string name="voice_notification_channel_description">Dowam edýän OpenCode jaňlary</string>

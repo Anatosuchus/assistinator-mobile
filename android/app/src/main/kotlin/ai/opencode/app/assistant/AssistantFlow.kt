@@ -325,6 +325,7 @@ class AssistantFlow(private val scope: CoroutineScope) {
         cardAnswer?.complete(false)
         val answer = CompletableDeferred<Boolean>()
         cardAnswer = answer
+        shared(AssistantExperiment.confirmationPending).set(true)
         mutableState.update { it.copy(asking = card) }
         if (!OpenCodeAssistantSession.isShowing) OpenCodeAssistantService.showCall()
         try {
@@ -335,6 +336,7 @@ class AssistantFlow(private val scope: CoroutineScope) {
                 cardAnswer = null
                 mutableState.update { it.copy(asking = null) }
             }
+            if (cardAnswer == null) shared(AssistantExperiment.confirmationPending).set(false)
         }
     }
 

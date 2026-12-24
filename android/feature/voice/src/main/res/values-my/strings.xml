@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">ဖွင့်သည့်အမြန်နှုန်း</string>
     <string name="voice_replay_empty">ခေါ်ဆိုမှုကို ပြန်နားထောင်ရန် ဖွင့်ပါကို နှိပ်ပါ။</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">အကူအညီပေးသူ ပြန်စာများ</string>
+    <string name="voice_deferred_channel_description">အလုပ်ဆက်လုပ်နေစဉ် ပြီးဆုံးသွားသည့် အကူအညီပေးသူ ခေါ်ဆိုမှုများမှ အသံဖြင့် ပြန်ကြားချက်များ</string>
+    <string name="voice_deferred_public_text">ပြန်စာ အဆင်သင့်ဖြစ်ပါပြီ</string>
+    <string name="voice_deferred_finished">လုပ်ဆောင်စရာ ပြီးဆုံးသွားပါပြီ။</string>
+    <string name="voice_deferred_needs_input">Wadsworth သည် သင့်တုံ့ပြန်မှု လိုအပ်နေသည်။</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">ခေါ်ဆိုမှုများ</string>
     <string name="voice_notification_channel_description">လက်ရှိ OpenCode ခေါ်ဆိုမှုများ</string>

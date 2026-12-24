@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">재생 속도</string>
     <string name="voice_replay_empty">재생을 눌러 통화를 다시 들어 보세요.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">어시스턴트 응답</string>
+    <string name="voice_deferred_channel_description">작업이 계속되는 동안 종료된 어시스턴트 통화의 음성 응답</string>
+    <string name="voice_deferred_public_text">응답이 준비됐어요</string>
+    <string name="voice_deferred_finished">작업이 완료됐어요.</string>
+    <string name="voice_deferred_needs_input">Wadsworth가 입력을 기다리고 있어요.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">통화</string>
     <string name="voice_notification_channel_description">진행 중인 OpenCode 통화</string>

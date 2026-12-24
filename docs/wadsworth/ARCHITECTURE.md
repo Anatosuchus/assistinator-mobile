@@ -44,6 +44,13 @@ plumbing. The assistant panel starts an OpenCode voice call to the configured se
 (new / most recent / pinned session). Context and memory stay in the connected OpenCode server
 (Assistinator on the NAS), so the phone does not maintain a separate memory store.
 
+Side-button assistant calls have a configurable **End Idle Calls** timeout (default 10 seconds,
+Never available) under Settings › Assistant. After the assistant finishes speaking, quiet hangs
+up the call; speech, questions, pending permissions, confirmation cards and user input pause or
+reset the countdown. If server work is still pending when it expires, the call ends and the
+prompt is handed to a WorkManager watcher instead of keeping Gemini Live open; the finished reply
+is posted as a notification and spoken by the phone's local TTS (no extra voice-model call).
+
 Prerequisites on the server side:
 
 - the OpenCode server must be reachable from the phone (HTTPS reverse proxy or private

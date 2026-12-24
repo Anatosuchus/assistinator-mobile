@@ -4,6 +4,7 @@ import ai.opencode.core.dependencies.Clock
 import ai.opencode.core.dependencies.DateClient
 import ai.opencode.core.dependencies.ImmediateClock
 import ai.opencode.core.dependencies.TestClock
+import ai.opencode.core.experiments.AssistantExperiment
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.TestStore
 import ai.opencode.feature.voice.VoiceFeature.Action
@@ -37,6 +38,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import kotlin.time.Duration.Companion.seconds
 
 /** The tests whose store is `VoiceFeature`. */
 class VoiceFeatureTests {
@@ -436,5 +438,164 @@ class VoiceFeatureTests {
             .appending(tail = staleOliveTail, log = staleOliveTail, endedAt = retargetAt)
         assertEquals(listOf("user: Did you check notifications?"), saved.tail)
         assertEquals(staleOliveTail.size, saved.log.size)
+    }
+
+    private fun assistantCallState(h: Harness, pending: List<State.PendingWork> = emptyList()): State =
+        h.state { State(server, session) }.live().copy(
+            isAssistantCall = true,
+            connectedAt = date(0),
+            pendingWork = pending,
+        )
+
+    private suspend fun idleTestStore(
+        h: Harness,
+        state: State,
+        clock: TestClock,
+        scheduled: LockIsolated<List<DeferredVoiceReply>> = LockIsolated(emptyList()),
+    ): TestStore<State, Action> {
+        val store = h.store(state) {
+            this[Clock] = clock
+            this[DateClient] = DateClient.constant(Instant.EPOCH)
+            this[DeferredReplyClient] = DeferredReplyClient { scheduled.append(it) }
+            voiceCall { copy(end = {}) }
+        }
+        store.exhaustive = false
+        return store
+    }
+
+    @Test fun assistantIdleTimeoutHangsUpAfterTheConfiguredQuietTime() = voiceTest { harness ->
+        h = harness
+        val clock = TestClock()
+        val store = idleTestStore(harness, assistantCallState(harness), clock)
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        assertTrue(store.state.assistantIdleAfterReply)
+        settle()
+        clock.advance(9.seconds)
+        assertEquals(State.Phase.Live, store.state.phase)
+        clock.advance(1.seconds)
+        store.skipReceivedActions()
+        assertEquals(State.Phase.Ended, store.state.phase)
+        assertFalse(store.state.assistantIdleAfterReply)
+        store.finish()
+    }
+
+    @Test fun idleTimeoutIsDisabledAndOnlyAssistantCallsUseIt() = voiceTest { harness ->
+        h = harness
+        val clock = TestClock()
+        val disabled = idleTestStore(harness, assistantCallState(harness), clock)
+        harness.state { shared(AssistantExperiment.idleHangupSeconds).set(0) }
+        disabled.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        settle()
+        clock.advance(30.seconds)
+        disabled.skipReceivedActions()
+        assertEquals(State.Phase.Live, disabled.state.phase)
+        disabled.finish()
+
+        harness.state { shared(AssistantExperiment.idleHangupSeconds).set(10) }
+        val manual = idleTestStore(harness, assistantCallState(harness).copy(isAssistantCall = false), clock)
+        manual.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        settle()
+        clock.advance(30.seconds)
+        manual.skipReceivedActions()
+        assertEquals(State.Phase.Live, manual.state.phase)
+        manual.finish()
+    }
+
+    @Test fun speechAndPendingInputPauseTheIdleTimeoutUntilTheNextReply() = voiceTest { harness ->
+        h = harness
+        val clock = TestClock()
+        val store = idleTestStore(harness, assistantCallState(harness), clock)
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        settle()
+        clock.advance(5.seconds)
+        store.send(Action.CallEvent(VoiceCallEvent.UserSpeechStarted))
+        clock.advance(20.seconds)
+        store.skipReceivedActions()
+        assertEquals(State.Phase.Live, store.state.phase)
+
+        // A late reply starts a fresh countdown.
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantDelta(itemID = "a2", delta = "Okay.")))
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        settle()
+        clock.advance(9.seconds)
+        assertEquals(State.Phase.Live, store.state.phase)
+        clock.advance(1.seconds)
+        store.skipReceivedActions()
+        assertEquals(State.Phase.Ended, store.state.phase)
+        store.finish()
+    }
+
+    @Test fun waitingForInputPausesTheTimeout() = voiceTest { harness ->
+        h = harness
+        val clock = TestClock()
+        val store = idleTestStore(harness, assistantCallState(harness).copy(targetNeedsInput = true), clock)
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        settle()
+        clock.advance(20.seconds)
+        store.skipReceivedActions()
+        assertEquals(State.Phase.Live, store.state.phase)
+        store.finish()
+    }
+
+    @Test fun anAssistantQuestionPausesTheTimeoutUntilTheUserAnswers() = voiceTest { harness ->
+        h = harness
+        val clock = TestClock()
+        val store = idleTestStore(harness, assistantCallState(harness), clock)
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantDone(itemID = "a1", text = "Which number should I use?")))
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        settle()
+        clock.advance(20.seconds)
+        store.skipReceivedActions()
+        assertEquals(State.Phase.Live, store.state.phase)
+        store.send(Action.CallEvent(VoiceCallEvent.UserSpeechStarted))
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantDelta(itemID = "a2", delta = "Got it.")))
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantDone(itemID = "a2", text = "Got it.")))
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        settle()
+        clock.advance(10.seconds)
+        store.skipReceivedActions()
+        assertEquals(State.Phase.Ended, store.state.phase)
+        store.finish()
+    }
+
+    @Test fun aConfirmationCardPausesTheTimeout() = voiceTest { harness ->
+        h = harness
+        val clock = TestClock()
+        val store = idleTestStore(harness, assistantCallState(harness), clock)
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        harness.state { shared(AssistantExperiment.confirmationPending).set(true) }
+        settle()
+        clock.advance(20.seconds)
+        store.skipReceivedActions()
+        assertEquals(State.Phase.Live, store.state.phase)
+        store.finish()
+    }
+
+    @Test fun pendingServerWorkMovesToDeferredReplyWhenTheCallTimesOut() = voiceTest { harness ->
+        h = harness
+        val clock = TestClock()
+        val scheduled = LockIsolated(listOf<DeferredVoiceReply>())
+        val base = assistantCallState(harness)
+        val capture = base.tail.capture()
+        val work = State.PendingWork(
+            callID = "d1",
+            capture = capture.capture,
+            promptID = "msg_1",
+            target = VoiceWorkTarget(server, session.id, session.directory),
+            move = base.moves,
+        )
+        val pending = base.copy(tail = capture.tail, pendingWork = listOf(work))
+        val store = idleTestStore(harness, pending, clock, scheduled)
+        store.send(Action.CallEvent(VoiceCallEvent.AssistantPlaybackFinished))
+        settle()
+        clock.advance(10.seconds)
+        store.skipReceivedActions()
+        settle()
+        assertEquals(State.Phase.Ended, store.state.phase)
+        assertEquals(1, scheduled.value.size)
+        assertEquals("msg_1", scheduled.value.single().promptID)
+        assertEquals(session.id, scheduled.value.single().sessionID)
+        assertEquals(server, scheduled.value.single().server)
+        store.finish()
     }
 }

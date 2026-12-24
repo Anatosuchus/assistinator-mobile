@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">ល្បឿនចាក់</string>
     <string name="voice_replay_empty">ចុចចាក់ ដើម្បីស្ដាប់ការហៅឡើងវិញ។</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">ការឆ្លើយតបរបស់ជំនួយការ</string>
+    <string name="voice_deferred_channel_description">ការឆ្លើយតបជាសំឡេងពីការហៅជាមួយជំនួយការដែលបានបញ្ចប់ ខណៈការងារនៅតែបន្ត</string>
+    <string name="voice_deferred_public_text">ការឆ្លើយតបរួចរាល់ហើយ</string>
+    <string name="voice_deferred_finished">កិច្ចការបានបញ្ចប់។</string>
+    <string name="voice_deferred_needs_input">Wadsworth ត្រូវការចម្លើយរបស់អ្នក។</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">ការហៅ</string>
     <string name="voice_notification_channel_description">ការហៅ OpenCode ដែលកំពុងបន្ត</string>

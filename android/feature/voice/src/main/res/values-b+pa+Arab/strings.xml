@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">چلن دی رفتار</string>
     <string name="voice_replay_empty">کال فیر سنن لئی چلاؤ دباؤ۔</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">اسسٹنٹ دے جواب</string>
+    <string name="voice_deferred_channel_description">اوہناں اسسٹنٹ کالاں توں بولے گئے جواب جو کم جاری رہندیاں مُک گئیاں</string>
+    <string name="voice_deferred_public_text">جواب تیار اے</string>
+    <string name="voice_deferred_finished">کم پورا ہو گیا۔</string>
+    <string name="voice_deferred_needs_input">Wadsworth نوں تہاڈا ان پٹ چاہیدا اے۔</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">کالاں</string>
     <string name="voice_notification_channel_description">جاری OpenCode کالاں</string>

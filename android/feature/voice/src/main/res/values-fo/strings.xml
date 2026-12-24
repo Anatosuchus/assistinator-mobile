@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Spæliferð</string>
     <string name="voice_replay_empty">Trýst á spæl fyri at hoyra samrøðuna aftur.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Svar frá hjálparanum</string>
+    <string name="voice_deferred_channel_description">Talað svar frá hjálparasamrøðum, sum endaðu, meðan arbeiðið helt fram</string>
+    <string name="voice_deferred_public_text">Eitt svar er klárt</string>
+    <string name="voice_deferred_finished">Uppgávan endaði.</string>
+    <string name="voice_deferred_needs_input">Wadsworth hevur brúk fyri tínum inntaki.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Samrøður</string>
     <string name="voice_notification_channel_description">Virknar OpenCode-samrøður</string>

@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Vitesse de lecture</string>
     <string name="voice_replay_empty">Appuyez sur Lire pour réécouter l’appel.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Réponses de l’assistant</string>
+    <string name="voice_deferred_channel_description">Réponses vocales des appels à l’assistant terminés pendant que le travail continuait</string>
+    <string name="voice_deferred_public_text">Une réponse est prête</string>
+    <string name="voice_deferred_finished">La tâche est terminée.</string>
+    <string name="voice_deferred_needs_input">Wadsworth a besoin de votre réponse.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Appels</string>
     <string name="voice_notification_channel_description">Appels OpenCode en cours</string>

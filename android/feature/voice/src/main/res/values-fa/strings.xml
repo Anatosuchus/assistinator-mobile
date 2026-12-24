@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">سرعت پخش</string>
     <string name="voice_replay_empty">برای پخش دوباره تماس، پخش را بزنید.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">پاسخ‌های دستیار</string>
+    <string name="voice_deferred_channel_description">پاسخ‌های صوتی تماس‌های دستیار که در حالی که کار ادامه داشت پایان یافتند</string>
+    <string name="voice_deferred_public_text">پاسخ آماده است</string>
+    <string name="voice_deferred_finished">وظیفه پایان یافت.</string>
+    <string name="voice_deferred_needs_input">Wadsworth نیاز به ورودی شما دارد.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">تماس‌ها</string>
     <string name="voice_notification_channel_description">تماس‌های جاری OpenCode</string>

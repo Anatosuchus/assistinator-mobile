@@ -72,4 +72,14 @@ object AssistantExperiment {
      * Side Button as set from this where the phone's own setting can't be read (Samsung).
      */
     val sideButtonUsed: SharedKey<Boolean> = SharedKey.appStorage("assistant-side-button-used", false)
+
+    /**
+     * Settings › Assistant › End Idle Calls: seconds of quiet after the assistant finishes speaking
+     * before a side-button call hangs up. Pending server work moves to a deferred notification.
+     * Zero never ends by itself.
+     */
+    val idleHangupSeconds: SharedKey<Int> = SharedKey.appStorage("assistant-idle-hangup-seconds", 10)
+
+    /** A phone-tool confirmation card is waiting for the user; an idle assistant call pauses. */
+    val confirmationPending: SharedKey<Boolean> = SharedKey.inMemory("assistant-confirmation-pending", false)
 }

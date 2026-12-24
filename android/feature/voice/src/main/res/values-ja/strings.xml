@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">再生速度</string>
     <string name="voice_replay_empty">再生ボタンを押すと通話を再生できます。</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">アシスタントの返信</string>
+    <string name="voice_deferred_channel_description">作業中に終了したアシスタントとの通話から、音声で届く返信</string>
+    <string name="voice_deferred_public_text">返信の準備ができました</string>
+    <string name="voice_deferred_finished">タスクが完了しました。</string>
+    <string name="voice_deferred_needs_input">Wadsworthが入力を求めています。</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">通話</string>
     <string name="voice_notification_channel_description">進行中のOpenCodeの通話</string>

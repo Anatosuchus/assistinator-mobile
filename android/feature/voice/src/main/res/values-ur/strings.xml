@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">پلے بیک کی رفتار</string>
     <string name="voice_replay_empty">کال دوبارہ چلانے کے لیے چلائیں دبائیں۔</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">اسسٹنٹ کے جوابات</string>
+    <string name="voice_deferred_channel_description">اسسٹنٹ کالز سے دیے گئے زبانی جوابات جو کام جاری رہنے کے دوران ختم ہو گئیں</string>
+    <string name="voice_deferred_public_text">ایک جواب تیار ہے</string>
+    <string name="voice_deferred_finished">کام مکمل ہو گیا۔</string>
+    <string name="voice_deferred_needs_input">Wadsworth کو آپ کا ان پٹ درکار ہے۔</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">کالز</string>
     <string name="voice_notification_channel_description">جاری OpenCode کالز</string>

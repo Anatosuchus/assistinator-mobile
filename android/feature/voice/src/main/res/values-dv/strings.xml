@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">ޕްލޭބެކް ސްޕީޑް</string>
     <string name="voice_replay_empty">ކޯލް އަލުން ޕްލޭކުރުމަށް ޕްލޭއަށް ފިތާލާ.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">އެސިސްޓަންޓްގެ ޖަވާބުތައް</string>
+    <string name="voice_deferred_channel_description">މަސައްކަތް ދެމިއޮންނައި ނިމުނު އެސިސްޓަންޓް ކޯލްތަކުން އަޑުން ލިބޭ ޖަވާބުތައް</string>
+    <string name="voice_deferred_public_text">ޖަވާބެއް ތައްޔާރުވެއެވެ</string>
+    <string name="voice_deferred_finished">މަސައްކަތް ނިމިއްޖެ.</string>
+    <string name="voice_deferred_needs_input">Wadsworth އަށް ތިބާގެ އިންޕުޓް ބޭނުން.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">ކޯލްތައް</string>
     <string name="voice_notification_channel_description">ކުރިއަށްދާ OpenCode ކޯލްތައް</string>

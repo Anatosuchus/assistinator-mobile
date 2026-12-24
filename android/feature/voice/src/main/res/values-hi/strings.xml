@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">चलाने की गति</string>
     <string name="voice_replay_empty">कॉल फिर सुनने के लिए चलाएँ दबाएँ।</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">असिस्टेंट के जवाब</string>
+    <string name="voice_deferred_channel_description">काम जारी रहते हुए खत्म हुई असिस्टेंट कॉल के बोलकर दिए गए जवाब</string>
+    <string name="voice_deferred_public_text">जवाब तैयार है</string>
+    <string name="voice_deferred_finished">कार्य पूरा हुआ।</string>
+    <string name="voice_deferred_needs_input">Wadsworth को आपके इनपुट की ज़रूरत है।</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">कॉल</string>
     <string name="voice_notification_channel_description">जारी OpenCode कॉल</string>

@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">වාදන වේගය</string>
     <string name="voice_replay_empty">ඇමතුම නැවත ඇසීමට වාදනය ඔබන්න.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">සහායක පිළිතුරු</string>
+    <string name="voice_deferred_channel_description">වැඩ දිගටම යන අතරතුර අවසන් වූ සහායක ඇමතුම්වලින් ලැබෙන කථන පිළිතුරු</string>
+    <string name="voice_deferred_public_text">පිළිතුරක් සූදානම්</string>
+    <string name="voice_deferred_finished">කාර්යය අවසන් විය.</string>
+    <string name="voice_deferred_needs_input">Wadsworth සඳහා ඔබේ යෙදවුම අවශ්‍යයි.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">ඇමතුම්</string>
     <string name="voice_notification_channel_description">දැනට පවතින OpenCode ඇමතුම්</string>

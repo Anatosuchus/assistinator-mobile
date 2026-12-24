@@ -53,6 +53,7 @@ fun AssistantSettingsView(store: SettingsStore) {
     val choiceRaw by remember { shared(AssistantExperiment.sessionChoice).flow }.collectAsState()
     val pinnedTitle by remember { shared(AssistantExperiment.pinnedSessionTitle).flow }.collectAsState()
     val pinnedMissing by remember { shared(AssistantExperiment.pinnedSessionMissing).flow }.collectAsState()
+    val idleHangupSeconds by remember { shared(AssistantExperiment.idleHangupSeconds).flow }.collectAsState()
     val choice = SessionChoice.fromRawValue(choiceRaw)
     // Where the phone's own setting can't be read, holding the button once marks it set.
     val sideButtonSet = sideButtonSetting ?: sideButtonUsed
@@ -107,6 +108,14 @@ fun AssistantSettingsView(store: SettingsStore) {
                 onSelect = { send(HomeSettingsFeature.Action.AssistantPhoneToolsReachChanged(allCalls = it)) },
             )
             SettingsDivider()
+            SettingsMenuRow(
+                "End Idle Calls",
+                value = idleHangupLabel(idleHangupSeconds),
+                selection = idleHangupSeconds,
+                options = idleHangupOptions,
+                onSelect = { send(HomeSettingsFeature.Action.AssistantIdleHangupChanged(it)) },
+            )
+            SettingsDivider()
             SettingsRow("Permissions", symbol = null) { push(SettingsPage.AssistantPermissions) }
         }
     }
@@ -124,6 +133,14 @@ private val phoneToolsOptions = listOf(
     SettingsMenuOption(false, "Assistant Calls Only"),
     SettingsMenuOption(true, "All Calls"),
 )
+
+/** Settings › Assistant › End Idle Calls' options: seconds of quiet, or never. */
+private val idleHangupOptions = listOf(5, 10, 20, 30, 0).map { seconds ->
+    SettingsMenuOption(seconds, idleHangupLabel(seconds))
+}
+
+private fun idleHangupLabel(seconds: Int): String =
+    if (seconds <= 0) "Never" else "$seconds seconds"
 
 /** The setup card's footer: the next missing step only, or nothing once all three are done. */
 private fun setupHint(isAssistant: Boolean, sideButtonSet: Boolean, sideButtonKnown: Boolean, voiceOn: Boolean): String? {

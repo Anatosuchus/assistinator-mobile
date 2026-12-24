@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Hitrost predvajanja</string>
     <string name="voice_replay_empty">Pritisnite gumb za predvajanje, da znova poslušate klic.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Odgovori asistenta</string>
+    <string name="voice_deferred_channel_description">Govorni odgovori iz klicev z asistentom, ki so se končali, ko je delo še potekalo</string>
+    <string name="voice_deferred_public_text">Odgovor je pripravljen</string>
+    <string name="voice_deferred_finished">Naloga je končana.</string>
+    <string name="voice_deferred_needs_input">Wadsworth potrebuje vaš vnos.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Klici</string>
     <string name="voice_notification_channel_description">Aktivni klici OpenCode</string>

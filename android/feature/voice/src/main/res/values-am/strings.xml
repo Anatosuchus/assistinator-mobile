@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">የመጫወቻ ፍጥነት</string>
     <string name="voice_replay_empty">ጥሪውን እንደገና ለማዳመጥ አጫውትን ይጫኑ።</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">የረዳት ምላሾች</string>
+    <string name="voice_deferred_channel_description">ሥራው እየቀጠለ ሳለ ያበቁ የረዳት ጥሪዎች በድምፅ የሚሰጡ ምላሾች</string>
+    <string name="voice_deferred_public_text">ምላሽ ዝግጁ ነው</string>
+    <string name="voice_deferred_finished">ተግባሩ ተጠናቋል።</string>
+    <string name="voice_deferred_needs_input">Wadsworth የእርስዎን ግቤት ይፈልጋል።</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">ጥሪዎች</string>
     <string name="voice_notification_channel_description">በሂደት ላይ ያሉ የOpenCode ጥሪዎች</string>
