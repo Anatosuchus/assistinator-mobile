@@ -80,7 +80,7 @@ sealed interface VoiceRoute {
         model = modelID,
         voice = voice,
         instructions = VoiceInstructions.build(context, route = this),
-        tools = if (engine == VoiceEngine.gptLive) emptyList() else VoiceInstructions.tools,
+        tools = if (engine == VoiceEngine.gptLive) emptyList() else VoiceInstructions.toolsFor(context),
         isAtEar = isAtEar,
         serverVoice = if (isServer) server else null,
         provider = provider,
