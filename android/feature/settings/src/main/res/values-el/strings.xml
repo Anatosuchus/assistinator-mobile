@@ -260,6 +260,23 @@
     <string name="settings_app_version">Έκδοση %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Έκδοση %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Έλεγχος για ενημερώσεις</string>
+    <string name="settings_update_checking">Έλεγχος…</string>
+    <string name="settings_update_available">Διαθέσιμη ενημέρωση</string>
+    <string name="settings_update_check_title">Έλεγχος ενημέρωσης</string>
+    <string name="settings_update_version">Έκδοση %1$s (%2$d)</string>
+    <string name="settings_update_later">Αργότερα</string>
+    <string name="settings_update_update">Ενημέρωση</string>
+    <string name="settings_update_install">Εγκατάσταση</string>
+    <string name="settings_update_downloading">Λήψη…</string>
+    <string name="settings_update_downloaded">Η λήψη επαληθεύτηκε. Πατήστε Εγκατάσταση για ολοκλήρωση.</string>
+    <string name="settings_update_permission">Επιτρέψτε στο OpenCode να εγκαθιστά ενημερώσεις στις Ρυθμίσεις Android και μετά πατήστε Εγκατάσταση.</string>
+    <string name="settings_update_up_to_date">Είστε ενημερωμένοι.</string>
+    <string name="settings_update_check_failed">Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις.</string>
+    <string name="settings_update_download_failed">Δεν ήταν δυνατή η λήψη της ενημέρωσης.</string>
+    <string name="settings_update_install_failed">Δεν ήταν δυνατό το άνοιγμα του προγράμματος εγκατάστασης.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Εμφάνιση διακομιστή</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

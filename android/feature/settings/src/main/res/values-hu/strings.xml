@@ -260,6 +260,23 @@
     <string name="settings_app_version">%1$s verzió (%2$s)</string>
     <string name="settings_app_version_commit">%1$s verzió (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Ellenőrizze a frissítéseket</string>
+    <string name="settings_update_checking">Ellenőrzés…</string>
+    <string name="settings_update_available">Elérhető frissítés</string>
+    <string name="settings_update_check_title">Frissítések keresése</string>
+    <string name="settings_update_version">%1$s verzió (%2$d)</string>
+    <string name="settings_update_later">Később</string>
+    <string name="settings_update_update">Frissítés</string>
+    <string name="settings_update_install">Telepítés</string>
+    <string name="settings_update_downloading">Letöltés…</string>
+    <string name="settings_update_downloaded">A letöltés ellenőrizve. A befejezéshez koppintson a Telepítés gombra.</string>
+    <string name="settings_update_permission">Az Android beállításaiban engedélyezze, hogy az OpenCode frissítéseket telepítsen, majd koppintson a Telepítés gombra.</string>
+    <string name="settings_update_up_to_date">Minden naprakész.</string>
+    <string name="settings_update_check_failed">Nem sikerült ellenőrizni a frissítéseket.</string>
+    <string name="settings_update_download_failed">Nem sikerült letölteni a frissítést.</string>
+    <string name="settings_update_install_failed">Nem sikerült megnyitni a telepítőt.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Kiszolgáló megjelenítése</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

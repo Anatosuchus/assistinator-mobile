@@ -256,6 +256,23 @@
     <string name="settings_app_version">Versi %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versi %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Periksa pembaruan</string>
+    <string name="settings_update_checking">Memeriksa…</string>
+    <string name="settings_update_available">Pembaruan tersedia</string>
+    <string name="settings_update_check_title">Pemeriksaan pembaruan</string>
+    <string name="settings_update_version">Versi %1$s (%2$d)</string>
+    <string name="settings_update_later">Nanti</string>
+    <string name="settings_update_update">Perbarui</string>
+    <string name="settings_update_install">Instal</string>
+    <string name="settings_update_downloading">Mengunduh…</string>
+    <string name="settings_update_downloaded">Unduhan terverifikasi. Ketuk Instal untuk menyelesaikan.</string>
+    <string name="settings_update_permission">Izinkan OpenCode memasang pembaruan di Pengaturan Android, lalu ketuk Instal.</string>
+    <string name="settings_update_up_to_date">Anda sudah menggunakan versi terbaru.</string>
+    <string name="settings_update_check_failed">Gagal memeriksa pembaruan.</string>
+    <string name="settings_update_download_failed">Gagal mengunduh pembaruan.</string>
+    <string name="settings_update_install_failed">Gagal membuka penginstal.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Tampilkan server</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

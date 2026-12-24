@@ -268,6 +268,23 @@
     <string name="settings_app_version">Версия %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Версия %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Проверить обновления</string>
+    <string name="settings_update_checking">Проверка…</string>
+    <string name="settings_update_available">Доступно обновление</string>
+    <string name="settings_update_check_title">Проверка обновлений</string>
+    <string name="settings_update_version">Версия %1$s (%2$d)</string>
+    <string name="settings_update_later">Позже</string>
+    <string name="settings_update_update">Обновить</string>
+    <string name="settings_update_install">Установить</string>
+    <string name="settings_update_downloading">Скачивание…</string>
+    <string name="settings_update_downloaded">Загрузка проверена. Нажмите «Установить», чтобы завершить.</string>
+    <string name="settings_update_permission">Разрешите OpenCode устанавливать обновления в настройках Android, затем нажмите «Установить».</string>
+    <string name="settings_update_up_to_date">У вас последняя версия.</string>
+    <string name="settings_update_check_failed">Не удалось проверить обновления.</string>
+    <string name="settings_update_download_failed">Не удалось скачать обновление.</string>
+    <string name="settings_update_install_failed">Не удалось открыть установщик.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Показать сервер</string>
     <string name="settings_connection_milliseconds">%1$d мс</string>

@@ -264,6 +264,23 @@
     <string name="settings_app_version">Versiunea %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versiunea %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Verifică actualizările</string>
+    <string name="settings_update_checking">Se verifică…</string>
+    <string name="settings_update_available">Actualizare disponibilă</string>
+    <string name="settings_update_check_title">Verificare actualizări</string>
+    <string name="settings_update_version">Versiunea %1$s (%2$d)</string>
+    <string name="settings_update_later">Mai târziu</string>
+    <string name="settings_update_update">Actualizează</string>
+    <string name="settings_update_install">Instalează</string>
+    <string name="settings_update_downloading">Se descarcă…</string>
+    <string name="settings_update_downloaded">Descărcarea a fost verificată. Atinge Instalează pentru a finaliza.</string>
+    <string name="settings_update_permission">Permite OpenCode să instaleze actualizări din setările Android, apoi atinge Instalează.</string>
+    <string name="settings_update_up_to_date">Ești la zi.</string>
+    <string name="settings_update_check_failed">Verificarea actualizărilor nu a reușit.</string>
+    <string name="settings_update_download_failed">Descărcarea actualizării nu a reușit.</string>
+    <string name="settings_update_install_failed">Nu s-a putut deschide instalatorul.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Arată serverul</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

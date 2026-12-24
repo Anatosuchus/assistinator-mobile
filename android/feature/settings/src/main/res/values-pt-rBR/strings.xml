@@ -264,6 +264,23 @@
     <string name="settings_app_version">Versão %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versão %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Verificar atualizações</string>
+    <string name="settings_update_checking">Verificando…</string>
+    <string name="settings_update_available">Atualização disponível</string>
+    <string name="settings_update_check_title">Verificação de atualização</string>
+    <string name="settings_update_version">Versão %1$s (%2$d)</string>
+    <string name="settings_update_later">Mais tarde</string>
+    <string name="settings_update_update">Atualizar</string>
+    <string name="settings_update_install">Instalar</string>
+    <string name="settings_update_downloading">Baixando…</string>
+    <string name="settings_update_downloaded">Download verificado. Toque em Instalar para concluir.</string>
+    <string name="settings_update_permission">Permita que o OpenCode instale atualizações nas Configurações do Android e toque em Instalar.</string>
+    <string name="settings_update_up_to_date">Você está atualizado.</string>
+    <string name="settings_update_check_failed">Não foi possível verificar atualizações.</string>
+    <string name="settings_update_download_failed">Não foi possível baixar a atualização.</string>
+    <string name="settings_update_install_failed">Não foi possível abrir o instalador.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Mostrar o servidor</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

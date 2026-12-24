@@ -256,6 +256,23 @@
     <string name="settings_app_version">ဗားရှင်း %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ဗားရှင်း %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">အပ်ဒိတ်များအတွက် စစ်ဆေးပါ။</string>
+    <string name="settings_update_checking">စစ်ဆေးနေသည်…</string>
+    <string name="settings_update_available">အပ်ဒိတ် ရရှိနိုင်ပြီ</string>
+    <string name="settings_update_check_title">အပ်ဒိတ် စစ်ဆေးမှု</string>
+    <string name="settings_update_version">ဗားရှင်း %1$s (%2$d)</string>
+    <string name="settings_update_later">နောက်ပိုင်း</string>
+    <string name="settings_update_update">အပ်ဒိတ်လုပ်ပါ</string>
+    <string name="settings_update_install">ထည့်သွင်းရန်</string>
+    <string name="settings_update_downloading">ဒေါင်းလုဒ်လုပ်နေသည်…</string>
+    <string name="settings_update_downloaded">ဒေါင်းလုဒ်ကို အတည်ပြုပြီးပါပြီ။ အပြီးသတ်ရန် ‘ထည့်သွင်းရန်’ ကို နှိပ်ပါ။</string>
+    <string name="settings_update_permission">Android ဆက်တင်များတွင် OpenCode ကို အပ်ဒိတ်များ ထည့်သွင်းခွင့်ပြုပြီး ‘ထည့်သွင်းရန်’ ကို နှိပ်ပါ။</string>
+    <string name="settings_update_up_to_date">နောက်ဆုံးဗားရှင်း ဖြစ်နေပါပြီ။</string>
+    <string name="settings_update_check_failed">အပ်ဒိတ်များကို စစ်ဆေး၍ မရပါ။</string>
+    <string name="settings_update_download_failed">အပ်ဒိတ်ကို ဒေါင်းလုဒ်လုပ်၍ မရပါ။</string>
+    <string name="settings_update_install_failed">ထည့်သွင်းကိရိယာကို ဖွင့်၍ မရပါ။</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">ဆာဗာကို ပြပါ</string>
     <string name="settings_connection_milliseconds">%1$d မီလီစက္ကန့်</string>

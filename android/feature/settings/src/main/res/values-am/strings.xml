@@ -260,6 +260,23 @@
     <string name="settings_app_version">ስሪት %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ስሪት %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">ዝማኔዎችን ይመልከቱ</string>
+    <string name="settings_update_checking">በማጣራት ላይ…</string>
+    <string name="settings_update_available">ዝማኔ ይገኛል</string>
+    <string name="settings_update_check_title">የዝማኔ ማረጋገጫ</string>
+    <string name="settings_update_version">ስሪት %1$s (%2$d)</string>
+    <string name="settings_update_later">በኋላ</string>
+    <string name="settings_update_update">አዘምን</string>
+    <string name="settings_update_install">ጫን</string>
+    <string name="settings_update_downloading">በማውረድ ላይ…</string>
+    <string name="settings_update_downloaded">ውርዱ ተረጋግጧል። ለመጨረስ ጫን የሚለውን መታ ያድርጉ።</string>
+    <string name="settings_update_permission">OpenCode በAndroid ቅንብሮች ውስጥ ዝማኔዎችን እንዲጭን ፍቀድ፣ ከዚያም ጫን የሚለውን መታ ያድርጉ።</string>
+    <string name="settings_update_up_to_date">እርስዎ ወቅታዊ ነዎት።</string>
+    <string name="settings_update_check_failed">ዝማኔዎችን ማረጋገጥ አልተቻለም።</string>
+    <string name="settings_update_download_failed">ዝማኔውን ማውርድ አልተቻለም።</string>
+    <string name="settings_update_install_failed">ጫኚውን መክፈት አልተቻለም።</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">አገልጋዩን አሳይ</string>
     <string name="settings_connection_milliseconds">%1$d ሚሊሰከንድ</string>

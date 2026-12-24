@@ -264,6 +264,23 @@
     <string name="settings_app_version">Verzija %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Verzija %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Provjeri ažuriranja</string>
+    <string name="settings_update_checking">Provjera…</string>
+    <string name="settings_update_available">Dostupno ažuriranje</string>
+    <string name="settings_update_check_title">Provjera ažuriranja</string>
+    <string name="settings_update_version">Verzija %1$s (%2$d)</string>
+    <string name="settings_update_later">Kasnije</string>
+    <string name="settings_update_update">Ažuriraj</string>
+    <string name="settings_update_install">Instaliraj</string>
+    <string name="settings_update_downloading">Preuzimanje…</string>
+    <string name="settings_update_downloaded">Preuzimanje je provjereno. Dodirni Instaliraj za završetak.</string>
+    <string name="settings_update_permission">Dozvoli da OpenCode instalira ažuriranja u postavkama Androida, zatim dodirni Instaliraj.</string>
+    <string name="settings_update_up_to_date">Sve je ažurno.</string>
+    <string name="settings_update_check_failed">Provjera ažuriranja nije uspjela.</string>
+    <string name="settings_update_download_failed">Preuzimanje ažuriranja nije uspjelo.</string>
+    <string name="settings_update_install_failed">Otvaranje instalatera nije uspjelo.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Prikaži server</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

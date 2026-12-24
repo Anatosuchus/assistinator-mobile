@@ -264,6 +264,23 @@
     <string name="settings_app_version">Versija %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versija %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Pārbaudīt atjauninājumus</string>
+    <string name="settings_update_checking">Pārbauda…</string>
+    <string name="settings_update_available">Pieejams atjauninājums</string>
+    <string name="settings_update_check_title">Atjauninājumu pārbaude</string>
+    <string name="settings_update_version">Versija %1$s (%2$d)</string>
+    <string name="settings_update_later">Vēlāk</string>
+    <string name="settings_update_update">Atjaunināt</string>
+    <string name="settings_update_install">Instalēt</string>
+    <string name="settings_update_downloading">Notiek lejupielāde…</string>
+    <string name="settings_update_downloaded">Lejupielāde pārbaudīta. Pieskaries “Instalēt”, lai pabeigtu.</string>
+    <string name="settings_update_permission">Atļauj OpenCode instalēt atjauninājumus Android iestatījumos, pēc tam pieskaries “Instalēt”.</string>
+    <string name="settings_update_up_to_date">Tev ir jaunākā versija.</string>
+    <string name="settings_update_check_failed">Neizdevās pārbaudīt atjauninājumus.</string>
+    <string name="settings_update_download_failed">Neizdevās lejupielādēt atjauninājumu.</string>
+    <string name="settings_update_install_failed">Neizdevās atvērt instalētāju.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Rādīt serveri</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

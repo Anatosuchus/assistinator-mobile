@@ -260,6 +260,23 @@
     <string name="settings_app_version">Versie %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versie %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Controleren op updates</string>
+    <string name="settings_update_checking">Controleren…</string>
+    <string name="settings_update_available">Update beschikbaar</string>
+    <string name="settings_update_check_title">Updatecontrole</string>
+    <string name="settings_update_version">Versie %1$s (%2$d)</string>
+    <string name="settings_update_later">Later</string>
+    <string name="settings_update_update">Bijwerken</string>
+    <string name="settings_update_install">Installeren</string>
+    <string name="settings_update_downloading">Downloaden…</string>
+    <string name="settings_update_downloaded">Download geverifieerd. Tik op Installeren om te voltooien.</string>
+    <string name="settings_update_permission">Sta OpenCode toe om updates te installeren in de Android-instellingen en tik dan op Installeren.</string>
+    <string name="settings_update_up_to_date">Je bent up-to-date.</string>
+    <string name="settings_update_check_failed">Controleren op updates is mislukt.</string>
+    <string name="settings_update_download_failed">De update downloaden is mislukt.</string>
+    <string name="settings_update_install_failed">Kan het installatieprogramma niet openen.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Toon de server</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

@@ -260,6 +260,23 @@
     <string name="settings_app_version">අනුවාදය %1$s (%2$s)</string>
     <string name="settings_app_version_commit">අනුවාදය %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">යාවත්කාලීන සඳහා පරීක්ෂා කරන්න</string>
+    <string name="settings_update_checking">පරීක්ෂා කරමින්…</string>
+    <string name="settings_update_available">යාවත්කාලීනයක් ඇත</string>
+    <string name="settings_update_check_title">යාවත්කාලීන පරීක්ෂාව</string>
+    <string name="settings_update_version">අනුවාදය %1$s (%2$d)</string>
+    <string name="settings_update_later">පසුව</string>
+    <string name="settings_update_update">යාවත්කාලීන කරන්න</string>
+    <string name="settings_update_install">ස්ථාපනය කරන්න</string>
+    <string name="settings_update_downloading">බාගනිමින්…</string>
+    <string name="settings_update_downloaded">බාගැනීම තහවුරු විය. අවසන් කිරීමට ස්ථාපනය කරන්න තට්ටු කරන්න.</string>
+    <string name="settings_update_permission">Android සැකසීම් තුළ OpenCode ට යාවත්කාලීන ස්ථාපනය කිරීමට ඉඩ දී, පසුව ස්ථාපනය කරන්න තට්ටු කරන්න.</string>
+    <string name="settings_update_up_to_date">ඔබ දැනටමත් යාවත්කාලීනයි.</string>
+    <string name="settings_update_check_failed">යාවත්කාලීන පරීක්ෂා කළ නොහැකි විය.</string>
+    <string name="settings_update_download_failed">යාවත්කාලීනය බාගත කළ නොහැකි විය.</string>
+    <string name="settings_update_install_failed">ස්ථාපකය විවෘත කළ නොහැකි විය.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">සේවාදායකය පෙන්වන්න</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

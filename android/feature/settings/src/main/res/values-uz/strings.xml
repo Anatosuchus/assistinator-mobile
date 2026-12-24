@@ -260,6 +260,23 @@
     <string name="settings_app_version">Versiya %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versiya %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Yangilanishlarni tekshiring</string>
+    <string name="settings_update_checking">Tekshirilmoqda…</string>
+    <string name="settings_update_available">Yangilanish mavjud</string>
+    <string name="settings_update_check_title">Yangilanish tekshiruvi</string>
+    <string name="settings_update_version">Versiya %1$s (%2$d)</string>
+    <string name="settings_update_later">Keyinchalik</string>
+    <string name="settings_update_update">Yangilash</string>
+    <string name="settings_update_install">O‘rnatish</string>
+    <string name="settings_update_downloading">Yuklab olinmoqda…</string>
+    <string name="settings_update_downloaded">Yuklangan fayl tekshirildi. Tugatish uchun O‘rnatish tugmasini bosing.</string>
+    <string name="settings_update_permission">OpenCode’ga Android Sozlamalarida yangilanishlarni o‘rnatishga ruxsat bering, so‘ng O‘rnatish tugmasini bosing.</string>
+    <string name="settings_update_up_to_date">Sizda eng so‘nggi versiya.</string>
+    <string name="settings_update_check_failed">Yangilanishlarni tekshirib bo‘lmadi.</string>
+    <string name="settings_update_download_failed">Yangilanishni yuklab bo‘lmadi.</string>
+    <string name="settings_update_install_failed">O‘rnatuvchini ochib bo‘lmadi.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Serverni ko‘rsatish</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

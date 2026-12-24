@@ -4,14 +4,17 @@
 Assistinator deployment's public download directory. The phone can then install it from a
 browser without a USB connection.
 
-This is **debug distribution only** for now. There is no release-key signing, no versioned
-copy history and no `version.json` updater manifest. The published files are:
+This is **debug distribution only** for now: no release-key signing. The versioned debug
+builds power the fork's in-app updater. The published files are:
 
-- `opencode-debug.apk`
-- `opencode-debug.apk.sha256`, containing `<64 lowercase hex>  opencode-debug.apk\n`
+- `opencode-debug-<versionCode>.apk` — each published build, for the update manifest and rollback
+- `opencode-debug.apk` — the latest friendly URL
+- `opencode-debug.apk.sha256` — `<64 lowercase hex>  opencode-debug.apk\n`
+- `version.json` — the update manifest read by fork debug builds
 
-The default public URL is
-`https://savigear.com:18091/wadsworth/opencode-debug.apk`. The download is public and
+The default public URLs are
+`https://savigear.com:18091/wadsworth/opencode-debug.apk` and
+`https://savigear.com:18091/wadsworth/version.json`. The download is public and
 unauthenticated; the debug APK contains no credentials, but do not put secrets, server URLs,
 tokens or personal data into the APK or publishing directory.
 
@@ -20,25 +23,31 @@ tokens or personal data into the APK or publishing directory.
 From the repository root:
 
 ```bash
-scripts/publish-apk.sh                       # build and publish
-scripts/publish-apk.sh --dry-run             # show target and URL without building/uploading
-scripts/publish-apk.sh --no-build            # publish the existing debug APK
-scripts/publish-apk.sh --no-build --dry-run
+scripts/publish-apk.sh                       # bump the version, build and publish
+scripts/publish-apk.sh --notes "voice fixes" # notes shown in the update prompt
+scripts/publish-apk.sh --dry-run             # show the version/target/URL without changing anything
+scripts/publish-apk.sh --no-build            # publish the existing debug APK at its current version
+scripts/publish-apk.sh --no-bump             # rebuild without bumping android/version.properties
 ```
 
 The script:
 
-1. finds JDK 17 (`JAVA_HOME` or the system JDK 17) and the Android SDK (`ANDROID_HOME`,
+1. bumps `android/version.properties` (`YYYYMMDDnn`) and builds `:app:assembleDebug` with that
+   version unless `--no-bump`/`--no-build` is passed;
+2. finds JDK 17 (`JAVA_HOME` or the system JDK 17) and the Android SDK (`ANDROID_HOME`,
    `ANDROID_SDK_ROOT` or `sdk.dir` in `android/local.properties`);
-2. runs `android/gradlew :app:assembleDebug` unless `--no-build` is passed;
 3. verifies the APK with the SDK's `apksigner` when available;
-4. computes its SHA-256 with `sha256sum` or `shasum -a 256` and writes the `.sha256` sidecar;
+4. computes its SHA-256 with `sha256sum` or `shasum -a 256`;
 5. writes temporary files in the target directory, sets mode `644`, and moves them into place
-   atomically so a partial stable file is never published;
-6. prints the public URL, SHA-256, size and an `adb install -r` hint.
+   atomically; the manifest is written last so a client never sees a version before its APK;
+6. prunes old versioned APKs to the newest `--keep` (default 3);
+7. prints the versioned URL, latest URL, manifest URL, SHA-256, size and an `adb install -r` hint.
 
 The APK stays in the mobile repository's build tree and is copied outside git. Never commit
-the APK, build outputs, hashes, signing keys or `local.properties`.
+the APK, build outputs, signing keys or `local.properties`; **commit the changed
+`android/version.properties` with each publish** (as the script reminds you). The manifest
+contains `versionCode`, `versionName`, `url`, `file`, `sha256`, `sizeBytes`, `notes` and
+`publishedAt`.
 
 ## Targets and overrides
 
@@ -80,6 +89,12 @@ Open `https://savigear.com:18091/wadsworth/opencode-debug.apk` in the phone's br
 allow installing from the browser when Android asks. The debug package is
 `ai.opencode.mobilecode.debug`, so it installs alongside a Play Store OpenCode build.
 
+Once installed, fork debug builds check `version.json` once per app process and also have
+**Settings › Check for Updates**. A newer `versionCode` shows an update prompt; the APK is
+streamed to `cacheDir/updates/`, checked against the manifest size and SHA-256, then handed to
+Android's installer through a FileProvider. Android still asks the user to confirm the install
+and requires the "install unknown apps" permission; there is no silent install.
+
 With a connected device, the local build can also be installed over adb:
 
 ```bash
@@ -92,7 +107,7 @@ Debug builds are signed with the workstation's Android debug key (normally
 `~/.android/debug.keystore`). Any later APK published over the same installed app must be
 signed with that **same debug key**, or Android will refuse the update and the app must be
 uninstalled and reinstalled. Back up and protect the publishing machine's debug keystore,
-and keep it out of git. Release-key signing and an in-app updater are separate future work.
+and keep it out of git. Release-key signing is separate future work.
 
 ## Verify a published build
 
@@ -119,4 +134,10 @@ curl -fsS -r 0-3 -D - -o /dev/null "$URL" | head -n 10
 
 The downloaded hash must match the `.sha256` sidecar. The range check should return
 `206 Partial Content` with `Content-Range: bytes 0-3/...`, and the first bytes should be the
-APK's ZIP header (`PK`).
+APK's ZIP header (`PK`). Also verify the update manifest:
+
+```bash
+curl -sS https://savigear.com:18091/wadsworth/version.json | python3 -m json.tool
+```
+
+Its `sizeBytes` and `sha256` must match the versioned APK it points to.

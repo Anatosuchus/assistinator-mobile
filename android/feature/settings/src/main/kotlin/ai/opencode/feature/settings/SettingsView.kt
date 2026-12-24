@@ -1,6 +1,7 @@
 package ai.opencode.feature.settings
 
 import ai.opencode.core.R as CoreR
+import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.experiments.AssistantExperiment
 import ai.opencode.core.experiments.ExperimentalFeature
 import ai.opencode.core.experiments.key
@@ -25,6 +26,7 @@ import ai.opencode.core.ui.rememberAccessibilityFocusRequest
 import ai.opencode.feature.settings.connection.ConnectionCard
 import ai.opencode.feature.settings.connection.ServerPage
 import ai.opencode.feature.settings.serverdetails.ServerDetailsPage
+import ai.opencode.feature.settings.update.UpdateController
 import ai.opencode.feature.settings.whatsnew.WhatsNewDetailPage
 import ai.opencode.feature.settings.whatsnew.WhatsNewListPage
 import ai.opencode.feature.settings.whatsnew.WhatsNewSmallerListPage
@@ -56,6 +58,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -73,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Every Settings store page composables take (pages, not list rows, may hold a store). */
 typealias SettingsStore = StoreOf<SettingsFeature.State, SettingsFeature.Action>
@@ -256,6 +260,9 @@ private fun SettingsRootPage(store: SettingsStore) {
     val hideModels by remember { shared(ExperimentalFeature.hideModels.key).flow }.collectAsState()
     val assistant by remember { shared(AssistantExperiment.key).flow }.collectAsState()
     val notificationPermission by store.observe { it.notifications.permission }
+    val updates = remember { dependency(UpdateController) }
+    val updateState by updates.state.collectAsState()
+    val updateScope = rememberCoroutineScope()
     val returnFocus = rememberSettingsReturnFocus(store, page = null)
     val push = { page: SettingsPage ->
         returnFocus.opened(page)
@@ -309,6 +316,18 @@ private fun SettingsRootPage(store: SettingsStore) {
             }
             settingsSection(key = "whats-new") {
                 SettingsRow(stringResource(R.string.settings_whats_new_title), "sparkles", SettingsTint.Orange, modifier = returnFocus.on(SettingsPage.WhatsNew)) { push(SettingsPage.WhatsNew) }
+            }
+            if (updates.isSupported) {
+                settingsSection(key = "updates") {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_update_check),
+                        symbol = "arrow.triangle.2.circlepath",
+                        tint = SettingsTint.Blue,
+                        value = if (updateState.checking) stringResource(R.string.settings_update_checking) else null,
+                    ) {
+                        updateScope.launch { updates.checkManually() }
+                    }
+                }
             }
             settingsSection(
                 key = "experimental",

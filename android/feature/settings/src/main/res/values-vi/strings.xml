@@ -256,6 +256,23 @@
     <string name="settings_app_version">Phiên bản %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Phiên bản %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Kiểm tra cập nhật</string>
+    <string name="settings_update_checking">Đang kiểm tra…</string>
+    <string name="settings_update_available">Có bản cập nhật</string>
+    <string name="settings_update_check_title">Kiểm tra cập nhật</string>
+    <string name="settings_update_version">Phiên bản %1$s (%2$d)</string>
+    <string name="settings_update_later">Để sau</string>
+    <string name="settings_update_update">Cập nhật</string>
+    <string name="settings_update_install">Cài đặt</string>
+    <string name="settings_update_downloading">Đang tải xuống…</string>
+    <string name="settings_update_downloaded">Đã xác minh bản tải xuống. Chạm Cài đặt để hoàn tất.</string>
+    <string name="settings_update_permission">Cho phép OpenCode cài đặt bản cập nhật trong Cài đặt Android, rồi chạm Cài đặt.</string>
+    <string name="settings_update_up_to_date">Bạn đang dùng phiên bản mới nhất.</string>
+    <string name="settings_update_check_failed">Không thể kiểm tra cập nhật.</string>
+    <string name="settings_update_download_failed">Không thể tải xuống bản cập nhật.</string>
+    <string name="settings_update_install_failed">Không thể mở trình cài đặt.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Hiện máy chủ</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

@@ -260,6 +260,23 @@
     <string name="settings_app_version">Sürüm %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Sürüm %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Güncellemeleri kontrol et</string>
+    <string name="settings_update_checking">Kontrol ediliyor…</string>
+    <string name="settings_update_available">Güncelleme mevcut</string>
+    <string name="settings_update_check_title">Güncelleme kontrolü</string>
+    <string name="settings_update_version">Sürüm %1$s (%2$d)</string>
+    <string name="settings_update_later">Daha sonra</string>
+    <string name="settings_update_update">Güncelle</string>
+    <string name="settings_update_install">Yükle</string>
+    <string name="settings_update_downloading">İndiriliyor…</string>
+    <string name="settings_update_downloaded">İndirme doğrulandı. Bitirmek için Yükle\'ye dokunun.</string>
+    <string name="settings_update_permission">Android Ayarları\'nda OpenCode\'un güncellemeleri yüklemesine izin verin, ardından Yükle\'ye dokunun.</string>
+    <string name="settings_update_up_to_date">Güncelsiniz.</string>
+    <string name="settings_update_check_failed">Güncellemeler kontrol edilemedi.</string>
+    <string name="settings_update_download_failed">Güncelleme indirilemedi.</string>
+    <string name="settings_update_install_failed">Yükleyici açılamadı.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Sunucuyu göster</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

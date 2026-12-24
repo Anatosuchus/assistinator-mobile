@@ -256,6 +256,23 @@
     <string name="settings_app_version">កំណែ %1$s (%2$s)</string>
     <string name="settings_app_version_commit">កំណែ %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">ពិនិត្យមើលបច្ចុប្បន្នភាព</string>
+    <string name="settings_update_checking">កំពុងពិនិត្យ…</string>
+    <string name="settings_update_available">មានបច្ចុប្បន្នភាពថ្មី</string>
+    <string name="settings_update_check_title">ពិនិត្យបច្ចុប្បន្នភាព</string>
+    <string name="settings_update_version">កំណែ %1$s (%2$d)</string>
+    <string name="settings_update_later">ពេលក្រោយ</string>
+    <string name="settings_update_update">អាប់ដេត</string>
+    <string name="settings_update_install">ដំឡើង</string>
+    <string name="settings_update_downloading">កំពុងទាញយក…</string>
+    <string name="settings_update_downloaded">បានផ្ទៀងផ្ទាត់ការទាញយក។ ចុច ដំឡើង ដើម្បីបញ្ចប់។</string>
+    <string name="settings_update_permission">អនុញ្ញាតឱ្យ OpenCode ដំឡើងបច្ចុប្បន្នភាពក្នុងការកំណត់ Android បន្ទាប់មកចុច ដំឡើង។</string>
+    <string name="settings_update_up_to_date">អ្នកបានធ្វើបច្ចុប្បន្នភាពរួចហើយ។</string>
+    <string name="settings_update_check_failed">មិនអាចពិនិត្យមើលបច្ចុប្បន្នភាពបានទេ។</string>
+    <string name="settings_update_download_failed">មិនអាចទាញយកបច្ចុប្បន្នភាពបានទេ។</string>
+    <string name="settings_update_install_failed">មិនអាចបើកកម្មវិធីដំឡើងបានទេ។</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">បង្ហាញម៉ាស៊ីនមេ</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

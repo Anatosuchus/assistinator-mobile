@@ -256,6 +256,23 @@
     <string name="settings_app_version">版本 %1$s (%2$s)</string>
     <string name="settings_app_version_commit">版本 %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">检查更新</string>
+    <string name="settings_update_checking">检查中…</string>
+    <string name="settings_update_available">有可用更新</string>
+    <string name="settings_update_check_title">更新检查</string>
+    <string name="settings_update_version">版本 %1$s (%2$d)</string>
+    <string name="settings_update_later">稍后</string>
+    <string name="settings_update_update">更新</string>
+    <string name="settings_update_install">安装</string>
+    <string name="settings_update_downloading">正在下载…</string>
+    <string name="settings_update_downloaded">下载已验证。点击安装以完成。</string>
+    <string name="settings_update_permission">请在 Android 设置中允许 OpenCode 安装更新，然后点击安装。</string>
+    <string name="settings_update_up_to_date">已是最新版本。</string>
+    <string name="settings_update_check_failed">检查更新失败。</string>
+    <string name="settings_update_download_failed">无法下载更新。</string>
+    <string name="settings_update_install_failed">无法打开安装程序。</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">显示服务器</string>
     <string name="settings_connection_milliseconds">%1$d 毫秒</string>

@@ -260,6 +260,23 @@
     <string name="settings_app_version">संस्करण %1$s (%2$s)</string>
     <string name="settings_app_version_commit">संस्करण %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">अपडेट की जाँच करें</string>
+    <string name="settings_update_checking">जाँच हो रही है…</string>
+    <string name="settings_update_available">अपडेट उपलब्ध है</string>
+    <string name="settings_update_check_title">अपडेट की जाँच</string>
+    <string name="settings_update_version">संस्करण %1$s (%2$d)</string>
+    <string name="settings_update_later">बाद में</string>
+    <string name="settings_update_update">अपडेट करें</string>
+    <string name="settings_update_install">इंस्टॉल करें</string>
+    <string name="settings_update_downloading">डाउनलोड हो रहा है…</string>
+    <string name="settings_update_downloaded">डाउनलोड सत्यापित हो गया। पूरा करने के लिए इंस्टॉल पर टैप करें।</string>
+    <string name="settings_update_permission">Android की सेटिंग्स में OpenCode को अपडेट इंस्टॉल करने की अनुमति दें, फिर इंस्टॉल पर टैप करें।</string>
+    <string name="settings_update_up_to_date">आप नवीनतम संस्करण पर हैं।</string>
+    <string name="settings_update_check_failed">अपडेट की जाँच नहीं हो सकी।</string>
+    <string name="settings_update_download_failed">अपडेट डाउनलोड नहीं हो सका।</string>
+    <string name="settings_update_install_failed">इंस्टॉलर नहीं खुल सका।</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">सर्वर दिखाएँ</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

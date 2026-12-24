@@ -260,6 +260,23 @@
     <string name="settings_app_version">Útgáfa %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Útgáfa %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Leita að uppfærslum</string>
+    <string name="settings_update_checking">Athugar…</string>
+    <string name="settings_update_available">Uppfærsla tiltæk</string>
+    <string name="settings_update_check_title">Uppfærsluathugun</string>
+    <string name="settings_update_version">Útgáfa %1$s (%2$d)</string>
+    <string name="settings_update_later">Seinna</string>
+    <string name="settings_update_update">Uppfæra</string>
+    <string name="settings_update_install">Setja upp</string>
+    <string name="settings_update_downloading">Sækir…</string>
+    <string name="settings_update_downloaded">Niðurhalið er staðfest. Pikkaðu á Setja upp til að klára.</string>
+    <string name="settings_update_permission">Leyfðu OpenCode að setja upp uppfærslur í Android-stillingum og pikkaðu síðan á Setja upp.</string>
+    <string name="settings_update_up_to_date">Þú ert með nýjustu útgáfu.</string>
+    <string name="settings_update_check_failed">Ekki tókst að leita að uppfærslum.</string>
+    <string name="settings_update_download_failed">Ekki tókst að sækja uppfærsluna.</string>
+    <string name="settings_update_install_failed">Ekki tókst að opna uppsetningarforritið.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Sýna netþjóninn</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>

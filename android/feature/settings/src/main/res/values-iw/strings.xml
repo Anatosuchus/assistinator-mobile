@@ -264,6 +264,23 @@
     <string name="settings_app_version">גרסה %1$s (%2$s)</string>
     <string name="settings_app_version_commit">גרסה %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">בדוק אם יש עדכונים</string>
+    <string name="settings_update_checking">בודק…</string>
+    <string name="settings_update_available">עדכון זמין</string>
+    <string name="settings_update_check_title">בדיקת עדכונים</string>
+    <string name="settings_update_version">גרסה %1$s (%2$d)</string>
+    <string name="settings_update_later">מאוחר יותר</string>
+    <string name="settings_update_update">עדכן</string>
+    <string name="settings_update_install">התקן</string>
+    <string name="settings_update_downloading">מוריד…</string>
+    <string name="settings_update_downloaded">ההורדה אומתה. הקש על \"התקן\" כדי לסיים.</string>
+    <string name="settings_update_permission">אפשר ל-OpenCode להתקין עדכונים בהגדרות Android, ואז הקש על \"התקן\".</string>
+    <string name="settings_update_up_to_date">הכול מעודכן.</string>
+    <string name="settings_update_check_failed">לא ניתן לבדוק אם יש עדכונים.</string>
+    <string name="settings_update_download_failed">לא ניתן להוריד את העדכון.</string>
+    <string name="settings_update_install_failed">לא ניתן לפתוח את המתקין.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">הצג את השרת</string>
     <string name="settings_connection_milliseconds">%1$d מ״ש</string>

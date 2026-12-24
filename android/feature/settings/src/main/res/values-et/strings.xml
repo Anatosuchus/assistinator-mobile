@@ -260,6 +260,23 @@
     <string name="settings_app_version">Versioon %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versioon %1$s (%2$s) · %3$s</string>
 
+    <!-- Updates -->
+    <string name="settings_update_check">Kontrolli uuendusi</string>
+    <string name="settings_update_checking">Kontrollimine…</string>
+    <string name="settings_update_available">Uuendus saadaval</string>
+    <string name="settings_update_check_title">Uuenduste kontroll</string>
+    <string name="settings_update_version">Versioon %1$s (%2$d)</string>
+    <string name="settings_update_later">Hiljem</string>
+    <string name="settings_update_update">Uuenda</string>
+    <string name="settings_update_install">Paigalda</string>
+    <string name="settings_update_downloading">Allalaadimine…</string>
+    <string name="settings_update_downloaded">Allalaadimine kontrollitud. Lõpetamiseks puuduta „Paigalda“.</string>
+    <string name="settings_update_permission">Luba OpenCode\'il Androidi seadetes uuendusi paigaldada, seejärel puuduta „Paigalda“.</string>
+    <string name="settings_update_up_to_date">Sul on uusim versioon.</string>
+    <string name="settings_update_check_failed">Uuendusi ei õnnestunud kontrollida.</string>
+    <string name="settings_update_download_failed">Uuendust ei õnnestunud alla laadida.</string>
+    <string name="settings_update_install_failed">Paigaldajat ei õnnestunud avada.</string>
+
     <!-- Connection card -->
     <string name="settings_connection_show_server_label">Näita serverit</string>
     <string name="settings_connection_milliseconds">%1$d ms</string>
