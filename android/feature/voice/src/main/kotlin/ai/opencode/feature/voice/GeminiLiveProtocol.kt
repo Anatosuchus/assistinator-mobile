@@ -51,13 +51,7 @@ data class GeminiLiveSessionConfig(
 ) {
     val modelResourceName: String get() = if (model.startsWith("models/")) model else "models/$model"
 
-    val geminiVoiceName: String
-        get() = when (voice) {
-            CallVoice.marin, CallVoice.coral, CallVoice.shimmer, CallVoice.ballad, CallVoice.sage -> "Aoede"
-            CallVoice.cedar, CallVoice.ash, CallVoice.echo, CallVoice.verse -> "Puck"
-            CallVoice.alloy -> "Kore"
-            else -> "Aoede"
-        }
+    val geminiVoiceName: String get() = DEFAULT_VOICE_NAME
 
     /**
      * The `BidiGenerateContentSetup` object without the outer `"setup"` wrapper,
@@ -88,6 +82,7 @@ data class GeminiLiveSessionConfig(
                                 "voiceName" to RealtimeJSONs.string(geminiVoiceName),
                             ),
                         ),
+                        "languageCode" to RealtimeJSONs.string(DEFAULT_LANGUAGE_CODE),
                     ),
                 ),
                 "systemInstruction" to RealtimeJSONs.obj(
@@ -108,6 +103,8 @@ data class GeminiLiveSessionConfig(
 
     companion object {
         const val defaultModel = "gemini-3.8-live"
+        const val DEFAULT_VOICE_NAME = "Charon"
+        const val DEFAULT_LANGUAGE_CODE = "en-GB"
         const val defaultWebSocketURL =
             "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained"
 
