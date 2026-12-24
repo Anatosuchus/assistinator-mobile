@@ -47,6 +47,9 @@ Install on a connected phone (developer options + USB debugging):
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+To publish the debug APK for browser install without USB, run `scripts/publish-apk.sh` from the
+repository root. See [PUBLISHING.md](PUBLISHING.md) for targets, overrides and verification.
+
 The imported assistant experiment is off by default. On the phone, use
 **Settings › Experimental › Android › Assistant** to enable it, then **Settings › Assistant** to
 set the default assistant and side button. See [ASSISTANT_ROLE_TEST.md](ASSISTANT_ROLE_TEST.md).
