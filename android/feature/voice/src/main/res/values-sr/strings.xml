@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Брзина репродукције</string>
     <string name="voice_replay_empty">Притисните Пусти да поново слушате позив.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Одговори асистента</string>
+    <string name="voice_deferred_channel_description">Изговорени одговори из позива са асистентом који су завршени док је посао настављен</string>
+    <string name="voice_deferred_public_text">Одговор је спреман</string>
+    <string name="voice_deferred_finished">Задатак је завршен.</string>
+    <string name="voice_deferred_needs_input">Wadsworth захтева ваш унос.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Позиви</string>
     <string name="voice_notification_channel_description">OpenCode позиви у току</string>

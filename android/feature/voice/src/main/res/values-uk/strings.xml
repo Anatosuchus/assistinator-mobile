@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Швидкість відтворення</string>
     <string name="voice_replay_empty">Натисніть «Відтворити», щоб прослухати дзвінок.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Відповіді асистента</string>
+    <string name="voice_deferred_channel_description">Озвучені відповіді з дзвінків з асистентом, які завершилися, поки тривала робота</string>
+    <string name="voice_deferred_public_text">Відповідь готова</string>
+    <string name="voice_deferred_finished">Завдання завершено.</string>
+    <string name="voice_deferred_needs_input">Wadsworth потребує вашої відповіді.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Дзвінки</string>
     <string name="voice_notification_channel_description">Поточні дзвінки OpenCode</string>

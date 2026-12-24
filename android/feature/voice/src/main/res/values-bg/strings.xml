@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Скорост на възпроизвеждане</string>
     <string name="voice_replay_empty">Натиснете „Възпроизвеждане“, за да чуете обаждането отново.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Отговори от асистента</string>
+    <string name="voice_deferred_channel_description">Гласови отговори от обаждания с асистента, приключили, докато работата продължава</string>
+    <string name="voice_deferred_public_text">Готов е отговор</string>
+    <string name="voice_deferred_finished">Задачата е завършена.</string>
+    <string name="voice_deferred_needs_input">Wadsworth се нуждае от вашата намеса.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Обаждания</string>
     <string name="voice_notification_channel_description">Текущи обаждания в OpenCode</string>

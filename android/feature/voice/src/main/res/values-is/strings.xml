@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Spilunarhraði</string>
     <string name="voice_replay_empty">Ýttu á spila til að hlusta á símtalið aftur.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Svör aðstoðarmanns</string>
+    <string name="voice_deferred_channel_description">Töluð svör úr símtölum við aðstoðarmann sem lokið var á meðan unnið var áfram</string>
+    <string name="voice_deferred_public_text">Svar er tilbúið</string>
+    <string name="voice_deferred_finished">Verkefninu lauk.</string>
+    <string name="voice_deferred_needs_input">Wadsworth þarf svar frá þér.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Símtöl</string>
     <string name="voice_notification_channel_description">OpenCode-símtöl í gangi</string>

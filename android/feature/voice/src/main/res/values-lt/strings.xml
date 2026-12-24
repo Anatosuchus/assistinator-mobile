@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Atkūrimo greitis</string>
     <string name="voice_replay_empty">Paspauskite leisti, kad perklausytumėte skambutį.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Asistento atsakymai</string>
+    <string name="voice_deferred_channel_description">Balso atsakymai iš asistento skambučių, kurie baigėsi, darbui dar vykstant</string>
+    <string name="voice_deferred_public_text">Atsakymas paruoštas</string>
+    <string name="voice_deferred_finished">Užduotis baigta.</string>
+    <string name="voice_deferred_needs_input">Wadsworth laukia jūsų atsakymo.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Skambučiai</string>
     <string name="voice_notification_channel_description">Vykstantys OpenCode skambučiai</string>

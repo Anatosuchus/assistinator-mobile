@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Viteză de redare</string>
     <string name="voice_replay_empty">Apasă pe Redă ca să reasculți apelul.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Răspunsuri de la asistent</string>
+    <string name="voice_deferred_channel_description">Răspunsuri vorbite din apelurile cu asistentul încheiate în timp ce lucrul continua</string>
+    <string name="voice_deferred_public_text">Un răspuns este pregătit</string>
+    <string name="voice_deferred_finished">Sarcina s-a încheiat.</string>
+    <string name="voice_deferred_needs_input">Wadsworth are nevoie de intervenția ta.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Apeluri</string>
     <string name="voice_notification_channel_description">Apeluri OpenCode în desfășurare</string>

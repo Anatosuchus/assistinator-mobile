@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Velocitat de reproducció</string>
     <string name="voice_replay_empty">Prem Reprodueix per tornar a escoltar la trucada.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Respostes de l\'assistent</string>
+    <string name="voice_deferred_channel_description">Respostes de veu de trucades a l\'assistent que van acabar mentre la feina continuava</string>
+    <string name="voice_deferred_public_text">Una resposta està a punt</string>
+    <string name="voice_deferred_finished">La tasca ha acabat.</string>
+    <string name="voice_deferred_needs_input">Wadsworth necessita la teva resposta.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Trucades</string>
     <string name="voice_notification_channel_description">Trucades d\'OpenCode en curs</string>

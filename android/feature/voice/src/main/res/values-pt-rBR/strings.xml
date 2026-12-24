@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Velocidade de reprodução</string>
     <string name="voice_replay_empty">Toque em reproduzir para ouvir a chamada de novo.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Respostas do assistente</string>
+    <string name="voice_deferred_channel_description">Respostas faladas de chamadas do assistente encerradas enquanto o trabalho continuou</string>
+    <string name="voice_deferred_public_text">Uma resposta está pronta</string>
+    <string name="voice_deferred_finished">A tarefa foi concluída.</string>
+    <string name="voice_deferred_needs_input">Wadsworth precisa da sua resposta.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Chamadas</string>
     <string name="voice_notification_channel_description">Chamadas do OpenCode em andamento</string>

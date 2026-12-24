@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Velocità di riproduzione</string>
     <string name="voice_replay_empty">Premi Riproduci per riascoltare la chiamata.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Risposte dell\'assistente</string>
+    <string name="voice_deferred_channel_description">Risposte vocali delle chiamate con l\'assistente terminate mentre il lavoro proseguiva</string>
+    <string name="voice_deferred_public_text">Risposta pronta</string>
+    <string name="voice_deferred_finished">L\'attività è terminata.</string>
+    <string name="voice_deferred_needs_input">Wadsworth ha bisogno del tuo intervento.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Chiamate</string>
     <string name="voice_notification_channel_description">Chiamate OpenCode in corso</string>

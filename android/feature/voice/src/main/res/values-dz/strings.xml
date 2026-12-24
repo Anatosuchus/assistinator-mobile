@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">གཏང་ནིའི་མགྱོགས་ཚད།</string>
     <string name="voice_replay_empty">བོད་བརྡ་ལོག་ཉན་ནི་ལུ་ གཏང་ནིའི་ཨེབ་རྟ་ཨེབ།</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">ལས་ཚབ་ཀྱི་ལན་འདེབས་ཚུ།</string>
+    <string name="voice_deferred_channel_description">ལཱ་འཕྲོ་མཐུད་པའི་སྐབས་ལུ་མཇུག་བསྡུ་ཡོད་པའི་ལས་ཚབ་ཀྱི་བོད་བརྡ་ཚུ་ལས་བྱུང་བའི་སྐད་ཀྱི་ལན་འདེབས་ཚུ།</string>
+    <string name="voice_deferred_public_text">ལན་འདེབས་གྲ་སྒྲིག་ཡོདཔ།</string>
+    <string name="voice_deferred_finished">ལཱ་མཇུག་བསྡུ་ཡོདཔ།</string>
+    <string name="voice_deferred_needs_input">Wadsworth ལུ་ཁྱོད་ཀྱི་ཨིན་པུཊི་དགོཔ་འདུག།</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">བོད་བརྡ་ཚུ།</string>
     <string name="voice_notification_channel_description">འཕྲོ་མཐུད་ཡོད་པའི་ OpenCode བོད་བརྡ་ཚུ།</string>

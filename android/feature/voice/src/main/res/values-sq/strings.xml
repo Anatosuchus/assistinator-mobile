@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Shpejtësia e luajtjes</string>
     <string name="voice_replay_empty">Shtyp Luaj për ta dëgjuar sërish thirrjen.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Përgjigjet e asistentit</string>
+    <string name="voice_deferred_channel_description">Përgjigje me zë nga thirrjet e asistentit që mbaruan ndërsa puna vazhdoi</string>
+    <string name="voice_deferred_public_text">Një përgjigje është gati</string>
+    <string name="voice_deferred_finished">Detyra përfundoi.</string>
+    <string name="voice_deferred_needs_input">Wadsworth pret përgjigjen tënde.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Thirrjet</string>
     <string name="voice_notification_channel_description">Thirrjet në vazhdim në OpenCode</string>

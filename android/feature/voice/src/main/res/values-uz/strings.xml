@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Ijro tezligi</string>
     <string name="voice_replay_empty">Qo‘ng‘iroqni qayta tinglash uchun ijro tugmasini bosing.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Yordamchi javoblari</string>
+    <string name="voice_deferred_channel_description">Ish davom etayotganda tugagan yordamchi qo‘ng‘iroqlaridan ovozli javoblar</string>
+    <string name="voice_deferred_public_text">Javob tayyor</string>
+    <string name="voice_deferred_finished">Vazifa yakunlandi.</string>
+    <string name="voice_deferred_needs_input">Wadsworth javobingizni kutmoqda.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Qo‘ng‘iroqlar</string>
     <string name="voice_notification_channel_description">Davom etayotgan OpenCode qo‘ng‘iroqlari</string>

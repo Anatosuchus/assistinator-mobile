@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Atskaņošanas ātrums</string>
     <string name="voice_replay_empty">Nospied atskaņošanas pogu, lai noklausītos zvanu vēlreiz.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Asistenta atbildes</string>
+    <string name="voice_deferred_channel_description">Balss atbildes no asistenta zvaniem, kas beidzās, kamēr darbs turpinājās</string>
+    <string name="voice_deferred_public_text">Atbilde gatava</string>
+    <string name="voice_deferred_finished">Uzdevums pabeigts.</string>
+    <string name="voice_deferred_needs_input">Wadsworth vajadzīga tava ievade.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Zvani</string>
     <string name="voice_notification_channel_description">Notiekošie OpenCode zvani</string>

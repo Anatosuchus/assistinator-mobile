@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Szybkość odtwarzania</string>
     <string name="voice_replay_empty">Naciśnij Odtwórz, aby odsłuchać rozmowę.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Odpowiedzi asystenta</string>
+    <string name="voice_deferred_channel_description">Mówione odpowiedzi z rozmów z asystentem zakończonych, gdy praca trwała dalej</string>
+    <string name="voice_deferred_public_text">Odpowiedź gotowa</string>
+    <string name="voice_deferred_finished">Zadanie zakończone.</string>
+    <string name="voice_deferred_needs_input">Wadsworth czeka na twoją odpowiedź.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Rozmowy</string>
     <string name="voice_notification_channel_description">Trwające rozmowy w OpenCode</string>

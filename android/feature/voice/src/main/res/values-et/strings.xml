@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Esituskiirus</string>
     <string name="voice_replay_empty">Kõne uuesti kuulamiseks vajuta esitusnuppu.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Assistendi vastused</string>
+    <string name="voice_deferred_channel_description">Häälega vastused assistendikõnedest, mis lõppesid, kui töö veel käis</string>
+    <string name="voice_deferred_public_text">Vastus on valmis</string>
+    <string name="voice_deferred_finished">Ülesanne sai valmis.</string>
+    <string name="voice_deferred_needs_input">Wadsworth vajab sinu sisendit.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Kõned</string>
     <string name="voice_notification_channel_description">Käimasolevad OpenCode\'i kõned</string>

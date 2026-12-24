@@ -45,6 +45,7 @@ class VoiceTimeline : Reducer<VoiceFeature.State, VoiceFeature.Action> {
             is VoiceFeature.Action.WorkFailed -> mark("voice_work_failed", "callID=${action.callID} error=${action.message}")
             VoiceFeature.Action.MuteTapped -> mark(if (state.isMuted) "voice_unmuted" else "voice_muted")
             VoiceFeature.Action.EndTapped -> if (!state.phase.isTerminal) mark("voice_end_tapped")
+            VoiceFeature.Action.IdleElapsed -> if (state.assistantIdleHangupActive()) mark("voice_idle_timeout")
             is VoiceFeature.Action.CallEvent -> callEvent(action.event, state, ::mark)
             is VoiceFeature.Action.DelegatorOpened -> mark("voice_delegator_opened", "session=${action.session.id}")
             is VoiceFeature.Action.DelegatorSwitchedModel ->

@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Afspilningshastighed</string>
     <string name="voice_replay_empty">Tryk på afspil for at høre opkaldet igen.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Assistentsvar</string>
+    <string name="voice_deferred_channel_description">Talte svar fra assistentopkald, der sluttede, mens arbejdet fortsatte</string>
+    <string name="voice_deferred_public_text">Et svar er klar</string>
+    <string name="voice_deferred_finished">Opgaven er afsluttet.</string>
+    <string name="voice_deferred_needs_input">Wadsworth har brug for dit input.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Opkald</string>
     <string name="voice_notification_channel_description">Igangværende OpenCode-opkald</string>

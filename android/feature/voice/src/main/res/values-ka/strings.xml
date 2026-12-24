@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">დაკვრის სიჩქარე</string>
     <string name="voice_replay_empty">ზარის ხელახლა მოსასმენად დააჭირეთ დაკვრას.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">ასისტენტის პასუხები</string>
+    <string name="voice_deferred_channel_description">ხმოვანი პასუხები ასისტენტის ზარებიდან, რომლებიც მუშაობის გაგრძელებისას დასრულდა</string>
+    <string name="voice_deferred_public_text">პასუხი მზად არის</string>
+    <string name="voice_deferred_finished">ამოცანა დასრულდა.</string>
+    <string name="voice_deferred_needs_input">Wadsworth-ს საჭიროა თქვენი პასუხი.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">ზარები</string>
     <string name="voice_notification_channel_description">OpenCode-ის მიმდინარე ზარები</string>

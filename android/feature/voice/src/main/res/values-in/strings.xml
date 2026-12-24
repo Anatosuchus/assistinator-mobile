@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Kecepatan pemutaran</string>
     <string name="voice_replay_empty">Tekan putar untuk memutar ulang panggilan.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Balasan asisten</string>
+    <string name="voice_deferred_channel_description">Balasan suara dari panggilan asisten yang berakhir saat pekerjaan masih berlanjut</string>
+    <string name="voice_deferred_public_text">Balasan siap</string>
+    <string name="voice_deferred_finished">Tugas selesai.</string>
+    <string name="voice_deferred_needs_input">Wadsworth perlu masukan Anda.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Panggilan</string>
     <string name="voice_notification_channel_description">Panggilan OpenCode yang berlangsung</string>

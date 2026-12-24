@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Նվագարկման արագություն</string>
     <string name="voice_replay_empty">Սեղմեք նվագարկման կոճակը՝ զանգը կրկին լսելու համար։</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Օգնականի պատասխանները</string>
+    <string name="voice_deferred_channel_description">Ձայնային պատասխաններ օգնականի զանգերից, որոնք ավարտվել են, մինչ աշխատանքը շարունակվում էր</string>
+    <string name="voice_deferred_public_text">Պատասխանը պատրաստ է</string>
+    <string name="voice_deferred_finished">Առաջադրանքն ավարտվել է։</string>
+    <string name="voice_deferred_needs_input">Wadsworth-ին անհրաժեշտ է ձեր մուտքագրումը։</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Զանգեր</string>
     <string name="voice_notification_channel_description">OpenCode-ի ընթացիկ զանգերը</string>

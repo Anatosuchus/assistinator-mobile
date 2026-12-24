@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Toistonopeus</string>
     <string name="voice_replay_empty">Kuuntele puhelu uudelleen painamalla toistopainiketta.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Avustajan vastaukset</string>
+    <string name="voice_deferred_channel_description">Puhutut vastaukset avustajapuheluista, jotka päättyivät työn jatkuessa.</string>
+    <string name="voice_deferred_public_text">Vastaus on valmis</string>
+    <string name="voice_deferred_finished">Tehtävä valmistui.</string>
+    <string name="voice_deferred_needs_input">Wadsworth odottaa vastaustasi.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Puhelut</string>
     <string name="voice_notification_channel_description">Käynnissä olevat OpenCode-puhelut</string>

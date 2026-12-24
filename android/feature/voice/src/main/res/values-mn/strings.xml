@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Тоглуулах хурд</string>
     <string name="voice_replay_empty">Дуудлагыг дахин сонсохын тулд тоглуулах товчийг дарна уу.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Ассистентийн хариултууд</string>
+    <string name="voice_deferred_channel_description">Ажил үргэлжилж байх хооронд дууссан ассистентийн дуудлагаас ирсэн дуут хариултууд</string>
+    <string name="voice_deferred_public_text">Хариулт бэлэн</string>
+    <string name="voice_deferred_finished">Даалгавар дууслаа.</string>
+    <string name="voice_deferred_needs_input">Wadsworth-д таны хариу хэрэгтэй.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Дуудлага</string>
     <string name="voice_notification_channel_description">Үргэлжилж буй OpenCode дуудлагууд</string>

@@ -80,6 +80,8 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
         data class AssistantSessionPinned(val scopedID: String, val title: String) : Action
         /** Settings › Assistant › Phone Tools: All Calls when [allCalls], else Assistant Calls Only. */
         data class AssistantPhoneToolsReachChanged(val allCalls: Boolean) : Action
+        /** Settings › Assistant › End Idle Calls: seconds, or 0 for never. */
+        data class AssistantIdleHangupChanged(val seconds: Int) : Action
         /** Settings › Assistant › Use OpenCode as Assistant, and Permissions › Use Text From Screen. */
         data object AssistantSettingsTapped : Action
         /** Settings › Assistant › Side Button. */
@@ -169,6 +171,10 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
             is Action.AssistantPhoneToolsReachChanged -> {
                 setShared(AssistantExperiment.phoneToolsInAllCalls, action.allCalls)
                 AppLog.app.info { "Assistant phone tools allCalls=${action.allCalls}" }
+            }
+            is Action.AssistantIdleHangupChanged -> {
+                setShared(AssistantExperiment.idleHangupSeconds, action.seconds.coerceAtLeast(0))
+                AppLog.app.info { "Assistant idle hangup seconds=${action.seconds.coerceAtLeast(0)}" }
             }
             is Action.AssistantSessionPinned -> {
                 setShared(AssistantExperiment.pinnedSession, action.scopedID)

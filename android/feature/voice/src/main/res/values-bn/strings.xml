@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">প্লেব্যাকের গতি</string>
     <string name="voice_replay_empty">কল আবার শুনতে চালান বোতাম চাপুন।</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">সহকারীর জবাব</string>
+    <string name="voice_deferred_channel_description">কাজ চলাকালীন শেষ হওয়া সহকারীর কলের কথ্য জবাব</string>
+    <string name="voice_deferred_public_text">একটি জবাব প্রস্তুত</string>
+    <string name="voice_deferred_finished">টাস্কটি শেষ হয়েছে।</string>
+    <string name="voice_deferred_needs_input">Wadsworth আপনার ইনপুট চাইছে।</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">কল</string>
     <string name="voice_notification_channel_description">চলমান OpenCode কল</string>

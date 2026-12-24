@@ -15,6 +15,8 @@ dependencies {
     implementation(libs.media3.exoplayer)
     // System back (and predictive back) steps the floating call's card and sheet down.
     implementation(libs.androidx.activity.compose)
+    // Deferred assistant replies survive the call/app being backgrounded.
+    implementation(libs.androidx.work.runtime)
     // The real VoiceHapticEngine (Vibrator, ProcessLifecycleOwner) in the ported teardown test.
     testImplementation(libs.robolectric)
 }

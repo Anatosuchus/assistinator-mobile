@@ -61,6 +61,13 @@
     <string name="voice_replay_speed_description">Суръати пахш</string>
     <string name="voice_replay_empty">Барои дубора шунидани занг тугмаи пахшро зер кунед.</string>
 
+    <!-- Deferred replies -->
+    <string name="voice_deferred_channel_name">Ҷавобҳои ассистент</string>
+    <string name="voice_deferred_channel_description">Ҷавобҳои овозӣ аз зангҳои ассистент, ки ҳангоми идомаи кор анҷом ёфтанд</string>
+    <string name="voice_deferred_public_text">Ҷавоб омода аст</string>
+    <string name="voice_deferred_finished">Вазифа анҷом ёфт.</string>
+    <string name="voice_deferred_needs_input">Wadsworth ба посухи шумо ниёз дорад.</string>
+
     <!-- Call notification -->
     <string name="voice_notification_channel_name">Зангҳо</string>
     <string name="voice_notification_channel_description">Зангҳои ҷории OpenCode</string>
