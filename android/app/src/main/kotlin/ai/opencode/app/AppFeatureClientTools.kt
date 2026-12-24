@@ -296,6 +296,9 @@ internal fun sharingScreenWithAgents(base: Reducer<AppFeature.State, AppFeature.
         }
 }
 
+internal val assistantSessionInstruction = PhoneToolSpecs.INSTRUCTION +
+    " When the user asks what you can do on their phone, call about_phone and answer from its actual tool list rather than general capabilities."
+
 /**
  * Android only: tells the assistant's session it's talking to the phone (the spec's session
  * instruction entry), and takes it back from the session it stops talking to. Best effort: an older
@@ -319,7 +322,7 @@ private fun assistantInstruction(old: String?, new: String?, state: AppFeature.S
                 }
             }
             if (old != null) setInstruction(old, null, "removed")
-            if (new != null) setInstruction(new, PhoneToolSpecs.INSTRUCTION, "set")
+            if (new != null) setInstruction(new, assistantSessionInstruction, "set")
         },
     )
 }

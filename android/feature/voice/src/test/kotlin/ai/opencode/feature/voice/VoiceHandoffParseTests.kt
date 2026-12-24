@@ -376,6 +376,21 @@ class VoiceSteeringInstructionsTests {
         assertEquals("A move replaces the whole instructions, as on Realtime", grok, VoiceInstructions.buildRetarget(context, engine = VoiceEngine.grok))
     }
 
+    @Test fun assistantCallsDelegatePhoneCapabilityQuestionsToTheSession() {
+        val assistant = context.copy(assistant = true)
+        for (engine in VoiceEngine.entries) {
+            val text = VoiceInstructions.build(assistant, engine = engine)
+            assertTrue("$engine", text.contains("Questions about what you can do on the phone, or what the phone can do, go to `delegate`"))
+        }
+        val gemini = VoiceInstructions.build(assistant, VoiceRoute.serverGeminiLive)
+        assertTrue(gemini.contains("Questions about what you can do on the phone, or what the phone can do, go to `delegate`"))
+        assertTrue(gemini.contains("the session checks its phone tools and answers"))
+        val delegate = VoiceInstructions.toolsFor(assistant).first()
+        assertEquals("delegate", delegate.name)
+        assertTrue(delegate.description.contains("questions about what you can do on the phone"))
+        assertFalse(VoiceInstructions.delegateTool.description.contains("questions about what you can do on the phone"))
+    }
+
     @Test fun capabilityDiscoveryDelegatesUnknownCapabilitiesWithoutAskingUserToPaste() {
         for (engine in VoiceEngine.entries) {
             val text = VoiceInstructions.build(context, engine = engine)
