@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filipijns Engels</string>
     <string name="voice_accent_southern_us_english">Zuidelijk Amerikaans Engels</string>
     <string name="voice_accent_indian_english">Indiaas Engels</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Hiermee kan OpenCode op Verzenden drukken in WhatsApp nadat je de assistent hebt gevraagd een WhatsApp-bericht te sturen. Alleen WhatsApp wordt in de gaten gehouden, en alleen terwijl een bericht wordt verzonden.</string>
     <string name="voice_preview_error">Voorbeeld afspelen mislukt</string>
 
     <!-- Call sound packs -->

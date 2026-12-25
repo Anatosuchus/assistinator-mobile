@@ -54,6 +54,12 @@ adb shell dumpsys package ai.opencode.mobilecode.debug | grep -E 'versionName|ve
 6. Test a benign phone action only if you want to exercise the imported phone tools (e.g. ask
    "set a timer for one minute"); calls/texts/notifications should show an on-phone approval card
    by default. Do not approve sensitive actions during the role-capture test.
+   For WhatsApp: open **Settings › Assistant › Permissions**, allow Contacts, set **Send
+   WhatsApp** to **Always**, then under **Special App Access** enable **WhatsApp Accessibility**
+   (on a sideloaded debug build, allow restricted settings from OpenCode's App info if Android
+   blocks it). With the phone unlocked, ask the assistant to send a test contact a WhatsApp
+   message; WhatsApp should open the exact chat with the message prefilled, Accessibility should
+   click Send once, and the result should only report Sent after the composer clears.
 7. Test restoration: **Settings › Apps › Default apps › Digital assistant app** and select Google
    (Gemini) or None, and restore the side-button setting to Power menu if desired. This leaves the
    fork installed but not the default assistant.

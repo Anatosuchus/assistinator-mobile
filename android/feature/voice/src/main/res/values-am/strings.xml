@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">የፊሊፒንስ እንግሊዝኛ</string>
     <string name="voice_accent_southern_us_english">የደቡብ አሜሪካ ግዛቶች እንግሊዝኛ</string>
     <string name="voice_accent_indian_english">የሕንድ እንግሊዝኛ</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">OpenCode የWhatsApp መልእክት እንዲልክ ረዳቱን ከጠየቁ በኋላ፣ በWhatsApp ውስጥ የመላኪያ ቁልፉን እንዲጫን ያስችለዋል። WhatsApp ብቻ ይከታተላል፣ እና ይህም መልእክት በመላክ ላይ ሳለ ብቻ ነው።</string>
     <string name="voice_preview_error">ናሙናውን ማጫወት አልተቻለም</string>
 
     <!-- Call sound packs -->

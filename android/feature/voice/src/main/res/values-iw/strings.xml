@@ -172,6 +172,9 @@
     <string name="voice_accent_filipino_english">אנגלית פיליפינית</string>
     <string name="voice_accent_southern_us_english">אנגלית מדרום ארה״ב</string>
     <string name="voice_accent_indian_english">אנגלית הודית</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">מאפשר ל-OpenCode ללחוץ על \'שלח\' ב-WhatsApp אחרי שביקשת מהסוכן לשלוח הודעת WhatsApp. רק WhatsApp מנוטר, ורק בזמן שנשלחת הודעה.</string>
     <string name="voice_preview_error">לא ניתן להשמיע דוגמה</string>
 
     <!-- Call sound packs -->

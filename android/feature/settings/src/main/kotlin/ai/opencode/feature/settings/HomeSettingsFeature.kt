@@ -156,6 +156,7 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
                 val key = when (action.asking) {
                     AssistantAsking.calls -> AssistantExperiment.callsWithoutAsking
                     AssistantAsking.texts -> AssistantExperiment.textsWithoutAsking
+                    AssistantAsking.whatsapp -> AssistantExperiment.whatsAppWithoutAsking
                     AssistantAsking.notifications -> AssistantExperiment.readsNotificationsWithoutAsking
                 }
                 setShared(key, action.on)
@@ -312,4 +313,4 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
 }
 
 /** Settings › Assistant › Permissions › Actions: the Ask First switches (Android only). */
-enum class AssistantAsking { calls, texts, notifications }
+enum class AssistantAsking { calls, texts, whatsapp, notifications }

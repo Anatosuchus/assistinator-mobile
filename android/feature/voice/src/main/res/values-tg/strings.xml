@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Англисии филиппинӣ</string>
     <string name="voice_accent_southern_us_english">Англисии ҷануби ИМА</string>
     <string name="voice_accent_indian_english">Англисии ҳиндӣ</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Ба OpenCode имкон медиҳад, ки пас аз он ки шумо аз ассистент фиристодани паёми WhatsApp-ро дархост мекунед, дар WhatsApp тугмаи «Фиристодан»-ро пахш кунад. Танҳо WhatsApp назорат мешавад ва танҳо ҳангоми фиристодани паём.</string>
     <string name="voice_preview_error">Намуна пахш нашуд</string>
 
     <!-- Call sound packs -->

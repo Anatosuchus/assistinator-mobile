@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filippin iňlisçesi</string>
     <string name="voice_accent_southern_us_english">ABŞ-nyň günortasynyň iňlisçesi</string>
     <string name="voice_accent_indian_english">Hindistan iňlisçesi</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Kömekçiden WhatsApp habaryny ibermegini soranyňyzdan soň, OpenCode-a WhatsApp-da «Iber» düwmesine basmaga mümkinçilik berýär. Diňe WhatsApp yzarlanýar we diňe habar iberilýän wagty.</string>
     <string name="voice_preview_error">Deslapky sesi aýtdyryp bolmady</string>
 
     <!-- Call sound packs -->

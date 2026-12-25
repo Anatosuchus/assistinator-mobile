@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filippseysk enska</string>
     <string name="voice_accent_southern_us_english">Enska Suðurríkjanna</string>
     <string name="voice_accent_indian_english">Indversk enska</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Leyfir OpenCode að ýta á Senda í WhatsApp eftir að þú biður aðstoðarmanninn að senda skilaboð í WhatsApp. Aðeins er fylgst með WhatsApp, og aðeins á meðan skilaboð eru send.</string>
     <string name="voice_preview_error">Ekki tókst að spila prufu</string>
 
     <!-- Call sound packs -->

@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filipinskt enskt</string>
     <string name="voice_accent_southern_us_english">Enskt úr suðurstatunum</string>
     <string name="voice_accent_indian_english">Indiskt enskt</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Loyvir OpenCode at trýsta á Send í WhatsApp, eftir at tú biður hjálparan senda eitt WhatsApp-boð. Bert WhatsApp verður fylgt við, og bert meðan eitt boð verður sent.</string>
     <string name="voice_preview_error">Kundi ikki spæla forskoðan</string>
 
     <!-- Call sound packs -->

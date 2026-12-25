@@ -277,7 +277,44 @@ class PhoneToolsTests {
         val text = PhoneTools.aboutPhone()
         assertTrue(text.startsWith("Phone tools, called as tools.android.<name>(args):"))
         assertTrue(text.contains("- set_timer({ seconds, label? }): "))
+        assertTrue(text.contains("- send_whatsapp({ to, message, name? }): "))
         assertFalse(text.contains("- about_phone("))
+    }
+
+    @Test fun whatsAppLinkPrefillsTheNumberAndEncodesTheMessage() {
+        assertEquals(
+            "whatsapp://send?phone=447700900123&text=Running%20ten%20minutes%20late%20%26%20parked%20%F0%9F%9A%97",
+            PhoneWhatsApp.link("447700900123", "Running ten minutes late & parked 🚗"),
+        )
+    }
+
+    @Test fun whatsAppToolNeedsANumberAndMessage() {
+        assertEquals(
+            PhoneTools.Call.SendWhatsApp("+447700900123", "I’m running late", "Sam"),
+            PhoneTools.parse("send_whatsapp", args("to" to "+447700900123", "message" to " I’m running late ", "name" to "Sam")),
+        )
+        assertTrue(PhoneTools.parse("send_whatsapp", args("message" to "Hi")) is PhoneTools.Invalid)
+        assertTrue(PhoneTools.parse("send_whatsapp", args("to" to "Sam", "message" to "Hi")) is PhoneTools.Invalid)
+        assertTrue(PhoneTools.parse("send_whatsapp", args("to" to "+447700900123")) is PhoneTools.Invalid)
+        assertEquals("The phone didn’t finish sending the WhatsApp message in time.", PhoneTools.timedOut("send_whatsapp"))
+        val call = PhoneTools.Call.SendWhatsApp("+447700900123", "I’m running late", "Sam")
+        assertEquals(PhoneTools.Confirm.WhatsApp("Sam", "+447700900123", "I’m running late"), PhoneTools.confirmFor(call))
+        assertEquals("The user declined. Nothing was sent.", PhoneTools.declined(call))
+    }
+
+    @Test fun whatsAppAsksFirstUnlessAlways() = runTest {
+        val cards = mutableListOf<PhoneTools.Confirm>()
+        val declined = PhoneToolsRunner.run(
+            "send_whatsapp",
+            args("to" to "+447700900123", "message" to "Hi"),
+            "call_whatsapp",
+            client { PhoneTools.Result("Sent to +447700900123 on WhatsApp.") },
+            AssistantPanelClient(confirm = { cards.add(it); false }, acted = {}),
+            ImmediateClock(),
+        )
+        assertTrue(declined.isError)
+        assertEquals(1, cards.size)
+        assertTrue(cards[0] is PhoneTools.Confirm.WhatsApp)
     }
 
     @Test fun contactAddressesReadOnOneLine() {

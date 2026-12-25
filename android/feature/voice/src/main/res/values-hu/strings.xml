@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Fülöp-szigeteki angol</string>
     <string name="voice_accent_southern_us_english">Amerikai déli angol</string>
     <string name="voice_accent_indian_english">Indiai angol</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Lehetővé teszi az OpenCode számára, hogy megnyomja a Küldés gombot a WhatsAppban, miután Ön arra kérte az asszisztenst, hogy küldjön egy WhatsApp-üzenetet. Csak a WhatsAppot figyeli, és csak üzenet küldése közben.</string>
     <string name="voice_preview_error">Nem sikerült lejátszani a hangmintát</string>
 
     <!-- Call sound packs -->

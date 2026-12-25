@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Phone tools' send_whatsapp: watches only WhatsApp, only while a draft is pending,
+             to recognize the prefilled draft and click its Send button. -->
+        <service android:name="ai.opencode.feature.voice.WhatsAppAccessibilityService"
+            android:exported="false"
+            android:label="OpenCode WhatsApp"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/whatsapp_accessibility_service" />
+        </service>
+    </application>
+
+</manifest>

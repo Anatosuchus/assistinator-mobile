@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Anglishte filipinase</string>
     <string name="voice_accent_southern_us_english">Anglishte e jugut të SHBA-së</string>
     <string name="voice_accent_indian_english">Anglishte indiane</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">I lejon OpenCode të shtypë Dërgo në WhatsApp pasi t’i kërkosh asistentit të dërgojë një mesazh në WhatsApp. Mbikëqyret vetëm WhatsApp dhe vetëm ndërsa po dërgohet një mesazh.</string>
     <string name="voice_preview_error">Nuk u luajt dot prova</string>
 
     <!-- Call sound packs -->

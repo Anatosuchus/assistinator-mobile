@@ -114,6 +114,7 @@ enum class ClientTool(val rawValue: String) {
     endCall("end_call"),
     readCallLog("read_call_log"),
     sendText("send_text"),
+    sendWhatsApp("send_whatsapp"),
     readTexts("read_texts"),
     draftEmail("draft_email"),
     addCalendarEvent("add_calendar_event"),

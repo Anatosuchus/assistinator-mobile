@@ -168,6 +168,9 @@
     <string name="voice_accent_filipino_english">ཕི་ལི་པིནས་ཀྱི་ཨིང་ལིཤ།</string>
     <string name="voice_accent_southern_us_english">ཨ་མི་རི་ཀའི་ལྷོ་ཕྱོགས་ཀྱི་ཨིང་ལིཤ།</string>
     <string name="voice_accent_indian_english">རྒྱ་གར་གྱི་ཨིང་ལིཤ།</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">ཁྱོད་ཀྱིས་ལས་ཚབ་ལུ་ WhatsApp འཕྲིན་དོན་ཅིག་གཏང་ནིའི་ཞུ་བ་བཏང་རྗེས་ OpenCode གིས་ WhatsApp ནང་ གཏང་ ལུ་ཨེབ་ཐབས་བྱེད་ཨིན། WhatsApp རྐྱངམ་ཅིག་ལུ་བལྟ་ཞིབ་འབད་དེ་ འཕྲིན་དོན་གཏང་དོ་སྐབས་རྐྱངམ་ཅིག་ཨིན།</string>
     <string name="voice_preview_error">སྔོན་ལྟའི་སྒྲ་གཏང་མ་ཚུགས།</string>
 
     <!-- Call sound packs -->

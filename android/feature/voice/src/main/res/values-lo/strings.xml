@@ -168,6 +168,9 @@
     <string name="voice_accent_filipino_english">ອັງກິດສຳນຽງຟິລິບປິນ</string>
     <string name="voice_accent_southern_us_english">ອັງກິດສຳນຽງພາກໃຕ້ສະຫະລັດ</string>
     <string name="voice_accent_indian_english">ອັງກິດສຳນຽງອິນເດຍ</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">ເຮັດໃຫ້ OpenCode ສາມາດກົດສົ່ງໃນ WhatsApp ໄດ້ ຫຼັງຈາກທີ່ທ່ານຂໍໃຫ້ຜູ້ຊ່ວຍສົ່ງຂໍ້ຄວາມ WhatsApp. ລະບົບຈະເຝົ້າເບິ່ງພຽງແຕ່ WhatsApp ແລະ ພຽງແຕ່ເວລາທີ່ກຳລັງສົ່ງຂໍ້ຄວາມເທົ່ານັ້ນ.</string>
     <string name="voice_preview_error">ຫຼິ້ນສຽງຕົວຢ່າງບໍ່ໄດ້</string>
 
     <!-- Call sound packs -->

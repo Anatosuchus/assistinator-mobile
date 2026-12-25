@@ -41,6 +41,7 @@ enum class PhoneAccess(val title: String, val permissions: List<String>) {
     notifications("Notifications", emptyList()),
     doNotDisturb("Do Not Disturb", emptyList()),
     systemSettings("Modify System Settings", emptyList()),
+    whatsAppAccessibility("WhatsApp Accessibility", emptyList()),
     ;
 
     /** Granted only on a settings screen, never by a dialog. */
@@ -61,6 +62,7 @@ enum class PhoneAccess(val title: String, val permissions: List<String>) {
                 ?.isNotificationListenerAccessGranted(ComponentName(context, PhoneNotificationListener::class.java)) == true
             doNotDisturb -> context.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == true
             systemSettings -> Settings.System.canWrite(context)
+            whatsAppAccessibility -> WhatsAppAccessibilityService.isEnabled(context)
             // Coarse location is enough to answer; fine only sharpens it.
             location -> granted(context, Manifest.permission.ACCESS_COARSE_LOCATION)
             else -> {
@@ -121,6 +123,7 @@ enum class PhoneAccess(val title: String, val permissions: List<String>) {
             val name = when (access) {
                 doNotDisturb -> "Do Not Disturb access"
                 systemSettings -> "access to modify system settings"
+                whatsAppAccessibility -> "Accessibility access"
                 else -> "notification access"
             }
             return when (PhoneLaunch.start(specialSettings(context, access)).status) {
@@ -190,12 +193,11 @@ enum class PhoneAccess(val title: String, val permissions: List<String>) {
         private fun appDetails(context: Context): Intent =
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
 
-        private fun specialSettings(context: Context, access: PhoneAccess): Intent = if (access == doNotDisturb) {
-            Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
-        } else if (access == systemSettings) {
-            Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", context.packageName, null))
-        } else {
-            Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+        private fun specialSettings(context: Context, access: PhoneAccess): Intent = when (access) {
+            doNotDisturb -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            systemSettings -> Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", context.packageName, null))
+            whatsAppAccessibility -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            else -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(
                     Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
                     ComponentName(context, PhoneNotificationListener::class.java).flattenToString(),

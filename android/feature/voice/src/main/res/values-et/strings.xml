@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filipiinide inglise keel</string>
     <string name="voice_accent_southern_us_english">USA lõunaosariikide inglise keel</string>
     <string name="voice_accent_indian_english">India inglise keel</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Võimaldab OpenCode\'il WhatsAppis nuppu „Saada“ vajutada, kui palud assistendil saata WhatsAppi sõnum. Jälgitakse ainult WhatsAppi ja ainult sõnumi saatmise ajal.</string>
     <string name="voice_preview_error">Eelvaate esitamine ebaõnnestus</string>
 
     <!-- Call sound packs -->

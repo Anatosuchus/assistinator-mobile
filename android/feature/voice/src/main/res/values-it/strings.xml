@@ -172,6 +172,9 @@
     <string name="voice_accent_filipino_english">Inglese filippino</string>
     <string name="voice_accent_southern_us_english">Inglese del sud degli USA</string>
     <string name="voice_accent_indian_english">Inglese indiano</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Consente a OpenCode di premere Invia in WhatsApp dopo che hai chiesto all\'assistente di inviare un messaggio WhatsApp. Viene osservato solo WhatsApp e solo durante l\'invio di un messaggio.</string>
     <string name="voice_preview_error">Impossibile riprodurre l\'anteprima</string>
 
     <!-- Call sound packs -->

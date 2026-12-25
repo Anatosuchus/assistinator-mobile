@@ -168,6 +168,9 @@
     <string name="voice_accent_filipino_english">Inggris Filipina</string>
     <string name="voice_accent_southern_us_english">Inggris AS Selatan</string>
     <string name="voice_accent_indian_english">Inggris India</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Memungkinkan OpenCode menekan Kirim di WhatsApp setelah Anda meminta asisten mengirim pesan WhatsApp. Hanya WhatsApp yang dipantau, dan hanya saat pesan sedang dikirim.</string>
     <string name="voice_preview_error">Gagal memutar pratinjau</string>
 
     <!-- Call sound packs -->

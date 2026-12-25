@@ -172,6 +172,9 @@
     <string name="voice_accent_filipino_english">Engleză filipineză</string>
     <string name="voice_accent_southern_us_english">Engleză din sudul SUA</string>
     <string name="voice_accent_indian_english">Engleză indiană</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Îi permite lui OpenCode să apese Trimite în WhatsApp după ce îi ceri asistentului să trimită un mesaj pe WhatsApp. Se supraveghează doar WhatsApp și numai cât timp se trimite un mesaj.</string>
     <string name="voice_preview_error">Nu s-a putut reda previzualizarea</string>
 
     <!-- Call sound packs -->

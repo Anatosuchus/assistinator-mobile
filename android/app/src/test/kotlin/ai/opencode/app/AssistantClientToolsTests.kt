@@ -101,11 +101,13 @@ class AssistantClientToolsTests {
         assertTrue(assistantSessionInstruction.contains("what you can do on their phone"))
         assertTrue(assistantSessionInstruction.contains("call about_phone"))
         assertTrue(assistantSessionInstruction.contains("actual tool list"))
+        assertTrue(assistantSessionInstruction.contains("send_whatsapp"))
+        assertTrue(assistantSessionInstruction.contains("whatsapp"))
     }
 
     @Test fun phoneToolsAreTheSpecsEntries() {
         assertEquals(phone, ClientTool.entries.filter { it.isPhoneTool }.toSet())
-        assertEquals(40, phone.size)
+        assertEquals(41, phone.size)
         assertTrue(ClientTool.sendText.description.startsWith("Text message (SMS)"))
         assertEquals("set_timer", ClientTool.setTimer.rawValue)
         assertEquals(listOf("seconds"), ClientTool.setTimer.inputSchema["required"].toString().removeSurrounding("[", "]").split(",").map { it.trim('"') })

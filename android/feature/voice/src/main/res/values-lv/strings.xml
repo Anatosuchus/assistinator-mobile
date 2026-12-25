@@ -172,6 +172,9 @@
     <string name="voice_accent_filipino_english">Filipīnu angļu</string>
     <string name="voice_accent_southern_us_english">ASV dienvidu angļu</string>
     <string name="voice_accent_indian_english">Indijas angļu</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Ļauj OpenCode WhatsApp lietotnē nospiest „Sūtīt”, kad lūdz asistentam nosūtīt WhatsApp ziņu. Uzrauga tikai WhatsApp un tikai tad, kad ziņa tiek sūtīta.</string>
     <string name="voice_preview_error">Neizdevās atskaņot paraugu</string>
 
     <!-- Call sound packs -->

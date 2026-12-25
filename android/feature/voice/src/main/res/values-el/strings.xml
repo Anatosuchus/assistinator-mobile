@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Αγγλικά Φιλιππίνων</string>
     <string name="voice_accent_southern_us_english">Αγγλικά νότιων ΗΠΑ</string>
     <string name="voice_accent_indian_english">Αγγλικά Ινδίας</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Επιτρέπει στο OpenCode να πατά «Αποστολή» στο WhatsApp αφού ζητήσετε από τον βοηθό να στείλει ένα μήνυμα WhatsApp. Παρακολουθείται μόνο το WhatsApp και μόνο όσο αποστέλλεται ένα μήνυμα.</string>
     <string name="voice_preview_error">Αδυναμία αναπαραγωγής προεπισκόπησης</string>
 
     <!-- Call sound packs -->

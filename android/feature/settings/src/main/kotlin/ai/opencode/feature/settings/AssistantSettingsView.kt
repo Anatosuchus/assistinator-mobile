@@ -185,6 +185,7 @@ internal fun AssistantPermissionsView(store: SettingsStore) {
     }
     val calls by remember { shared(AssistantExperiment.callsWithoutAsking).flow }.collectAsState()
     val texts by remember { shared(AssistantExperiment.textsWithoutAsking).flow }.collectAsState()
+    val whatsApp by remember { shared(AssistantExperiment.whatsAppWithoutAsking).flow }.collectAsState()
     val readsNotifications by remember { shared(AssistantExperiment.readsNotificationsWithoutAsking).flow }.collectAsState()
     val send = { action: HomeSettingsFeature.Action -> store.send(SettingsFeature.Action.Settings(action)) }
 
@@ -194,9 +195,9 @@ internal fun AssistantPermissionsView(store: SettingsStore) {
             header = "Actions",
             footer = footerText(
                 if (usesTextFromScreen) {
-                    "Ask First shows what it’ll do and waits for you."
+                    "Ask First shows what it’ll do and waits for you. Send WhatsApp Always presses Send in WhatsApp after you ask."
                 } else {
-                    "Without Use Text From Screen, Android asks before a call first sees your screen."
+                    "Without Use Text From Screen, Android asks before a call first sees your screen. Send WhatsApp Always presses Send in WhatsApp after you ask."
                 },
             ),
         ) {
@@ -214,6 +215,10 @@ internal fun AssistantPermissionsView(store: SettingsStore) {
                 send(HomeSettingsFeature.Action.AssistantAskingChanged(AssistantAsking.texts, it))
             }
             SettingsDivider()
+            AskFirstRow("Send WhatsApp", always = whatsApp) {
+                send(HomeSettingsFeature.Action.AssistantAskingChanged(AssistantAsking.whatsapp, it))
+            }
+            SettingsDivider()
             AskFirstRow("Read Notifications", always = readsNotifications) {
                 send(HomeSettingsFeature.Action.AssistantAskingChanged(AssistantAsking.notifications, it))
             }
@@ -228,7 +233,7 @@ internal fun AssistantPermissionsView(store: SettingsStore) {
         settingsSection(
             key = "special-access",
             header = "Special App Access",
-            footer = footerText("To read notifications, turn Do Not Disturb on and off, and change brightness, rotation and screen timeout."),
+            footer = footerText("To read notifications, turn Do Not Disturb on and off, change brightness, rotation and screen timeout, or send WhatsApp messages."),
         ) {
             PhoneAccessRows(PhoneAccess.entries.filter { it.isSpecial }, granted, send)
         }

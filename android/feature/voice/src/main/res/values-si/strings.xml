@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">පිලිපීන ඉංග්‍රීසි</string>
     <string name="voice_accent_southern_us_english">දකුණු ඇමරිකා එක්සත් ජනපද ඉංග්‍රීසි</string>
     <string name="voice_accent_indian_english">ඉන්දියානු ඉංග්‍රීසි</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">ඔබ සහායකට WhatsApp පණිවිඩයක් යවන ලෙස කී පසු, WhatsApp තුළ යවන්න ඔබන්නට OpenCode ට ඉඩ දෙයි. නිරීක්ෂණය කරන්නේ WhatsApp පමණක් වන අතර, පණිවිඩයක් යැවෙන අතරතුර පමණි.</string>
     <string name="voice_preview_error">පෙරදසුන වාදනය කිරීමට නොහැකි විය</string>
 
     <!-- Call sound packs -->

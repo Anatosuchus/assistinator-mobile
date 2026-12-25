@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filippin ingiliscəsi</string>
     <string name="voice_accent_southern_us_english">ABŞ-nin cənub ingiliscəsi</string>
     <string name="voice_accent_indian_english">Hindistan ingiliscəsi</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Köməkçidən WhatsApp mesajı göndərməyi xahiş etdikdən sonra OpenCode-un WhatsApp-da Göndər düyməsini basmasına imkan verir. Yalnız WhatsApp izlənilir və yalnız mesaj göndərilərkən.</string>
     <string name="voice_preview_error">Sınaq səsini oynatmaq mümkün olmadı</string>
 
     <!-- Call sound packs -->
