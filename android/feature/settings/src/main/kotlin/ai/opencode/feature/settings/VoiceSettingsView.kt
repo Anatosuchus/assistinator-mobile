@@ -218,11 +218,13 @@ fun VoiceSettingsView(store: SettingsStore) {
                         }
                     }
                 }
-                if (divider()) SettingsDivider()
-                SettingsChoiceRow(
-                    stringResource(R.string.settings_voice_call_voice),
-                    value = CallVoicePicker.rowValue(state.callVoice, state.voiceEngine),
-                ) { store.send(SettingsFeature.Action.PagePushed(SettingsPage.CallVoicePicker)) }
+                if (route != VoiceRoute.Server(VoiceRoute.ServerRoute.GeminiLive)) {
+                    if (divider()) SettingsDivider()
+                    SettingsChoiceRow(
+                        stringResource(R.string.settings_voice_call_voice),
+                        value = CallVoicePicker.rowValue(state.callVoice, state.voiceEngine),
+                    ) { store.send(SettingsFeature.Action.PagePushed(SettingsPage.CallVoicePicker)) }
+                }
                 if (state.showsDelegatorRow) {
                     SettingsDivider()
                     VoiceDelegatorSettingsRow(state) { store.send(SettingsFeature.Action.PagePushed(SettingsPage.VoiceDelegator)) }

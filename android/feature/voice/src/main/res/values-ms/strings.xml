@@ -168,6 +168,9 @@
     <string name="voice_accent_filipino_english">Bahasa Inggeris Filipina</string>
     <string name="voice_accent_southern_us_english">Bahasa Inggeris Selatan AS</string>
     <string name="voice_accent_indian_english">Bahasa Inggeris India</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Membolehkan OpenCode menekan Hantar dalam WhatsApp selepas anda meminta pembantu menghantar mesej WhatsApp. Hanya WhatsApp dipantau, dan hanya semasa mesej dihantar.</string>
     <string name="voice_preview_error">Tidak dapat memainkan pratonton</string>
 
     <!-- Call sound packs -->

@@ -486,8 +486,12 @@ class ServerVoiceTests {
         assertEquals(str("models/gemini-3.8-live"), setupJSON["setup"]?.get("model"))
         assertEquals(arr(str("AUDIO")), setupJSON["setup"]?.get("generationConfig")?.get("responseModalities"))
         assertEquals(
-            str("Aoede"),
+            str("Charon"),
             setupJSON["setup"]?.get("generationConfig")?.get("speechConfig")?.get("voiceConfig")?.get("prebuiltVoiceConfig")?.get("voiceName"),
+        )
+        assertEquals(
+            str("en-GB"),
+            setupJSON["setup"]?.get("generationConfig")?.get("speechConfig")?.get("languageCode"),
         )
         assertEquals(arr(obj("text" to str("You are a voice coding assistant."))), setupJSON["setup"]?.get("systemInstruction")?.get("parts"))
         assertEquals(obj(), setupJSON["setup"]?.get("inputAudioTranscription"))

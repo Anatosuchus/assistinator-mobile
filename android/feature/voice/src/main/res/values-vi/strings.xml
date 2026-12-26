@@ -168,6 +168,9 @@
     <string name="voice_accent_filipino_english">Tiếng Anh giọng Philippines</string>
     <string name="voice_accent_southern_us_english">Tiếng Anh giọng miền Nam Mỹ</string>
     <string name="voice_accent_indian_english">Tiếng Anh giọng Ấn Độ</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Cho phép OpenCode nhấn Gửi trong WhatsApp sau khi bạn nhờ trợ lý gửi tin nhắn WhatsApp. Chỉ theo dõi WhatsApp và chỉ trong lúc tin nhắn đang được gửi.</string>
     <string name="voice_preview_error">Không thể phát bản nghe thử</string>
 
     <!-- Call sound packs -->

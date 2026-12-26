@@ -168,6 +168,9 @@
     <string name="voice_accent_filipino_english">ဖိလစ်ပိုင် အင်္ဂလိပ်</string>
     <string name="voice_accent_southern_us_english">အမေရိကန်တောင်ပိုင်း အင်္ဂလိပ်</string>
     <string name="voice_accent_indian_english">အိန္ဒိယ အင်္ဂလိပ်</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">သင် အကူအညီပေးသူကို WhatsApp မက်ဆေ့ဂျ် ပို့ပေးပါလို့ ပြောပြီးနောက် OpenCode က WhatsApp ရှိ Send ခလုတ်ကို နှိပ်နိုင်စေသည်။ WhatsApp ကိုသာ စောင့်ကြည့်ပြီး မက်ဆေ့ဂျ် ပို့နေစဉ်သာ စောင့်ကြည့်သည်။</string>
     <string name="voice_preview_error">နမူနာအသံ မဖွင့်နိုင်ပါ</string>
 
     <!-- Call sound packs -->

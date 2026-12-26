@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filippiinien englanti</string>
     <string name="voice_accent_southern_us_english">Yhdysvaltain eteläosien englanti</string>
     <string name="voice_accent_indian_english">Intian englanti</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Antaa OpenCoden painaa Lähetä WhatsAppissa, kun olet pyytänyt avustajaa lähettämään WhatsApp-viestin. Vain WhatsAppia tarkkaillaan ja vain viestin lähetyksen ajan.</string>
     <string name="voice_preview_error">Ääninäytteen toisto epäonnistui</string>
 
     <!-- Call sound packs -->

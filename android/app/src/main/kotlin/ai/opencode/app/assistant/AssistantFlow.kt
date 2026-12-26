@@ -351,6 +351,8 @@ class AssistantFlow(private val scope: CoroutineScope) {
     private fun withoutAsking(card: PhoneTools.Confirm) = when (card) {
         is PhoneTools.Confirm.PhoneCall -> AssistantExperiment.callsWithoutAsking
         is PhoneTools.Confirm.Text -> AssistantExperiment.textsWithoutAsking
+        is PhoneTools.Confirm.WhatsApp -> AssistantExperiment.whatsAppWithoutAsking
+        is PhoneTools.Confirm.WhatsAppGroup -> AssistantExperiment.whatsAppWithoutAsking
         PhoneTools.Confirm.Notifications -> AssistantExperiment.readsNotificationsWithoutAsking
         // A reply is a message the user sends, like a text.
         is PhoneTools.Confirm.NotificationReply -> AssistantExperiment.textsWithoutAsking
@@ -362,6 +364,8 @@ class AssistantFlow(private val scope: CoroutineScope) {
     private fun kind(card: PhoneTools.Confirm): String = when (card) {
         is PhoneTools.Confirm.PhoneCall -> "call"
         is PhoneTools.Confirm.Text -> "text"
+        is PhoneTools.Confirm.WhatsApp -> "whatsapp"
+        is PhoneTools.Confirm.WhatsAppGroup -> "whatsapp-group"
         PhoneTools.Confirm.Notifications -> "notifications"
         is PhoneTools.Confirm.NotificationReply -> "reply"
         is PhoneTools.Confirm.NotificationAction -> "notification-action"

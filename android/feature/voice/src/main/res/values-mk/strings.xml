@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Филипински англиски</string>
     <string name="voice_accent_southern_us_english">Јужен американски англиски</string>
     <string name="voice_accent_indian_english">Индиски англиски</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Овозможува OpenCode да притисне Испрати во WhatsApp откако ќе го замолите асистентот да испрати порака на WhatsApp. Се следи само WhatsApp и тоа само додека се испраќа порака.</string>
     <string name="voice_preview_error">Не успеа преслушувањето</string>
 
     <!-- Call sound packs -->

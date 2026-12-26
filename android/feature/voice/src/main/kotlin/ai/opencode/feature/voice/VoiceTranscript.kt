@@ -661,7 +661,17 @@ object VoiceInstructions {
         ),
     )
 
+    private val assistantDelegateTool = RealtimeFunctionTool(
+        name = delegateTool.name,
+        description = delegateTool.description + " On this phone call the session also has the phone's tools: delegate phone actions and questions about what you can do on the phone here.",
+        parameters = delegateTool.parameters,
+    )
+
+    private val assistantTools: List<RealtimeFunctionTool> get() = listOf(assistantDelegateTool, endCallTool)
+
     val tools: List<RealtimeFunctionTool> get() = listOf(delegateTool, endCallTool)
+
+    fun toolsFor(context: Context): List<RealtimeFunctionTool> = if (context.assistant) assistantTools else tools
 
     fun attachment(context: Context): String {
         val session = if (context.isNewSession) {
@@ -758,7 +768,11 @@ object VoiceInstructions {
     fun buildLive(context: Context): String {
         val sections = mutableListOf<String>()
         val tools = if (context.managesSessions) managedTools else attachedTools
-        val assistantRules = if (context.assistant) "\n" + AssistantWording.screenRule else ""
+        val assistantRules = if (context.assistant) {
+            "\n" + AssistantWording.screenRule + "\n" + AssistantWording.phoneCapabilityRule
+        } else {
+            ""
+        }
         val blocked = if (context.managesSessions) {
             "When a session is blocked on a permission or a question, say what it's asking, and on the user's answer delegate it (delegating can approve, deny, or answer). Never approve or answer without the user's word."
         } else {
@@ -962,10 +976,13 @@ object AssistantWording {
     /** Heads GPT-Live's "Delegate when" list. */
     const val screenRule = """- "My screen", "this", or "what I'm looking at" means the app the user was in before the call, not the session described here: delegate it so the session reads the screen. Never answer it from these instructions."""
 
+    const val phoneCapabilityRule = """- Questions about what you can do on the phone, or what the phone can do, go to `delegate`: the session checks its phone tools and answers. Never answer them from general knowledge."""
+
     /** A section for Realtime and Grok Voice. */
     const val realtimeSection = """# The User's Phone
 
 - The user started this call from their phone's side button. The session can set timers and alarms, open apps, and read the screen the user was on, through the phone's tools; you can't do any of it yourself.
 - Phone requests go to `delegate` like any other request, in the same turn. Never say a timer or alarm is set, or an app is open, until the result says so.
+- Questions about what you can do on the phone, or what the phone can do, go to `delegate`: the session checks its phone tools and answers. Never answer them from general knowledge.
 - "My screen" or "this" means the app the user was in before the call: delegate it so the session reads the screen."""
 }

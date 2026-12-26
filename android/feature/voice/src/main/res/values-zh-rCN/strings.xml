@@ -168,6 +168,9 @@
     <string name="voice_accent_filipino_english">菲律宾英语</string>
     <string name="voice_accent_southern_us_english">美国南部英语</string>
     <string name="voice_accent_indian_english">印度英语</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">允许 OpenCode 在你让助手发送 WhatsApp 消息后，在 WhatsApp 中按下发送按钮。仅监视 WhatsApp，且仅在发送消息时进行。</string>
     <string name="voice_preview_error">无法试听</string>
 
     <!-- Call sound packs -->

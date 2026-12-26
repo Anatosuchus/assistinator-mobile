@@ -174,6 +174,9 @@
     <string name="voice_accent_filipino_english">Filipinų anglų</string>
     <string name="voice_accent_southern_us_english">Pietų JAV anglų</string>
     <string name="voice_accent_indian_english">Indijos anglų</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Leidžia OpenCode paspausti „Siųsti“ programoje WhatsApp, kai paprašote asistento išsiųsti WhatsApp žinutę. Stebima tik WhatsApp ir tik siunčiant žinutę.</string>
     <string name="voice_preview_error">Nepavyko paleisti perklausos</string>
 
     <!-- Call sound packs -->

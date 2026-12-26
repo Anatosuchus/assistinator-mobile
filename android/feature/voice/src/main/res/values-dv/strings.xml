@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">ފިލިޕީނޯ އިނގިރޭސި</string>
     <string name="voice_accent_southern_us_english">ދެކުނު ޔޫ.އެސް. އިނގިރޭސި</string>
     <string name="voice_accent_indian_english">އިންޑިއަން އިނގިރޭސި</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">ތިބާ އެސިސްޓަންޓަށް WhatsApp މެސެޖެއް ފޮނުވާނެކަމަށް އަންގައިފަހުން، OpenCode އަށް WhatsApp ގައި ފޮނުވުމުގެ ބަޓަނުގައި ފިތާލެވޭނެއެވެ. ބަލަނީ ހަމައެކަނި WhatsApp އަށެވެ، އަދި މެސެޖެއް ފޮނުވަމުންދާ ވަގުތުގައި އެކަނިމެއެވެ.</string>
     <string name="voice_preview_error">ޕްރިވިއު ޕްލޭ ނުކުރެވުނު</string>
 
     <!-- Call sound packs -->

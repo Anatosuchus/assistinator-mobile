@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">ფილიპინური ინგლისური</string>
     <string name="voice_accent_southern_us_english">აშშ-ის სამხრეთული ინგლისური</string>
     <string name="voice_accent_indian_english">ინდური ინგლისური</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">საშუალებას აძლევს OpenCode-ს, WhatsApp-ში დააჭიროს „გაგზავნას“, მას შემდეგ რაც ასისტენტს სთხოვთ WhatsApp-ის შეტყობინების გაგზავნას. მხოლოდ WhatsApp-ის მონიტორინგი ხდება და მხოლოდ მაშინ, როცა შეტყობინება იგზავნება.</string>
     <string name="voice_preview_error">წინასწარი მოსმენა ვერ მოხერხდა</string>
 
     <!-- Call sound packs -->

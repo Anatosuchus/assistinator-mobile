@@ -172,6 +172,9 @@
     <string name="voice_accent_filipino_english">Филипински енглески</string>
     <string name="voice_accent_southern_us_english">Енглески југа САД</string>
     <string name="voice_accent_indian_english">Индијски енглески</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Омогућава OpenCode-у да притисне дугме Пошаљи у WhatsApp-у када замолите асистента да пошаље WhatsApp поруку. Прати се само WhatsApp и то само док се порука шаље.</string>
     <string name="voice_preview_error">Преслушавање није успело</string>
 
     <!-- Call sound packs -->

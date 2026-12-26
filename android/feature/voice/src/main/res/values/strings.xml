@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filipino English</string>
     <string name="voice_accent_southern_us_english">Southern U.S. English</string>
     <string name="voice_accent_indian_english">Indian English</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Lets OpenCode press Send in WhatsApp after you ask the assistant to send a WhatsApp message. Only WhatsApp is watched, and only while a message is being sent.</string>
     <string name="voice_preview_error">Couldn’t play preview</string>
 
     <!-- Call sound packs -->

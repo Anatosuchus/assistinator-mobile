@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">فلپائنی انگریزی</string>
     <string name="voice_accent_southern_us_english">جنوبی امریکی انگریزی</string>
     <string name="voice_accent_indian_english">بھارتی انگریزی</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">OpenCode نوں WhatsApp وچ گھلن دا بٹن دبن دی اجازت دیندا اے، جدوں تسیں اسسٹنٹ نوں WhatsApp سنیہا گھلن لئی کہو۔ صرف WhatsApp تے نظر رکھی جاندی اے، تے صرف او ویلے جدوں سنیہا گھلیا جا رہیا ہووے۔</string>
     <string name="voice_preview_error">پیش نظارہ نئیں چل سکیا</string>
 
     <!-- Call sound packs -->

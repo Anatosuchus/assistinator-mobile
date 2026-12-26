@@ -68,7 +68,7 @@ on the phone. It uses OpenCode's **client-MCP** channel in an outbound WebSocket
 - `android/server/.../clienttools/ClientToolsClient.kt` attaches the phone as a client MCP
   provider to the active OpenCode server/directory.
 - `android/server/.../clienttools/PhoneToolSpecs.kt` defines the `android_*` phone tools presented
-  to the session (upstream PR describes ~40 tools).
+  to the session (upstream PR describes ~40 tools; the fork adds `send_whatsapp`).
 - `android/feature/voice/PhoneTools.kt` parses calls, executes the local Android operation and
   returns structured results. `PhoneAccess.kt` handles runtime and special permissions.
 - The app/panel asks for confirmation with an on-phone card for sensitive actions (calls, texts,
@@ -81,24 +81,29 @@ What the current imported tools can do (grouped):
   playback and controls, ringer/volume, display/brightness/rotation/timeout, Do Not Disturb,
   phone status and basic device info, take photo, open settings, clipboard, open apps/links/maps.
 - **Comms**: contacts lookup/add, calls (with confirmation), SMS/text send/draft/read, call log
-  (with permissions/assistant role), draft email, calendar read/write, location, share to
-  another app.
+  (with permissions/assistant role), WhatsApp send (with confirmation), draft email, calendar
+  read/write, location, share to another app.
 - **Notifications**: notification-listener read/dismiss/reply/actions, including replying via
   notification `RemoteInput` where the source app supports it.
 - **Screen context**: Android `AssistStructure` screen reading via `read_screen` (user-controlled
   `Use Text From Screen` setting), not blanket accessibility scraping.
 
-**WhatsApp:** there is no public Android API for an app to send messages from the personal
-WhatsApp account. Existing notification reply can answer an incoming WhatsApp notification;
-sharing/opening a link may open a chat draft. Starting a new chat and tapping Send requires a
-dedicated, narrowly scoped implementation. If added in the fork, it must:
-
-- be a separate typed tool, never generic "tap anywhere" control;
-- resolve the recipient via contacts/allowlist and show recipient + exact message on an on-phone
-  approval card;
-- use the personal account only for explicit owner-requested messages (no bulk/automated spam),
-  respecting WhatsApp's terms and account-risk trade-offs;
-- log outcomes without storing message content/secrets, and report failures honestly.
+**WhatsApp:** there is no public Android API for an app to send new messages from the personal
+WhatsApp account, and WhatsApp exposes its direct Assistant send path only to Google-signed
+callers. The fork's `send_whatsapp` uses WhatsApp's own `whatsapp://send?phone=…&text=…` chat to
+prefill the exact recipient and message, then a debug-only `WhatsAppAccessibilityService`
+scoped to `com.whatsapp` waits for that draft and clicks Send once. `send_whatsapp_group`
+supports a manual phone-local allowlist in **Settings › Assistant › WhatsApp Groups** (alias +
+`https://chat.whatsapp.com/…` invite link); the link opens the group chat directly for a member,
+Accessibility sets the composer text with `ACTION_SET_TEXT` and clicks Send, and invite codes
+stay local and out of logs. The service does nothing unless an assistant request is pending,
+never uses the keyboard, searches, scrolls, opens chats, or performs global gestures. Settings ›
+Assistant › Permissions controls “Send WhatsApp” (Ask First/Always) and the service's special
+access; it requires an unlocked phone (Extend Unlock with the car's Bluetooth is the driving
+setup) and fails if an invite link is reset or a different draft is open. Existing notification
+reply still handles incoming WhatsApp notification replies via `RemoteInput`. No NAS bridge or
+account credentials are involved. Use only for explicit owner-requested messages (no
+bulk/automated spam), respecting WhatsApp's terms.
 
 A separate NAS bridge protocol is **not required** for these phone tools while the app can attach
 to the OpenCode server's client-MCP endpoint. The companion Assistinator repo remains the home
@@ -115,9 +120,10 @@ approval/audit extensions.
   messages or approve sensitive operations.
 - Screen reading is restricted to Android assist data and the app's own UI where applicable; it
   is not a general accessibility reader of all apps.
-- Accessibility-based WhatsApp automation, if added, is a high-privilege capability and may be
-  noticed by banking/security apps even without root. Keep it scoped, toggleable and separately
-  approved.
+- Accessibility-based WhatsApp automation is a high-privilege capability and may be noticed by
+  banking/security apps even without root. It is scoped to `com.whatsapp`, only active while a
+  send is pending, debug-only, and separately switched on in Android Accessibility settings.
+  Keep its permission and “Send WhatsApp” confirmation settings deliberate.
 - No credentials, pairing codes, server URLs, signing keys or personal transcripts should be
   committed to this public repo or included in logs/screenshots.
 - Use the existing OpenCode approvals/permissions for server-side tools. Phone tools should

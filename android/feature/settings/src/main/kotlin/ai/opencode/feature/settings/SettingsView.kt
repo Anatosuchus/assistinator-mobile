@@ -154,6 +154,7 @@ private fun SettingsPageContent(store: SettingsStore, page: SettingsPage) {
         SettingsPage.Assistant -> AssistantSettingsView(store)
         SettingsPage.AssistantSession -> AssistantSessionPickerView(store)
         SettingsPage.AssistantPermissions -> AssistantPermissionsView(store)
+        SettingsPage.AssistantWhatsAppGroups -> AssistantWhatsAppGroupsView(store)
         SettingsPage.WhatsNew -> WhatsNewListPage(store)
         is SettingsPage.WhatsNewDetail -> WhatsNewDetailPage(store, page.entryID)
         SettingsPage.WhatsNewSmallerChanges -> WhatsNewSmallerListPage(store)

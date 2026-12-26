@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filippinsk engelska</string>
     <string name="voice_accent_southern_us_english">Sydstatsengelska</string>
     <string name="voice_accent_indian_english">Indisk engelska</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Låter OpenCode trycka på Skicka i WhatsApp när du ber assistenten skicka ett WhatsApp-meddelande. Endast WhatsApp övervakas, och bara medan ett meddelande skickas.</string>
     <string name="voice_preview_error">Kunde inte provlyssna</string>
 
     <!-- Call sound packs -->

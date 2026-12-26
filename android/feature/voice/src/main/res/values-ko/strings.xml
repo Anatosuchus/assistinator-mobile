@@ -168,6 +168,9 @@
     <string name="voice_accent_filipino_english">필리핀 영어</string>
     <string name="voice_accent_southern_us_english">미국 남부 영어</string>
     <string name="voice_accent_indian_english">인도 영어</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">어시스턴트에게 WhatsApp 메시지 보내기를 요청하면 OpenCode가 WhatsApp에서 보내기 버튼을 누를 수 있도록 합니다. WhatsApp만 확인하며, 메시지를 보내는 동안에만 확인합니다.</string>
     <string name="voice_preview_error">미리 듣기를 재생할 수 없어요</string>
 
     <!-- Call sound packs -->

@@ -30,6 +30,15 @@ object AssistantExperiment {
     val textsWithoutAsking: SharedKey<Boolean> = SharedKey.appStorage("assistant-texts-without-asking", false)
 
     /**
+     * Settings › Assistant › Permissions › Send WhatsApp: the session may send WhatsApp messages
+     * without the panel asking first, when OpenCode's WhatsApp accessibility service is on.
+     */
+    val whatsAppWithoutAsking: SharedKey<Boolean> = SharedKey.appStorage("assistant-whatsapp-without-asking", false)
+
+    /** Locally configured WhatsApp groups, as a JSON list of `{alias, code}`; never sent to a server. */
+    val whatsAppGroups: SharedKey<String> = SharedKey.appStorage("assistant-whatsapp-groups", "[]")
+
+    /**
      * Settings › Assistant › Permissions › Read Notifications: the session may read notifications
      * without the panel asking first.
      */

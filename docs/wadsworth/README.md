@@ -47,18 +47,17 @@ Already supplied by the imported experimental assistant work:
 - voice call session UI, wake phrase/on-device voice as provided by OpenCode Mobile
 - phone tools for alarms/timers, clock, flashlight, media, ringer/volume/DND/display, device
   info, settings, clipboard, opening apps/links/maps, contacts/calls/call log, SMS/texts,
-  calendar, location, notifications (read/dismiss/reply/actions), sharing, screen reading via
-  Android assist data, and approval prompts.
+  calendar, location, notifications (read/dismiss/reply/actions), WhatsApp send through a
+  debug-only WhatsApp-scoped accessibility click, sharing, screen reading via Android assist
+  data, and approval prompts.
 
 Fork work still to do:
 
 - confirm the assistant role and side-button/gesture takeover on the actual phone, including OEM
   behavior (Pixel/Samsung/etc.);
 - decide whether to keep or replace upstream's assistant UI/UX and make it clearly Wadsworth;
-- add a precise WhatsApp-send tool (and other explicitly allowlisted local actions) with
-  recipient/message confirmation, rate limits and audit logging. Existing notification reply and
-  share tools are useful building blocks, but starting a new WhatsApp chat from the personal
-  account needs a dedicated implementation and accessibility trade-off review;
+- refine the WhatsApp-send tool's live-device selectors and add other explicitly allowlisted
+  local actions with recipient/message confirmation, rate limits and audit logging;
 - add end-to-end tests with the NAS server and document fallback/degraded behavior;
 - maintain a small, rebase-friendly patch set while following upstream `dev`.
 

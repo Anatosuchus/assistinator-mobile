@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filippinsk engelsk</string>
     <string name="voice_accent_southern_us_english">Sørstatsengelsk</string>
     <string name="voice_accent_indian_english">Indisk engelsk</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Lar OpenCode trykke på Send i WhatsApp etter at du ber assistenten sende en WhatsApp-melding. Bare WhatsApp overvåkes, og bare mens en melding sendes.</string>
     <string name="voice_preview_error">Kunne ikke spille av forhåndsvisningen</string>
 
     <!-- Call sound packs -->

@@ -54,6 +54,9 @@ object PhoneTools {
     /** How long `take_photo` waits for the user to take the photo in the camera app. */
     val photoTimeout = 120.seconds
 
+    /** How long `send_whatsapp` waits for WhatsApp’s draft and Accessibility’s click. */
+    val whatsAppTimeout = 20.seconds
+
     /** What [parse] makes of a call: a [Call] to run, or [Invalid] arguments. */
     sealed interface Parsed
 
@@ -126,6 +129,12 @@ object PhoneTools {
 
         /** [draft] opens it filled in; otherwise it sends after the user confirms. Only a draft may leave out [to] or [message]. */
         data class SendText(val to: String?, val message: String?, val contact: String?, val draft: Boolean) : Call("send_text")
+
+        /** Sends through WhatsApp's own chat with the message prefilled; Accessibility only clicks Send. */
+        data class SendWhatsApp(val to: String, val message: String, val contact: String?) : Call("send_whatsapp")
+
+        /** Sends to a configured WhatsApp group alias; its invite link opens the chat, then Accessibility fills and sends. */
+        data class SendWhatsAppGroup(val group: String, val message: String) : Call("send_whatsapp_group")
 
         data class DraftEmail(val to: String?, val subject: String?, val body: String?) : Call("draft_email")
 
@@ -269,6 +278,10 @@ object PhoneTools {
 
         data class Text(val contact: String?, val number: String, val message: String) : Confirm
 
+        data class WhatsApp(val contact: String?, val number: String, val message: String) : Confirm
+
+        data class WhatsAppGroup(val alias: String, val message: String) : Confirm
+
         data object Notifications : Confirm
 
         /** A reply through [app]'s notification to [conversation] (a group's name or the sender), when known. */
@@ -311,6 +324,8 @@ object PhoneTools {
     fun confirmFor(call: Call): Confirm? = when (call) {
         is Call.PhoneCall -> if (call.dialOnly) null else Confirm.PhoneCall(call.contact, call.number)
         is Call.SendText -> if (call.draft || call.to == null || call.message == null) null else Confirm.Text(call.contact, call.to, call.message)
+        is Call.SendWhatsApp -> Confirm.WhatsApp(call.contact, call.to, call.message)
+        is Call.SendWhatsAppGroup -> Confirm.WhatsAppGroup(call.group, call.message)
         is Call.ReadNotifications -> Confirm.Notifications
         // The live client names the app and conversation ([PhoneToolsClient.prepare]); these are the fallbacks.
         is Call.ReplyToNotification -> Confirm.NotificationReply("the app", null, call.text)
@@ -325,6 +340,8 @@ object PhoneTools {
     fun declined(call: Call): String = when (call) {
         is Call.PhoneCall -> "The user declined. No call was made."
         is Call.SendText -> "The user declined. Nothing was sent."
+        is Call.SendWhatsApp -> "The user declined. Nothing was sent."
+        is Call.SendWhatsAppGroup -> "The user declined. Nothing was sent."
         is Call.ReadNotifications -> "The user declined. No notifications were shared."
         is Call.ReplyToNotification -> "The user declined. Nothing was sent."
         is Call.NotificationAction -> "The user declined. The button wasn’t tapped."
@@ -425,6 +442,8 @@ object PhoneTools {
         ClientTool.aboutPhone -> "listing its tools"
         ClientTool.call -> "placing the call"
         ClientTool.sendText -> "sending the text"
+        ClientTool.sendWhatsApp -> "sending the WhatsApp message"
+        ClientTool.sendWhatsAppGroup -> "sending the WhatsApp group message"
         ClientTool.draftEmail -> "opening the email"
         ClientTool.addCalendarEvent -> "adding the event"
         ClientTool.listCalendarEvents -> "reading the calendar"
@@ -604,6 +623,24 @@ object PhoneTools {
                 if (!draft && to == null) return Invalid("to is required unless draft is true.")
                 if (!draft && message == null) return Invalid("message is required unless draft is true.")
                 Call.SendText(to, message, name, draft)
+            }
+
+            ClientTool.sendWhatsApp -> {
+                val to = args.number("to") ?: return Invalid(if (args.text("to") == null) "to is required." else notANumber("to"))
+                val message = args.text("message") ?: return Invalid("message is required.")
+                if (message.length > PhoneWhatsApp.MAX_MESSAGE) {
+                    return Invalid("message must be ${PhoneWhatsApp.MAX_MESSAGE} characters or fewer for WhatsApp.")
+                }
+                Call.SendWhatsApp(to, message, args.text("name"))
+            }
+
+            ClientTool.sendWhatsAppGroup -> {
+                val group = args.text("group") ?: return Invalid("group is required: the name saved in Settings › Assistant › WhatsApp Groups.")
+                val message = args.text("message") ?: return Invalid("message is required.")
+                if (message.length > PhoneWhatsApp.MAX_MESSAGE) {
+                    return Invalid("message must be ${PhoneWhatsApp.MAX_MESSAGE} characters or fewer for WhatsApp.")
+                }
+                Call.SendWhatsAppGroup(group, message)
             }
 
             ClientTool.draftEmail -> Call.DraftEmail(args.text("to"), args.text("subject"), args.text("body"))

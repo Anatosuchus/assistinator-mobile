@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Ֆիլիպինյան անգլերեն</string>
     <string name="voice_accent_southern_us_english">ԱՄՆ հարավի անգլերեն</string>
     <string name="voice_accent_indian_english">Հնդկական անգլերեն</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Թույլ է տալիս OpenCode-ին սեղմել «Ուղարկել»-ը WhatsApp-ում այն բանից հետո, երբ խնդրեք օգնականին WhatsApp-ով հաղորդագրություն ուղարկել։ Դիտարկվում է միայն WhatsApp-ը, և միայն այն ժամանակ, երբ հաղորդագրություն է ուղարկվում։</string>
     <string name="voice_preview_error">Չհաջողվեց նվագարկել նախադիտումը</string>
 
     <!-- Call sound packs -->

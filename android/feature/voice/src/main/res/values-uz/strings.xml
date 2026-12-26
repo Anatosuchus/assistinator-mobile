@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Filippin inglizchasi</string>
     <string name="voice_accent_southern_us_english">AQSh janubi inglizchasi</string>
     <string name="voice_accent_indian_english">Hindiston inglizchasi</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Yordamchidan WhatsApp xabar yuborishni so‘raganingizdan so‘ng, OpenCode WhatsApp’da Yuborish tugmasini bosishiga imkon beradi. Faqat WhatsApp kuzatiladi va faqat xabar yuborilayotganda.</string>
     <string name="voice_preview_error">Namunani ijro etib bo‘lmadi</string>
 
     <!-- Call sound packs -->

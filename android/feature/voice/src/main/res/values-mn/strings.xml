@@ -170,6 +170,9 @@
     <string name="voice_accent_filipino_english">Филиппиний англи</string>
     <string name="voice_accent_southern_us_english">АНУ-ын өмнөд нутгийн англи</string>
     <string name="voice_accent_indian_english">Энэтхэгийн англи</string>
+
+    <!-- WhatsApp accessibility service -->
+    <string name="assistant_whatsapp_accessibility_description">Та ассистентад WhatsApp мессеж илгээхийг хүссэний дараа OpenCode нь WhatsApp дотор «Илгээх» товчийг дарах боломжтой болно. Зөвхөн WhatsApp-ыг хянах бөгөөд зөвхөн мессеж илгээж байх үед.</string>
     <string name="voice_preview_error">Сонсгож чадсангүй</string>
 
     <!-- Call sound packs -->
