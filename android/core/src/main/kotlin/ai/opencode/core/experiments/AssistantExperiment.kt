@@ -35,6 +35,9 @@ object AssistantExperiment {
      */
     val whatsAppWithoutAsking: SharedKey<Boolean> = SharedKey.appStorage("assistant-whatsapp-without-asking", false)
 
+    /** Locally configured WhatsApp groups, as a JSON list of `{alias, code}`; never sent to a server. */
+    val whatsAppGroups: SharedKey<String> = SharedKey.appStorage("assistant-whatsapp-groups", "[]")
+
     /**
      * Settings › Assistant › Permissions › Read Notifications: the session may read notifications
      * without the panel asking first.

@@ -66,6 +66,8 @@ sealed interface SettingsPage {
     data object AssistantSession : SettingsPage
     /** Settings › Assistant › Permissions (Android only). */
     data object AssistantPermissions : SettingsPage
+    /** Settings › Assistant › WhatsApp Groups (Android only): aliases for invite-link group sends. */
+    data object AssistantWhatsAppGroups : SettingsPage
     data object WhatsNew : SettingsPage
     /** One entry's page in What's New. */
     data class WhatsNewDetail(val entryID: String) : SettingsPage

@@ -162,6 +162,7 @@ class PhoneToolsClient(
             is PhoneTools.Call.ReadCallLog -> PhoneInbox.readCallLog(call)
             is PhoneTools.Call.SendText -> PhonePeople.sendText(call)
             is PhoneTools.Call.SendWhatsApp -> PhoneWhatsApp.send(call)
+            is PhoneTools.Call.SendWhatsAppGroup -> PhoneWhatsApp.sendGroup(call)
             is PhoneTools.Call.ReadTexts -> PhoneInbox.readTexts(call)
             is PhoneTools.Call.DraftEmail -> PhonePeople.draftEmail(call)
             is PhoneTools.Call.AddCalendarEvent -> PhonePlaces.addEvent(call)
@@ -486,7 +487,7 @@ object PhoneToolsRunner {
      */
     private fun showsScreen(name: String, result: PhoneTools.Result): Boolean {
         if (name == "call" || name == "cancel_alarm") return !result.isError
-        if (name == "send_whatsapp") return true
+        if (name == "send_whatsapp" || name == "send_whatsapp_group") return true
         // Android's permission prompt is a screen too, and the panel mustn't cover its buttons.
         return result.text.contains("opened", ignoreCase = true) || result.text.contains("is asking the user")
     }
@@ -523,7 +524,7 @@ object PhoneToolsRunner {
     private suspend fun attempt(call: PhoneTools.Call, client: PhoneToolsClient): PhoneTools.Result? = try {
         var limit = if (call is PhoneTools.Call.ReadScreen) PhoneTools.confirmTimeout else PhoneTools.timeout
         if (call is PhoneTools.Call.TakePhoto) limit = PhoneTools.photoTimeout
-        if (call is PhoneTools.Call.SendWhatsApp) limit = PhoneTools.whatsAppTimeout
+        if (call is PhoneTools.Call.SendWhatsApp || call is PhoneTools.Call.SendWhatsAppGroup) limit = PhoneTools.whatsAppTimeout
         withTimeoutOrNull(limit) { client.run(call) }
     } catch (cancel: CancellationException) {
         throw cancel

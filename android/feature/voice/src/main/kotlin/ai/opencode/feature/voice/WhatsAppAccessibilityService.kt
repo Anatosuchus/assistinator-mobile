@@ -3,6 +3,7 @@ package ai.opencode.feature.voice
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -15,8 +16,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * Android only: a deliberately tiny AccessibilityService for WhatsApp. It watches only
  * `com.whatsapp`, does nothing unless [WhatsAppAutomation] has a pending OpenCode request, and
- * only recognizes the prefilled draft and clicks its Send button. It never types, searches,
- * scrolls, opens chats, or performs global gestures.
+ * only recognizes or fills the draft and clicks its Send button. It never types through the
+ * keyboard, searches, scrolls, opens chats, or performs global gestures.
  */
 class WhatsAppAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
@@ -66,13 +67,18 @@ internal object WhatsAppAutomation {
     private const val VERIFY_DELAY_MS = 300L
     private const val VERIFY_LIMIT_MS = 3_000L
     private const val MISMATCH_GRACE_MS = 1_500L
+    private const val TEXT_SETTLE_MS = 1_500L
+    private const val TEXT_RETRY_MS = 150L
+
+    /** [Prefilled] is a contact deep link; [Group] is an invite-link chat whose composer we fill. */
+    enum class Mode { Prefilled, Group }
 
     sealed interface Outcome {
         data object Sent : Outcome
         data class Failed(val message: String) : Outcome
     }
 
-    private data class Pending(val id: Long, val expected: String, val outcome: CompletableDeferred<Outcome>)
+    private data class Pending(val id: Long, val expected: String, val mode: Mode, val outcome: CompletableDeferred<Outcome>)
 
     private var service: WhatsAppAccessibilityService? = null
     private var connected = CompletableDeferred<Unit>()
@@ -81,6 +87,8 @@ internal object WhatsAppAutomation {
     private var clicked = false
     private var clickedAt = 0L
     private var mismatchSince = 0L
+    private var groupTextSet = false
+    private var groupTextSetAt = 0L
     private val handler = Handler(Looper.getMainLooper())
     private val recheck = Runnable {
         val current = service ?: return@Runnable
@@ -106,13 +114,15 @@ internal object WhatsAppAutomation {
 
     fun hasPending(): Boolean = pending != null
 
-    fun begin(expected: String): Long? {
+    fun begin(expected: String, mode: Mode): Long? {
         if (pending != null) return null
         val id = ++nextID
-        pending = Pending(id, expected, CompletableDeferred())
+        pending = Pending(id, expected, mode, CompletableDeferred())
         clicked = false
         clickedAt = 0L
         mismatchSince = 0L
+        groupTextSet = false
+        groupTextSetAt = 0L
         handler.removeCallbacks(recheck)
         return id
     }
@@ -127,6 +137,8 @@ internal object WhatsAppAutomation {
         pending = null
         clicked = false
         mismatchSince = 0L
+        groupTextSet = false
+        groupTextSetAt = 0L
         handler.removeCallbacks(recheck)
     }
 
@@ -138,9 +150,24 @@ internal object WhatsAppAutomation {
         val composer = findComposer(window)
         val text = composer?.text?.toString().orEmpty()
         if (!clicked) {
+            if (active.mode == Mode.Group && composer != null && text.isEmpty() && !groupTextSet) {
+                val now = SystemClock.uptimeMillis()
+                if (setText(composer, active.expected)) {
+                    groupTextSet = true
+                    groupTextSetAt = now
+                    scheduleInspect(TEXT_RETRY_MS)
+                } else {
+                    failPending("WhatsApp wouldn’t accept the message in its composer, so nothing was sent.")
+                }
+                return
+            }
             if (text == active.expected) {
                 mismatchSince = 0L
-                val send = findSend(window) ?: return
+                val send = findSend(window)
+                if (send == null) {
+                    scheduleInspect(TEXT_RETRY_MS)
+                    return
+                }
                 if (click(send)) {
                     clicked = true
                     clickedAt = SystemClock.uptimeMillis()
@@ -150,8 +177,16 @@ internal object WhatsAppAutomation {
                 }
                 return
             }
+            val now = SystemClock.uptimeMillis()
+            if (active.mode == Mode.Group && groupTextSet && text.isEmpty()) {
+                if (now - groupTextSetAt >= TEXT_SETTLE_MS) {
+                    failPending("WhatsApp didn’t keep the message in the composer, so nothing was sent.")
+                } else {
+                    scheduleInspect(TEXT_RETRY_MS)
+                }
+                return
+            }
             if (text.isNotEmpty() && text != active.expected) {
-                val now = SystemClock.uptimeMillis()
                 if (mismatchSince == 0L) {
                     mismatchSince = now
                     scheduleInspect(MISMATCH_GRACE_MS)
@@ -211,6 +246,15 @@ internal object WhatsAppAutomation {
         return null
     }
 
+    private fun setText(node: AccessibilityNodeInfo, text: String): Boolean {
+        val args = Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+        }
+        if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return true
+        node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+        return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+    }
+
     /** Clicks the Send control itself, or its clickable wrapper if WhatsApp makes the wrapper handle taps. */
     private fun click(node: AccessibilityNodeInfo): Boolean {
         if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
@@ -232,6 +276,7 @@ internal object WhatsAppAutomation {
         pending = null
         clicked = false
         mismatchSince = 0L
+        groupTextSet = false
         handler.removeCallbacks(recheck)
         active.outcome.complete(Outcome.Sent)
     }
@@ -241,6 +286,7 @@ internal object WhatsAppAutomation {
         pending = null
         clicked = false
         mismatchSince = 0L
+        groupTextSet = false
         handler.removeCallbacks(recheck)
         active.outcome.complete(Outcome.Failed(message))
     }

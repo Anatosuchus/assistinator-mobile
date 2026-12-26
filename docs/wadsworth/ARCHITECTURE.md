@@ -90,15 +90,20 @@ What the current imported tools can do (grouped):
 
 **WhatsApp:** there is no public Android API for an app to send new messages from the personal
 WhatsApp account, and WhatsApp exposes its direct Assistant send path only to Google-signed
-callers. The fork's `send_whatsapp` uses WhatsApp's own deep-linked chat to prefill the exact
-recipient and message, then a debug-only `WhatsAppAccessibilityService` scoped to
-`com.whatsapp` waits for that draft and clicks Send once. The service does nothing unless an
-assistant request is pending, never types or searches, and logs no message content. Settings ›
+callers. The fork's `send_whatsapp` uses WhatsApp's own `whatsapp://send?phone=…&text=…` chat to
+prefill the exact recipient and message, then a debug-only `WhatsAppAccessibilityService`
+scoped to `com.whatsapp` waits for that draft and clicks Send once. `send_whatsapp_group`
+supports a manual phone-local allowlist in **Settings › Assistant › WhatsApp Groups** (alias +
+`https://chat.whatsapp.com/…` invite link); the link opens the group chat directly for a member,
+Accessibility sets the composer text with `ACTION_SET_TEXT` and clicks Send, and invite codes
+stay local and out of logs. The service does nothing unless an assistant request is pending,
+never uses the keyboard, searches, scrolls, opens chats, or performs global gestures. Settings ›
 Assistant › Permissions controls “Send WhatsApp” (Ask First/Always) and the service's special
 access; it requires an unlocked phone (Extend Unlock with the car's Bluetooth is the driving
-setup). Existing notification reply still handles incoming WhatsApp notification replies via
-`RemoteInput`. No NAS bridge or account credentials are involved. Use only for explicit
-owner-requested messages (no bulk/automated spam), respecting WhatsApp's terms.
+setup) and fails if an invite link is reset or a different draft is open. Existing notification
+reply still handles incoming WhatsApp notification replies via `RemoteInput`. No NAS bridge or
+account credentials are involved. Use only for explicit owner-requested messages (no
+bulk/automated spam), respecting WhatsApp's terms.
 
 A separate NAS bridge protocol is **not required** for these phone tools while the app can attach
 to the OpenCode server's client-MCP endpoint. The companion Assistinator repo remains the home

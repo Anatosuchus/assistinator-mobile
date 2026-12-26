@@ -278,7 +278,37 @@ class PhoneToolsTests {
         assertTrue(text.startsWith("Phone tools, called as tools.android.<name>(args):"))
         assertTrue(text.contains("- set_timer({ seconds, label? }): "))
         assertTrue(text.contains("- send_whatsapp({ to, message, name? }): "))
+        assertTrue(text.contains("- send_whatsapp_group({ group, message }): "))
         assertFalse(text.contains("- about_phone("))
+    }
+
+    @Test fun whatsAppGroupInviteLinksAreValidatedAndNormalized() {
+        assertEquals("AbCdEf123456", WhatsAppGroups.inviteCode("https://chat.whatsapp.com/AbCdEf123456"))
+        assertEquals("AbCdEf123456", WhatsAppGroups.inviteCode(" https://chat.whatsapp.com/AbCdEf123456/ "))
+        assertEquals("AbCdEf123456", WhatsAppGroups.inviteCode("whatsapp://chat?code=AbCdEf123456"))
+        assertEquals("AbCdEf123456", WhatsAppGroups.inviteCode("https://chat.whatsapp.com/AbCdEf123456?mode=ac_t"))
+        assertNull(WhatsAppGroups.inviteCode(""))
+        assertNull(WhatsAppGroups.inviteCode("https://example.com/AbCdEf123456"))
+        assertNull(WhatsAppGroups.inviteCode("https://chat.whatsapp.com/"))
+        assertNull(WhatsAppGroups.inviteCode("whatsapp://send?phone=447700900123"))
+        assertEquals("whatsapp://chat?code=AbCdEf123456", WhatsAppGroups.inviteLink("AbCdEf123456"))
+        assertEquals("https://chat.whatsapp.com/AbCdEf123456", WhatsAppGroups.displayLink("AbCdEf123456"))
+    }
+
+    @Test fun whatsAppGroupToolNeedsAGroupAliasAndMessage() {
+        assertEquals(
+            PhoneTools.Call.SendWhatsAppGroup("Family", "I’m running late"),
+            PhoneTools.parse("send_whatsapp_group", args("group" to " Family ", "message" to " I’m running late ")),
+        )
+        assertTrue(PhoneTools.parse("send_whatsapp_group", args("message" to "Hi")) is PhoneTools.Invalid)
+        assertTrue(PhoneTools.parse("send_whatsapp_group", args("group" to "Family")) is PhoneTools.Invalid)
+        assertEquals(
+            "The phone didn’t finish sending the WhatsApp group message in time.",
+            PhoneTools.timedOut("send_whatsapp_group"),
+        )
+        val call = PhoneTools.Call.SendWhatsAppGroup("Family", "I’m running late")
+        assertEquals(PhoneTools.Confirm.WhatsAppGroup("Family", "I’m running late"), PhoneTools.confirmFor(call))
+        assertEquals("The user declined. Nothing was sent.", PhoneTools.declined(call))
     }
 
     @Test fun whatsAppLinkPrefillsTheNumberAndEncodesTheMessage() {

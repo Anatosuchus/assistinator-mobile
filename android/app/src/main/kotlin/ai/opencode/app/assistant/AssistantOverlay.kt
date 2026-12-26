@@ -326,6 +326,13 @@ internal data class ConfirmCopy(val symbol: SFSymbol, val title: String, val bod
                 "Don’t Send",
                 "Send",
             )
+            is PhoneTools.Confirm.WhatsAppGroup -> ConfirmCopy(
+                SFSymbol.BubbleLeft,
+                "WhatsApp group ${card.alias}?",
+                "“${card.message}”",
+                "Don’t Send",
+                "Send",
+            )
             PhoneTools.Confirm.Notifications -> ConfirmCopy(
                 SFSymbol.Bell,
                 "Share Your Notifications?",

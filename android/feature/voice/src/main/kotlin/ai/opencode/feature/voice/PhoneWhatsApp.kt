@@ -14,11 +14,12 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Sends a WhatsApp message through WhatsApp’s own deep-linked chat. The user approves the card
- * (or has Send WhatsApp set to Always); Accessibility only notices the prefilled draft and clicks
- * Send. Nothing is typed or searched through Accessibility.
+ * (or has Send WhatsApp set to Always); Accessibility notices the draft and clicks Send. Contact
+ * messages arrive prefilled; configured group messages are filled by Accessibility after the
+ * group invite link opens the chat.
  */
 internal object PhoneWhatsApp {
-    /** Keep the deep link comfortably below Android’s Intent/Binder limits. */
+    /** Keep deep links and Accessibility text comfortably below Android's Intent/Binder limits. */
     const val MAX_MESSAGE = 10_000
 
     fun link(digits: String, message: String): String {
@@ -51,6 +52,38 @@ internal object PhoneWhatsApp {
             ?: return PhoneTools.Result.failure(
                 "“${call.to}” isn’t an international phone number, so nothing was sent. Ask the user for the number with its country code, such as +44…, and try again.",
             )
+        checkReady(context)?.let { return it }
+        val who = call.contact ?: call.to
+        return launchAndAwait(
+            context = context,
+            uri = Uri.parse(link(digits, call.message)),
+            message = call.message,
+            mode = WhatsAppAutomation.Mode.Prefilled,
+            successText = "Sent to $who on WhatsApp: “${call.message}”.",
+            successAction = "Sent WhatsApp to $who",
+            details = mapOf("app" to JsonPrimitive("WhatsApp")),
+        )
+    }
+
+    suspend fun sendGroup(call: PhoneTools.Call.SendWhatsAppGroup): PhoneTools.Result {
+        val group = WhatsAppGroups.find(call.group)
+            ?: return PhoneTools.Result.failure(
+                "No WhatsApp group called “${call.group}” is configured, so nothing was sent. Add it in Settings › Assistant › WhatsApp Groups, then try again.",
+            )
+        val context = dependency(AppContext)
+        checkReady(context)?.let { return it }
+        return launchAndAwait(
+            context = context,
+            uri = Uri.parse(WhatsAppGroups.inviteLink(group.code)),
+            message = call.message,
+            mode = WhatsAppAutomation.Mode.Group,
+            successText = "Sent to WhatsApp group ${group.alias}: “${call.message}”.",
+            successAction = "Sent WhatsApp to ${group.alias}",
+            details = mapOf("app" to JsonPrimitive("WhatsApp"), "group" to JsonPrimitive(group.alias)),
+        )
+    }
+
+    private suspend fun checkReady(context: Context): PhoneTools.Result? {
         if (!WhatsAppAccessibilityService.isEnabled(context)) {
             PhoneAccess.allow(context, PhoneAccess.whatsAppAccessibility)
             return PhoneTools.Result.failure(
@@ -66,11 +99,22 @@ internal object PhoneWhatsApp {
             )
         }
         wakeScreenIfOff(context)
+        return null
+    }
 
-        val pending = WhatsAppAutomation.begin(call.message)
+    private suspend fun launchAndAwait(
+        context: Context,
+        uri: Uri,
+        message: String,
+        mode: WhatsAppAutomation.Mode,
+        successText: String,
+        successAction: String,
+        details: Map<String, kotlinx.serialization.json.JsonElement>,
+    ): PhoneTools.Result {
+        val pending = WhatsAppAutomation.begin(message, mode)
             ?: return PhoneTools.Result.failure("Another WhatsApp message is already being sent, so nothing else was sent.")
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link(digits, call.message)))
+            val intent = Intent(Intent.ACTION_VIEW, uri)
                 .setPackage(WhatsAppAutomation.PACKAGE)
                 .addCategory(Intent.CATEGORY_BROWSABLE)
             val launch = PhoneLaunch.start(intent)
@@ -89,13 +133,10 @@ internal object PhoneWhatsApp {
             return when (val outcome = WhatsAppAutomation.await(pending)) {
                 WhatsAppAutomation.Outcome.Sent -> PhoneTools.Result(
                     PhoneDetails.text(
-                        "Sent to ${call.contact ?: call.to} on WhatsApp: “${call.message}”.",
-                        mapOf(
-                            "characters" to JsonPrimitive(call.message.length),
-                            "app" to JsonPrimitive("WhatsApp"),
-                        ),
+                        successText,
+                        mapOf("characters" to JsonPrimitive(message.length)) + details,
                     ),
-                    action = PhoneTools.Action.other("Sent WhatsApp to ${call.contact ?: call.to}"),
+                    action = PhoneTools.Action.other(successAction),
                 )
                 is WhatsAppAutomation.Outcome.Failed -> PhoneTools.Result.failure(outcome.message)
             }

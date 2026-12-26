@@ -14,6 +14,7 @@ import ai.opencode.feature.system.assistant.AssistantSetupClient
 import ai.opencode.feature.voice.PhoneAccess
 import ai.opencode.feature.voice.PhoneAccessClient
 import ai.opencode.feature.voice.VoiceFeature
+import ai.opencode.feature.voice.WhatsAppGroups
 import android.os.Build
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -54,6 +55,8 @@ fun AssistantSettingsView(store: SettingsStore) {
     val pinnedTitle by remember { shared(AssistantExperiment.pinnedSessionTitle).flow }.collectAsState()
     val pinnedMissing by remember { shared(AssistantExperiment.pinnedSessionMissing).flow }.collectAsState()
     val idleHangupSeconds by remember { shared(AssistantExperiment.idleHangupSeconds).flow }.collectAsState()
+    val groupsRaw by remember { shared(AssistantExperiment.whatsAppGroups).flow }.collectAsState()
+    val groupCount = WhatsAppGroups.decode(groupsRaw).size
     val choice = SessionChoice.fromRawValue(choiceRaw)
     // Where the phone's own setting can't be read, holding the button once marks it set.
     val sideButtonSet = sideButtonSetting ?: sideButtonUsed
@@ -115,6 +118,12 @@ fun AssistantSettingsView(store: SettingsStore) {
                 options = idleHangupOptions,
                 onSelect = { send(HomeSettingsFeature.Action.AssistantIdleHangupChanged(it)) },
             )
+            SettingsDivider()
+            SettingsRow(
+                "WhatsApp Groups",
+                symbol = null,
+                value = if (groupCount == 0) "None" else "$groupCount configured",
+            ) { push(SettingsPage.AssistantWhatsAppGroups) }
             SettingsDivider()
             SettingsRow("Permissions", symbol = null) { push(SettingsPage.AssistantPermissions) }
         }

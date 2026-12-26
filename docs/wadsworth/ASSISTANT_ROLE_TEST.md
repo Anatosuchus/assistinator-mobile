@@ -59,7 +59,11 @@ adb shell dumpsys package ai.opencode.mobilecode.debug | grep -E 'versionName|ve
    (on a sideloaded debug build, allow restricted settings from OpenCode's App info if Android
    blocks it). With the phone unlocked, ask the assistant to send a test contact a WhatsApp
    message; WhatsApp should open the exact chat with the message prefilled, Accessibility should
-   click Send once, and the result should only report Sent after the composer clears.
+   click Send once, and the result should only report Sent after the composer clears. For a
+   configured group, add its alias and invite link in **Settings › Assistant › WhatsApp Groups**
+   first, then ask the assistant to send the message to that group alias; WhatsApp should open
+   the group chat directly, Accessibility should fill the composer and click Send, and the result
+   should only report Sent after the composer clears.
 7. Test restoration: **Settings › Apps › Default apps › Digital assistant app** and select Google
    (Gemini) or None, and restore the side-button setting to Power menu if desired. This leaves the
    fork installed but not the default assistant.

@@ -298,7 +298,7 @@ internal fun sharingScreenWithAgents(base: Reducer<AppFeature.State, AppFeature.
 
 internal val assistantSessionInstruction = PhoneToolSpecs.INSTRUCTION +
     " When the user asks what you can do on their phone, call about_phone and answer from its actual tool list rather than general capabilities." +
-    " For WhatsApp use send_whatsapp with a number from find_contact; ask which contact or number if ambiguous, never guess. Only say it was sent when the result says “Sent”."
+    " For WhatsApp use send_whatsapp with a number from find_contact; ask which contact or number if ambiguous, never guess. For WhatsApp groups use send_whatsapp_group only with an alias configured in Settings › Assistant › WhatsApp Groups; never guess or invent a group, and ask the user to add it if it isn’t configured. Only say it was sent when the result says “Sent”."
 
 /**
  * Android only: tells the assistant's session it's talking to the phone (the spec's session
